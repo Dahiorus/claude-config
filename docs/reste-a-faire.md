@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-11-27.
+Mis à jour le 2026-11-30.
 
 ## Features
 
@@ -164,8 +164,28 @@ Mis à jour le 2026-11-27.
 23. **`install` ne retire pas les liens orphelins de `~/.claude`** : après un revert ou la suppression d'un fichier de
     `global/`, le lien mort se retire à la main. Vu pour le skill `profile` et pour le retour arrière de la grille
     qualité. (#197, leçons de la PR de la grille qualité)
-24. **Hook humanizer : `agent_id` d'un appel `Skill` de sous-agent non vérifié** (`global/humanizer-hook.sh`) : le
+24. ~~**Hook humanizer : `agent_id` d'un appel `Skill` de sous-agent non vérifié** (`global/humanizer-hook.sh`) : le
     hook ne note que les passages sans `agent_id`, supposé présent dans l'entrée d'un sous-agent. À confirmer par un
     appel `Skill` lancé dans un agent, une fois `install` rejoué ; sans `agent_id`, un passage de sous-agent compterait
     pour la session principale. Le fichier de passage vit aussi dans `$XDG_RUNTIME_DIR` : une déconnexion l'efface,
-    le transcript prend alors le relais. (PR du passage noté à l'appel du skill)
+    le transcript prend alors le relais.~~ (PR du passage noté à l'appel du skill)
+    Fait : `agent_id` et `agent_type` présents dans l'entrée d'un appel `Skill` de sous-agent (sondage du 30/11,
+    spec `2026-11-30-humanizer-writer-design.md`).
+25. **Sorties Bash : 43 % de la croissance de contexte** (analyse du 30/11, sessions du 25 au 30/11) : `cat`, `grep`,
+    `sed -n`, `gh pr view` et `git diff` pèsent 4,35 M tokens sur 10,2 M. Pistes : `Read` avec plage, `LSP` ou agent
+    `Explore` à la place de `cat` et `sed -n` ; `gh … --json` avec `--jq` ; `git diff --stat` d'abord ; hook
+    PreToolUse qui avertit, sans refuser, sur un `cat` ou un `sed -n` de plus de 300 lignes. (hors périmètre de la
+    spec `2026-11-30-humanizer-writer-design.md`, défaut ancien)
+26. **Relectures après compaction : 9 % de la croissance de contexte** : une même spec relue 16 fois (185 k tokens),
+    `pr/review.md` 11 fois. Pistes : résumé court de la spec relu après compaction (comme `progress.md`), consignes
+    de compaction (à vérifier dans la doc de Claude Code), `pr/review.md` allégé (~4 k, cas rares à part), signal au
+    deuxième compactage. Remesurer avec la même méthode pour chiffrer le gain de `humanizer-writer`. (hors périmètre
+    de la spec `2026-11-30-humanizer-writer-design.md`, défaut ancien)
+27. **Hook humanizer : un passage noté couvre toute la session** (`global/humanizer-hook.sh`) : la marque est unique
+    par session et sans lien avec le fichier réécrit. Un seul passage, de l'agent `humanizer-writer` ou du skill
+    direct, laisse partir les textes publiés ensuite sans qu'ils soient passés. Piste : noter le chemin du fichier
+    réécrit et le comparer à `--body-file` ou `--input`. (#201, review non retenue de la PR `humanizer-writer`, R2)
+28. **Lignes courtes laissées par un repli à 120 colonnes** (`tests/test_rules.sh`) : un repli au milieu d'un
+    paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
+    Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
+    code), branché dans `test_branch_respects_rules`. (leçons des PR `grille-qualite` et `humanizer-writer`)

@@ -51,24 +51,28 @@ L'invocation vaut demande de corriger, pousser et répondre.
    Correctif qui change ce que la description annonce (règle, chiffre, option retenue) : la mettre à jour
    (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour suivant.
 4. Répondre à chaque fil corrigé (`gh api repos/<owner/repo>/pulls/<n°>/comments/<databaseId>/replies -F body=@<fichier>`, corps écrit dans un fichier avec Write d'abord, pas `printf`/`echo`) :
-   ce qui a changé, le SHA et le sujet du commit (un `squash` qui suit efface le SHA), passé par `humanizer:humanizer`. Ne pas résoudre les fils : c'est au relecteur. Fils non corrigés : réponse proposée
-   passée par `humanizer:humanizer` avant d'être montrée, dans le rapport et dans `final-review.md`,
+   ce qui a changé, le SHA et le sujet du commit (un `squash` qui suit efface le SHA), passé par l'agent
+   `humanizer-writer`. Ne pas résoudre les fils : c'est au relecteur. Fils non corrigés : réponse proposée
+   passée par l'agent `humanizer-writer` avant d'être montrée, dans le rapport et dans `final-review.md`,
    publiée après accord.
+   Toutes les réponses de l'étape (fils corrigés ou non, points hors fil, raisons Sonar) vont d'abord dans un seul
+   fichier, une section par réponse, confié une fois à l'agent `humanizer-writer` ; chaque réponse est ensuite
+   recopiée dans son propre fichier pour son appel `gh api` ou `gh pr comment`.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui
-   cite chaque point (`> …`, mot pour mot) avec ce qui a changé, le SHA et le sujet du commit, passé par `humanizer:humanizer`, qui garde
-   les citations telles quelles. Points non corrigés : comme les fils, réponse
-   proposée, passée par `humanizer:humanizer` avant d'être montrée, publiée après accord ; tant qu'aucune réponse ne
-   les cite, ils restent en attente.
+   cite chaque point (`> …`, mot pour mot) avec ce qui a changé, le SHA et le sujet du commit, passé par l'agent
+   `humanizer-writer`, qui garde les citations telles quelles. Points non corrigés : comme les fils, réponse
+   proposée, passée par l'agent `humanizer-writer` avant d'être montrée, publiée après accord ; tant qu'aucune
+   réponse ne les cite, ils restent en attente.
    Issues Sonar : aucune réponse sur la PR. Corrigée → rien d'autre, l'analyse du commit poussé la ferme. Écartée →
    statut proposé, `falsepositive` (la règle se trompe sur ce code) ou `accept` (écart voulu : imposé par le
-   framework, hors règle du projet), avec la raison passée par `humanizer:humanizer`, montré dans le rapport et
+   framework, hors règle du projet), avec la raison passée par l'agent `humanizer-writer`, montré dans le rapport et
    appliqué après accord par `change_sonar_issue_status` (`key`, `status`, `comment` : la raison) ; sans accord,
    rien n'est écrit dans Sonar et l'issue revient au `/pr comments` suivant ; un échec est cité dans le rapport pour
    cette issue, les autres continuent. La sévérité `BLOCKER` n'est pas `**[bloquant]**` : elle ne fait ni redemander
    de relecture ni relancer la boucle (étape 6).
-   Réponse approuvée telle quelle, déjà passée par `humanizer:humanizer` : marqueur `# humanizer: déjà relu` en fin
-   d'appel, sinon le hook `humanizer-hook.sh` la refuse et un second passage changerait le texte approuvé. Réponse
-   modifiée à la demande de l'utilisateur : nouveau passage, montrée de nouveau.
+   Réponse approuvée telle quelle, déjà passée par l'agent `humanizer-writer` : marqueur `# humanizer: déjà relu`
+   en fin d'appel, sinon le hook `humanizer-hook.sh` la refuse et un second passage changerait le texte approuvé.
+   Réponse modifiée à la demande de l'utilisateur : nouveau passage, montrée de nouveau.
    Réponses publiées : redemander la relecture à l'auteur du premier commentaire de chaque fil qui en a reçu une, et
    de la review ou du commentaire d'où vient chaque point hors fil qui en a reçu une
    (`gh pr edit <n°> --add-reviewer <login1>,<login2>`), hors soi, l'auteur de la PR et les auteurs de type `Bot`.

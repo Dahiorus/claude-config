@@ -82,13 +82,14 @@ hors de la session, qui ne reçoit que les remarques.
    (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter), et un `comments` par remarque
    (`path`, `line` et `side` de la remarque), en français, préfixé du gitmoji de sa nature (🐛 bug,
    🔒️ sécurité, ⚡️ performance, ✅ test, ♻️ lisibilité, 📝 doc, 👔 conformité, 💬 question) puis de `**[bloquant]**`,
-   `**[non-bloquant]**` ou `**[question]**`, puis le `texte` de la remarque. `body` et commentaires passés par
-   `humanizer:humanizer`, qui garde tels quels le gitmoji et le préfixe de gravité (l'`APPROVE` en dépend), comme
-   les identifiants.
+   `**[non-bloquant]**` ou `**[question]**`, puis le `texte` de la remarque. `body` et commentaires écrits
+   dans le fichier JSON, confié à l'agent `humanizer-writer`, qui garde tels quels le gitmoji, le préfixe de
+   gravité (l'`APPROVE` en dépend) et les identifiants.
    Il garde aussi chaque élément de la correction (endroits à changer, code, test) : il en retire le style, pas le
-   contenu.
+   contenu. Fichier rendu par l'agent : `jq empty <fichier>` avant `gh api` ; JSON invalide → réparer l'échappement
+   ou le guillemet cassé, sans nouveau passage.
    - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion `, mis après le passage par
-     `humanizer` et jamais réécrit (clôture de quatre accents graves si le code en contient trois) ; avec
+     l'agent et jamais réécrit (clôture de quatre accents graves si le code en contient trois) ; avec
      `startLine`, ajouter `start_line` et `start_side: "RIGHT"`. La relecture ne l'applique pas : l'auteur de la PR
      le prend (« Commit suggestion ») ou non. Remarque reportée dans le `body` : ni bloc `suggestion` ni
      `start_line`, le code de la correction va dans son texte en bloc de code.
@@ -100,7 +101,7 @@ hors de la session, qui ne reçoit que les remarques.
    (`gh pr view <n°> --json reviewRequests` : son login, ou une équipe dont il est membre,
    `gh api orgs/<org>/teams/<slug>/memberships/<soi>` qui répond `active`) et qu'aucune remarque bloquante de soi
    (préfixe `**[bloquant]**`) n'est ouverte (fil non résolu, point hors fil qu'aucune réponse d'un autre ne cite).
-   Corps court, passé par `humanizer:humanizer`. Commande de demande en échec (portée `read:org` manquante) : rien
+   Corps court, passé par l'agent `humanizer-writer`. Commande de demande en échec (portée `read:org` manquante) : rien
    n'est publié, le rapport cite l'erreur. Sinon rien n'est publié : sa propre PR, pas de demande en cours (GitHub la retire à
    chaque review de soi, l'auteur la redemande), ou bloquantes ouvertes,
    listées dans le rapport, chacune marquée « corrigée, fil à résoudre » ou « toujours là ».

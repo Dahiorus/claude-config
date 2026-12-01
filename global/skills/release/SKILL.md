@@ -25,7 +25,7 @@ recommencer).
 2. **PR de version** — branche (nom de la procédure, sinon `build/version-<version>`) depuis `origin/main` à jour ;
    branche ou PR déjà là → la reprendre, sans en recréer. Monter la version là où la procédure l'indique (compteurs
    compris, comme le `versionCode` Android), commit au format de la procédure, complété par celui de
-   `CONTRIBUTING.md` et la ligne d'attribution, message passé par `humanizer:humanizer`, puis `/pr push`.
+   `CONTRIBUTING.md` et la ligne d'attribution, message passé par l'agent `humanizer-writer`, puis `/pr push`.
 3. **Merge** — `/pr <n°> merge` (il attend la CI de la PR). CI rouge ou relecture demandée → s'arrêter et rapporter.
 4. **Tag** — `main` à jour, vérifier que `HEAD` porte la nouvelle version (le fichier monté à l'étape 2), tag au
    format de la procédure (`v<version>` par défaut), push du tag, puis suivre le run qu'il déclenche :
