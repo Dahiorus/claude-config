@@ -45,6 +45,7 @@ test_humanizer_denies_pr_create_without_passage() {
   local reason
   reason="$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$out")"
   assert_contains "$reason" "humanizer:humanizer"
+  assert_contains "$reason" "humanizer-writer"
   assert_contains "$reason" "# humanizer: sans objet"
   assert_contains "$reason" "# humanizer: déjà relu"
   assert_eq "$(jq -r '.hookSpecificOutput.updatedInput // "absent"' <<<"$out")" "absent" "pas de réécriture"
@@ -225,6 +226,28 @@ test_humanizer_skill_call_not_noted() {
   assert_eq "$(find "$SANDBOX" -name x | wc -l)" "0" "rien écrit hors du dossier"
 }
 
+test_humanizer_writer_skill_call_noted() {
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  assert_eq "$(run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "humanizer-writer"')" "" \
+    "Skill laissé passer"
+  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "silence" "passage de l'agent noté"
+  transcript "$(t_prompt_at 2999-01-01T00:00:00.000Z b)"
+  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "deny" "message tapé après le passage de l'agent"
+}
+
+test_humanizer_writer_other_calls_not_noted() {
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "general-purpose"' >/dev/null
+  run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "x-humanizer-writer"' >/dev/null
+  run_skill humanizer:humanizer '| .agent_id = "a1"' >/dev/null
+  run_skill superpowers:brainstorming '| .agent_id = "a1" | .agent_type = "humanizer-writer"' >/dev/null
+  run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "humanizer-writer" | .session_id = "../x"' \
+    >/dev/null
+  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "deny" \
+    "autre agent, nom approchant, sans agent_type, autre skill, session invalide"
+  assert_eq "$(find "$SANDBOX" -name x | wc -l)" "0" "rien écrit hors du dossier"
+}
+
 test_humanizer_fail_open() {
   local out code=0
   out="$(bash "$REPO/global/humanizer-hook.sh" <<<'pas du json')" || code=$?
@@ -242,4 +265,15 @@ test_humanizer_fail_open() {
   assert_eq "$(decision 'gh pr create --body-file f')" "silence" "ligne invalide sautée"
   transcript "$(t_prompt a)" '123' '"x"'
   assert_eq "$(decision 'gh pr create --body-file f')" "deny" "ligne non objet sautée, jugement tenu"
+}
+
+test_humanizer_writer_agent_header() {
+  local f="$REPO/global/agents/humanizer-writer.md"
+  assert_eq "$(sed -n 's/^name: //p' "$f")" "humanizer-writer" "nom = agent_type lu par le hook"
+  assert_eq "$(sed -n 's/^model: //p' "$f")" "sonnet" "modèle"
+  assert_eq "$(sed -n 's/^tools: //p' "$f")" "Skill, Read, Write, Edit" "outils, sans Bash"
+  assert_contains "$(sed -n 's/^description: //p' "$f")" "Lancer avec model sonnet, passé explicitement"
+  # repli du CLAUDE.md global : le passage est déjà noté quand l'agent répond Non réécrit
+  assert_contains "$(cat "$REPO/global/CLAUDE.md")" \
+    "answers \`Non réécrit\`, run the text through the \`humanizer:humanizer\` skill instead"
 }

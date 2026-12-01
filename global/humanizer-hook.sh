@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # PreToolUse Bash : refuse un appel qui publie du texte vers GitHub (PR, issue, commentaire de PR ou d'issue, relecture,
 # push forcé, merge)
-# si le skill humanizer:humanizer n'est pas passé depuis le dernier message tapé par l'utilisateur.
+# si le skill humanizer:humanizer n'est pas passé (par la session ou l'agent humanizer-writer) depuis le dernier
+# message tapé par l'utilisateur.
 # shortcut: lecture par motif du texte de l'appel ; une commande cachée (variable, alias, eval) n'est pas vue,
 #   un corps de texte qui cite un point de publication fait un faux refus. Passer à l'arbre shfmt de main-guard si
 #   un cas réel le demande.
 #   Un | ; & entre guillemets coupe la commande (option d'écriture après un --jq '…|…' non vue).
-# Appelé aussi sur l'outil Skill : il y note le passage par humanizer (voir mark_file).
+# Appelé aussi sur l'outil Skill : il y note le passage par humanizer, par la session ou par l'agent humanizer-writer
+# (voir mark_file).
 # shortcut: /humanizer:humanizer tapé par l'utilisateur ne compte pas, seul l'outil Skill est lu.
+# shortcut: le passage de humanizer-writer n'est connu que par le fichier noté (le transcript principal n'a que
+#   l'appel Agent) ; s'il est effacé, refus et l'agent se relance. Lire le transcript de l'agent si ça gêne.
 set -uo pipefail
 
 W='(^|[^[:alnum:]_-])'    # début de mot, tirets compris
@@ -51,7 +55,8 @@ has_marker() {
 # Claude Code écrit le transcript en différé : un appel Skill fait quelques secondes avant n'y est pas encore. Le hook,
 # appelé aussi sur Skill, horodate donc chaque passage dans ce fichier, propre à la session.
 # Dossier propre à l'utilisateur (XDG_RUNTIME_DIR en 700) : un /tmp partagé laisserait un autre compte le piéger.
-# shortcut: XDG_RUNTIME_DIR s'efface à la déconnexion ; le transcript prend alors le relais.
+# shortcut: XDG_RUNTIME_DIR s'efface à la déconnexion ; le transcript prend alors le relais pour le skill direct ;
+#   le passage de l'agent n'est pas dans le transcript principal, il se refait.
 mark_file() { printf '%s/claude-humanizer/%s' "${XDG_RUNTIME_DIR:-$HOME/.cache}" "$1"; }
 
 # recent_passage <transcript> <session> : 0 si la dernière entrée retenue est un passage, ou si le passage noté par
@@ -75,8 +80,14 @@ recent_passage() {
   [[ "$last" == H\ ?* && -n "$mark" && "$mark" > "${last#H }" ]]
 }
 
+# noted_skill_call <entrée> : appel du skill par la session principale ou par l'agent humanizer-writer.
+noted_skill_call() {
+  jq -e '.tool_input.skill == "humanizer:humanizer"
+    and ((.agent_id // "") == "" or .agent_type == "humanizer-writer")' <<<"$1" >/dev/null 2>&1
+}
+
 deny() {
-  local reason="Texte publié vers GitHub sans passage par humanizer depuis le dernier message de l'utilisateur (consigne « Humanizer » du CLAUDE.md global). Passe le texte par le skill humanizer:humanizer, reprends le texte réécrit, puis relance l'appel. Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
+  local reason="Texte publié vers GitHub sans passage par humanizer depuis le dernier message de l'utilisateur (consigne « Humanizer » du CLAUDE.md global). Passe le texte par l'agent humanizer-writer (fichier réécrit en place), ou à défaut par le skill humanizer:humanizer, reprends le texte réécrit, puis relance l'appel. Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
   jq -n --arg r "$reason" \
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
 }
@@ -86,9 +97,9 @@ input="$(cat)"
 session="$(jq -r '.session_id // empty' <<<"$input" 2>/dev/null)"
 [[ "$session" =~ ^[[:alnum:]_-]+$ ]] || session=""
 if [[ "$(jq -r '.tool_name // empty' <<<"$input" 2>/dev/null)" == "Skill" ]]; then
-  # un sous-agent (agent_id) ne relit pas le texte de la session principale
-  if [[ -n "$session" && "$(jq -r '"\(.tool_input.skill // "")|\(.agent_id // "")"' <<<"$input" 2>/dev/null)" \
-    == "humanizer:humanizer|" ]]; then
+  # un autre sous-agent ne relit pas le texte de la session principale ; humanizer-writer réécrit le fichier
+  # qu'elle lui confie
+  if [[ -n "$session" ]] && noted_skill_call "$input"; then
     mkdir -p "$(dirname "$(mark_file "$session")")" &&
       date -u +%Y-%m-%dT%H:%M:%S.%3NZ >"$(mark_file "$session")"
   fi

@@ -14,10 +14,10 @@ lecture en Bash est un tour de plus sur tout le contexte.
 
 # Humanizer
 
-Before publishing the final commit(s) of a PR (squashed, or a single commit merged as is), a PR description or a review comment you wrote, run it through the
-`humanizer:humanizer` skill, then use the rewritten text. Leave code, commands, identifiers and quoted output as is.
-An issue comment you wrote (`gh issue comment`, `gh issue close --comment`) goes through it too.
-So does an issue body you wrote (`gh issue create`, `gh issue edit` with `--body` or `--body-file`).
+Before publishing a text you wrote (final commit(s) of a PR, squashed or merged as is; PR description; review
+comment; issue comment or body), write it to a file and run it through the `humanizer-writer` agent (model sonnet),
+then publish the rewritten file once it answers `Réécrit :`. Leave code, commands, identifiers and quoted output as
+is. If the agent is missing or answers `Non réécrit`, run the text through the `humanizer:humanizer` skill instead.
 
 # Skills globaux
 

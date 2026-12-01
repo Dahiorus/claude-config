@@ -31,13 +31,13 @@ sa section « État » s'il y en a, et proposer `/pr push` (qui la sort du draft
 3. **Squash** — reste à faire à jour d'abord (étape 2 de `push.md`), puis étapes de `squash.md`, sauf si l'historique en
    est déjà le résultat (un commit, ou un par pan fonctionnel, sans commit de correctif depuis) et à jour avec
    `origin/<base>` (`baseRefName` de la PR). Squash sauté : marque « livrée » en PR multiples (étape 1 de
-   `squash.md`) et message du commit passé par `humanizer:humanizer` quand même, push forcé avec bail comme dans
+   `squash.md`) et message du commit passé par l'agent `humanizer-writer` quand même, push forcé avec bail comme dans
    `squash.md` si le message change.
 4. **Merge** — fichier de `src/` supprimé ou déplacé alors que le déploiement ne supprime pas (rsync sans
    `--delete`) → le signaler avant de merger. Issues réglées entièrement par la PR (spec, commits, branche) absentes de
    `gh pr view --json closingIssuesReferences` → ajouter leur `Closes #n` à la description avant de merger, relue contre le diff comme à l'étape 4 de `push.md` ; après le merge,
    vérifier que chacune est `CLOSED` (`gh issue view <n> --json state`), sinon la fermer avec un commentaire qui cite la
-   PR et le SHA de merge, passé par `humanizer:humanizer`.
+   PR et le SHA de merge, passé par l'agent `humanizer-writer`.
    PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <headRefName> --state open` non vide) :
    merger de bas en haut. `gh pr merge` et l'API synchrone refusent une PR de pile (« part of a stack ») :
    `gh api -X PUT repos/<owner/repo>/pulls/<n°>/merge-async -f merge_method=rebase -f merge_action=direct_merge
