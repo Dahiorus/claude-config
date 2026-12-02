@@ -20,10 +20,28 @@ test_pr_action_files_read_with_read() {
   assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" 'Les actions de cette table se lisent avec `Read` dans leur fichier'
 }
 
+test_pr_switch_recognizes_fork_checked_out_here() {
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" '| `switch` | `switch.md` |'
+  local step1
+  step1="$(awk '/^2\. /{exit} f||/^1\. /{f=1; print}' "$PR_SKILL_DIR/switch.md")"
+  [[ -n "$step1" ]] || fail "switch.md sans étape 1"
+  assert_contains "$step1" 'pr-<n°>'
+  assert_contains "$step1" 'headRefOid'
+  assert_contains "$step1" 'merge --ff-only FETCH_HEAD'
+  local step3
+  step3="$(awk '/^4\. /{exit} f||/^3\. /{f=1; print}' "$PR_SKILL_DIR/switch.md")"
+  assert_contains "$step3" 'pr-<n°>'
+  assert_contains "$step3" 'jamais un worktree trouvé par le nom de branche'
+  assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" 'number,headRefName,headRefOid,isCrossRepository,state'
+  assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" 'jamais un worktree trouvé par le nom de branche'
+  assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" 'git -C <chemin> merge --ff-only FETCH_HEAD'
+}
+
 test_no_bare_reference_to_pr_action() {
   local hits
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
-  hits="$(grep -rnE '(§|étapes?[^|]{0,20} de|comme( dans| pour)?|voir) `(push|squash|rebase|recette|merge|review|comments)`' \
+  hits="$(grep -rnE '(§|étapes?[^|]{0,20} de|comme( dans| pour)?|voir) `(switch|push|squash|rebase|recette|merge|review|comments)`' \
     "$REPO_SRC/global" "$REPO_SRC/docs/domaine.md")" || [[ $? -eq 1 ]] || fail "grep en erreur"
   assert_eq "$hits" "" "renvois à une action de pr sans .md"
 }

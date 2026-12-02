@@ -99,9 +99,10 @@ Exemples : /pr list · /pr list closed · /pr list à relire · /pr 42 · /pr 42
 
 ## Résoudre la PR
 
-`gh pr view <n°|branche> --json number,headRefName,isCrossRepository,state`. Introuvable → le dire et s'arrêter
-(PR d'un autre dépôt : lancer `/pr` depuis ce projet). Ne visent pas de PR : `/pr list`, `/pr main switch`, et `push` sur une
-branche qui n'a pas encore de PR (`/pr push` sans référence vise la branche courante, `main` comprise : voir `push.md`).
+`gh pr view <n°|branche> --json number,headRefName,headRefOid,isCrossRepository,state`. Introuvable → le dire et
+s'arrêter (PR d'un autre dépôt : lancer `/pr` depuis ce projet). Ne visent pas de PR : `/pr list`,
+`/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence vise la branche
+courante, `main` comprise : voir `push.md`).
 
 ## Actions sans arbre
 
@@ -136,26 +137,10 @@ branche qui n'a pas encore de PR (`/pr push` sans référence vise la branche co
   changer → le dire. Sinon texte passé par l'agent `humanizer-writer` puis relu contre le diff (comme `push.md`
   étape 4), `gh pr edit <n°> --body-file <fichier>`, puis rapport : sections modifiées et pourquoi.
 
-## `switch`
-
-1. Branche déjà extraite dans l'arbre courant (`git branch --show-current` = `headRefName`, PR hors fork) → rien à
-   faire : le dire (`git pull --ff-only` si l'arbre est propre, refus signalé), puis s'arrêter ; modifications gardées.
-2. Session dans un worktree (entrée par `EnterWorktree`) → d'abord `ExitWorktree` avec `action: "keep"`, pour ne pas
-   changer la branche d'un worktree nommé d'après une autre PR. La suite se joue dans le dépôt principal.
-3. Branche déjà extraite dans un autre worktree (`git worktree list`) → `EnterWorktree` avec `path: <ce chemin>`.
-4. Arbre courant propre (`git status --porcelain` vide) → `gh pr checkout <n°>` (branche locale suivie, PR de fork
-   comprises), puis `git pull --ff-only` si la branche existait déjà.
-5. Arbre courant pas propre → ne rien stasher. Lister les fichiers en cause et proposer d'ouvrir la PR dans son
-   worktree (`EnterWorktree` sur le chemin de « Arbre de la PR », s'il n'est pas l'arbre courant
-   (`git rev-parse --show-toplevel`) ; sinon le dire et s'arrêter) ; refus → s'arrêter.
-
-`/pr main switch` : depuis un worktree, `ExitWorktree` avec `action: "keep"` (le worktree reste sur le disque) ; si la
-session n'était pas entrée par `EnterWorktree`, donner le chemin du dépôt principal à ouvrir. Dans le dépôt principal
-propre : `git switch main && git pull --ff-only` ; pas propre → le dire et s'arrêter.
-
 ## Arbre de la PR (`test`, `push`, `squash`, `rebase`, `recette`, `merge`, `review`, `comments`)
 
-Branche déjà extraite quelque part (`git worktree list` la montre, arbre courant compris) → travailler dans ce chemin.
+Branche déjà extraite quelque part (`git worktree list` la montre, arbre courant compris) → travailler dans ce chemin ;
+PR de fork : seulement le worktree `<racine>.worktrees/pr-<n°>`, jamais un worktree trouvé par le nom de branche.
 Sinon worktree `<racine>.worktrees/pr-<n°>`, à côté du dépôt, où `<racine>` est le premier chemin de
 `git worktree list` (le dépôt principal) :
 
@@ -163,8 +148,9 @@ Sinon worktree `<racine>.worktrees/pr-<n°>`, à côté du dépôt, où `<racine
    `git worktree add <chemin> <headRefName>` (ne pas l'écraser) ; sinon
    `git worktree add <chemin> -B <headRefName> --track origin/<headRefName>`. PR d'un fork (`isCrossRepository`) :
    `git fetch origin pull/<n°>/head` puis `git worktree add --detach <chemin> FETCH_HEAD`.
-2. Worktree présent → arbre propre : `git -C <chemin> pull --ff-only` ; modifications non commitées ou pull refusé :
-   ne rien toucher, le signaler, continuer sur l'état local.
+2. Worktree présent → arbre propre : `git -C <chemin> pull --ff-only` (PR de fork, en HEAD détaché :
+   `git -C <chemin> fetch origin pull/<n°>/head` puis `git -C <chemin> merge --ff-only FETCH_HEAD`) ; modifications
+   non commitées ou pull refusé : ne rien toucher, le signaler, continuer sur l'état local.
 
 `push` sur une branche sans PR qui n'est extraite nulle part → le dire et s'arrêter.
 
@@ -184,10 +170,12 @@ Plusieurs actions à la suite : lire tous leurs fichiers avant la première comm
 (« étape 2 de `push.md` ») se lit au moment où il sert. Fichier introuvable → le dire et s'arrêter, ne jamais agir de
 mémoire. Avant la première commande, une ligne de la réponse nomme les fichiers lus (« Lu : `squash.md`, `merge.md` ») ;
 un fichier lu plus tard par renvoi a sa propre ligne avant la commande suivante (« Lu : `push.md`, étape 2 »). Sans
-elles, l'utilisateur voit que la lecture a sauté. Action hors table (`help`, `view`, `test`, `switch`, `list`…) : pas de ligne « Lu ».
+elles, l'utilisateur voit que la lecture a sauté. Action hors table (`help`, `view`, `test`, `list`…) :
+pas de ligne « Lu ».
 
 | Action | Lire avant d'agir |
 |---|---|
+| `switch` | `switch.md` |
 | `push` | `push.md` |
 | `squash` | `squash.md` |
 | `rebase` | `rebase.md` |
