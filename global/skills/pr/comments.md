@@ -101,4 +101,6 @@ L'invocation vaut demande de corriger, pousser et répondre.
    traite que les remarques qu'elle vient de publier, les retours non corrigés des tours précédents gardent leur tri.
    Arrêt : review qui ne publie aucune bloquante (ou rien), aucun correctif poussé, « à trancher » en attente
    d'accord, vérification rouge, ou 3 tours, le premier compris. Le rapport dit le nombre de tours et ce qui reste
-   ouvert : « à trancher », réponses en attente d'accord, bloquantes que la review dit « toujours là ».
+   ouvert : « à trancher », réponses en attente d'accord, bloquantes que la review dit « toujours là ». Les
+   non-bloquantes de la review qui arrête la boucle restent en attente : le rapport les liste, un `comments`
+   ultérieur les traite.
