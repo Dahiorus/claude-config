@@ -27,14 +27,19 @@ dit pas ne s'invente pas.
 
 1. **Rouge** — écrire les tests de la tâche, les lancer, les voir échouer pour la bonne raison. Garder la preuve :
    la sortie, ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur. Un échec de compilation
-   prévu par le plan (« rouge attendu : échec de compilation ») vaut rouge. Preuve du rouge : ne filtre pas la
-   sortie de `node --test` (ni `grep`, ni `--test-name-pattern` sur les snapshots). Un filtre fait perdre les
-   assertions qui prouvent l'échec, et `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées
-   du `.snapshot`. Colle la sortie complète du test visé.
+   prévu par le plan (« rouge attendu : échec de compilation ») vaut rouge. Un test aux seules assertions négatives
+   que le brief déclare prouvé par mutation (« rouge attendu : par mutation ») n'a pas de rouge avant le code : il
+   se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de `node --test` (ni `grep`, ni
+   `--test-name-pattern` sur les snapshots). Un filtre fait perdre les assertions qui prouvent l'échec, et
+   `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées du `.snapshot`. Colle la sortie
+   complète du test visé.
 2. **Code** — le minimum qui fait passer les tests, à l'identique du plan (signatures, champs, codes d'erreur).
    Ni refactor ni amélioration hors tâche. Code déplacé ou découpé : relire chaque commentaire déplacé contre le
    code qui le suit ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni
    `sdd-task-reviewer` ne le voient).
+   Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, relancer, nommer la
+   mutation et le test qui échoue, puis annuler cette édition (`git diff` identique à avant la mutation). Jamais
+   `git checkout -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche.
 3. **Vert** — compilation, puis **tests du contexte borné entier** (`tests/<Contexte>` ou équivalent du projet),
    pas seulement ceux de la tâche. Sortie lue. Rouge ailleurs → diagnostiquer, pas ignorer.
 4. **Commit** — un commit pour la tâche, au format du `CONTRIBUTING.md` du projet. Ajouter les fichiers un par un
@@ -65,7 +70,7 @@ parallélisable, pas de fichier, le rapport est dans la réponse seulement. La r
 
 ## Signaux d'alarme
 
-- Du code de production écrit avant d'avoir vu le rouge.
+- Du code de production écrit avant d'avoir vu le rouge (hors test prouvé par mutation, dont le rouge suit le code).
 - Seuls les tests de la tâche lancés avant le commit.
 - Un test existant modifié pour passer au vert sans raison écrite.
 - Une décision prise à la place du brief.
