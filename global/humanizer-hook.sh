@@ -60,10 +60,10 @@ has_marker() {
 mark_file() { printf '%s/claude-humanizer/%s' "${XDG_RUNTIME_DIR:-$HOME/.cache}" "$1"; }
 
 # recent_passage <transcript> <session> : 0 si la dernière entrée retenue est un passage, ou si le passage noté par
-# le hook suit le dernier message tapé ; 1 sinon, 2 si jq échoue.
+# le hook suit le dernier message tapé ; 3 si le seul passage précède ce message, 1 s'il n'y en a aucun, 2 si jq échoue.
 recent_passage() {
-  local last mark=""
-  last="$(jq -Rr 'fromjson? | select(type == "object" and .isSidechain != true)
+  local all last mark=""
+  all="$(jq -Rr 'fromjson? | select(type == "object" and .isSidechain != true)
     | if .type == "assistant"
          and any(.message.content[]?; .type == "tool_use" and .name == "Skill"
                  and .input.skill == "humanizer:humanizer")
@@ -73,11 +73,13 @@ recent_passage() {
          and (.message.content | type == "string" or all(.[]; .type != "tool_result"))
       then "H \(.timestamp // "")"
       else empty end' "$1")" || return 2
-  last="${last##*$'\n'}"
+  last="${all##*$'\n'}"
   [[ "$last" == "S" ]] && return 0
   [[ -n "$2" && -r "$(mark_file "$2")" ]] && mark="$(<"$(mark_file "$2")")"
   # horodatages ISO 8601 en UTC, même format : l'ordre des chaînes est celui du temps
-  [[ "$last" == H\ ?* && -n "$mark" && "$mark" > "${last#H }" ]]
+  [[ "$last" == H\ ?* && -n "$mark" && "$mark" > "${last#H }" ]] && return 0
+  [[ -n "$mark" || $'\n'"$all"$'\n' == *$'\nS\n'* ]] && return 3
+  return 1
 }
 
 # noted_skill_call <entrée> : appel du skill par la session principale ou par l'agent humanizer-writer.
@@ -86,8 +88,11 @@ noted_skill_call() {
     and ((.agent_id // "") == "" or .agent_type == "humanizer-writer")' <<<"$1" >/dev/null 2>&1
 }
 
+# deny <cause> : 1 aucun passage, 3 passage antérieur au dernier message tapé.
 deny() {
-  local reason="Texte publié vers GitHub sans passage par humanizer depuis le dernier message de l'utilisateur (consigne « Humanizer » du CLAUDE.md global). Passe le texte par l'agent humanizer-writer (fichier réécrit en place), ou à défaut par le skill humanizer:humanizer, reprends le texte réécrit, puis relance l'appel. Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
+  local cause="Texte publié vers GitHub sans aucun passage par le skill humanizer:humanizer dans cette session (consigne « Humanizer » du CLAUDE.md global) : le hook ne voit aucun lancement du skill, ni par la session ni par l'agent humanizer-writer (marque absente ou effacée) ; un humanizer-writer qui juge le texte bon sans lancer le skill ne compte pas. Relance l'agent humanizer-writer en exigeant le passage par le skill, ou à défaut lance le skill humanizer:humanizer toi-même, reprends le texte réécrit, puis relance l'appel."
+  [[ "$1" == 3 ]] && cause="Texte publié vers GitHub alors que le dernier passage par humanizer précède le dernier message de l'utilisateur (consigne « Humanizer » du CLAUDE.md global) : ce passage ne compte plus. Repasse le texte par l'agent humanizer-writer (fichier réécrit en place), ou à défaut par le skill humanizer:humanizer, après ce message, reprends le texte réécrit, puis relance l'appel."
+  local reason="$cause Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
   jq -n --arg r "$reason" \
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
 }
@@ -112,7 +117,8 @@ has_marker "$command_text" && exit 0
 transcript="$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)" || exit 0
 [[ -n "$transcript" && -r "$transcript" ]] || exit 0
 recent_passage "$transcript" "$session"
-case $? in
-  1) deny ;;
+rc=$?
+case $rc in
+  1 | 3) deny "$rc" ;;
 esac
 exit 0

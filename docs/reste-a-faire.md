@@ -124,11 +124,11 @@ Mis à jour le 2026-11-30.
     les tests ont besoin », et à vérifier que la copie depuis le dépôt principal n'est pas refusée dans le
     worktree. (reliquat de cette PR)
 15. **Règle `pr-risk` de `feature` (« Dosage des reviews »), reçue d'un autre projet par `/notify`** : appliquée telle
-    quelle, avec trois écarts à la grille. Vocabulaire d'un projet PHP/SQL (« docblock », « alias », « schéma SQL »)
-    à généraliser ; « le dire dans son brief » alors que `pr-risk` se lance sans argument (« Dosage des reviews »,
-    première puce) : dire comment lui passer l'information ; la vérification des dangers avant de les relayer
-    manque aussi à `pr/push.md` (étape 4) et à `pr/review.md` (étape 3), qui lancent aussi `pr-risk`. (relecture
-    de cette PR)
+    quelle, avec trois écarts à la grille. ~~Vocabulaire d'un projet PHP/SQL (« docblock », « alias », « schéma
+    SQL ») à généraliser~~ : c'est celui de `pr-reviewer`, `sdd-final-reviewer` et `pr/review.md`, gardé ; « le dire
+    dans son brief » alors que `pr-risk` se lance sans argument (« Dosage des reviews », première puce) : dire comment
+    lui passer l'information ; la vérification des dangers avant de les relayer manque aussi à `pr/push.md`
+    (étape 4) et à `pr/review.md` (étape 3), qui lancent aussi `pr-risk`. (relecture de cette PR)
 16. ~~**Règles de l'audit du `CLAUDE.md` restées en prose** (2026-11-21) : deux contrôles proposés n'ont pas été
     écrits. Agents qui citent `git grep` sans `git -C <racine>` : trois exceptions (`todo-verifier` et
     `sdd-task-reviewer` cherchent dans une révision ; le brief de `sdd-final-reviewer` ne donne pas de racine, sa
