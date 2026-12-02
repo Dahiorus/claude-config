@@ -165,8 +165,8 @@ chaque suivante part de `main` après le merge de la précédente, sur `feat/<su
 `/feature report` liste les stories livrées et restantes). Une story qui ne compile ou ne se teste pas sans la
 suivante est mal découpée : la fusionner avec elle. Chaque PR, unique, première ou suivante, met ses briefs et
 paquets de review dans le dossier de suivi de sa branche (skill `pr`, « Dossier de suivi » : lister l'existant avant
-de le créer). Son chemin est le dernier argument : `<ce dossier>/task-<N>-brief.md` pour `task-brief` et
-`<ce dossier>/review-<base7>..<head7>.diff` pour `review-package` (un fichier par plage : une re-review
+de le créer). Les deux scripts se lancent par `bash ~/.claude/skills/feature/sdd.sh task-brief|review-package
+<arguments> <ce dossier>`, qui en déduit le nom du fichier (un paquet de review par plage : une re-review
 n'écrase pas la précédente). `task-brief` imprime « wrote <chemin>: N lines », pas le chemin seul : ne pas le
 capturer par `$(…)`, lire le chemin déjà connu. Le ledger `progress.md` reste dans le dossier nommé d'après le plan,
 partagé entre les stories.

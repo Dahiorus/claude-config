@@ -53,8 +53,10 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    fonctionnelle en français, sans détail d'un autre projet (nom, PR, taille, venus d'une autre session), passée par
    l'agent `humanizer-writer`, terminée par une ligne `Closes #n` par issue que la PR
    règle entièrement, prise dans la spec, les commits ou la branche ; une issue réglée en partie est citée sans `Closes`). PR existante : mettre à jour la description si le périmètre a changé (`update-desc`, `SKILL.md`).
-   Avant `gh pr create`, relire la description contre le diff : chaque affirmation s'y retrouve, et
-   chaque commande citée (le grep de l'étape 1 compris) applique les règles que la PR ajoute.
+   Avant `gh pr create`, relire la description contre le diff de la PR (`git diff origin/<base>...HEAD`, trois
+   points : avec deux points, un commit de main absent de la branche passe pour retiré par la PR) : chaque
+   affirmation s'y retrouve, et chaque commande citée (le grep de l'étape 1 compris) applique les règles
+   que la PR ajoute.
    PR créée → skill `pr-risk` sur elle, invoqué par la session (depuis un sous-agent, son fork ne publie rien) ; son niveau et ses relectures humaines vont au rapport. Lancé en agent, son
    brief dit : « publie ou mets à jour le commentaire sans demander, l'invocation de `/pr` par l'utilisateur vaut accord ».
 5. Rapport : commit(s), lien de la PR, grep de l'étape 1, ce qui reste (recette, review). Terminer par ce rappel, mot pour mot :
