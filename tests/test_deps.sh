@@ -12,6 +12,12 @@ printf 'claude %s\n' "$*" >> "$CALLS_LOG"
 case "$*" in
   "plugin marketplace list --json") cat "$STUB_DIR/marketplaces.json" ;;
   "plugin list --json") cat "$STUB_DIR/plugins.json" ;;
+  "plugin install "*)   # comme le vrai CLI, une dépendance installée s'active en portée user
+    if [[ -n "${STUB_DEP:-}" ]]; then
+      jq --arg d "$STUB_DEP" '.enabledPlugins[$d] = true' "$CLAUDE_HOME/settings.json" > "$STUB_DIR/s.json" &&
+        mv "$STUB_DIR/s.json" "$CLAUDE_HOME/settings.json" &&
+        printf 'claude-stub dep activée %s\n' "$STUB_DEP" >> "$CALLS_LOG"
+    fi ;;
 esac
 STUB
   chmod +x "$STUBS/claude"
@@ -276,6 +282,19 @@ test_deps_installs_profile_plugins() {
   local c; c="$(calls)"
   assert_contains "$c" "claude plugin install s@m --scope user"
   assert_eq "$(grep -c 'plugin install a@m' <<<"$c")" "1" "a@m une seule fois"
+}
+
+test_deps_install_rewrites_settings_after_plugins() {   # PR 206 : dépendance de harnais activée en portée user
+  stub_shfmt
+  printf '%s\n' '{"enabledPlugins":{"s@m":false}}' > "$REPO/settings/base.json"
+  printf '%s\n' '{"vidal":{"owners":[],"account":"x","enabledPlugins":{"s@m":true},"skillOverrides":{}}}' \
+    > "$REPO/global/profiles.json"
+  make_stub rtk; make_stub plannotator; fake_angular_skill
+  stub_claude '[]' '[]'
+  STUB_DEP=dep@m run_install >/dev/null
+  assert_contains "$(calls)" "claude-stub dep activée dep@m"   # sinon le stub n'a rien activé et le test passe à vide
+  assert_contains "$(calls)" "claude plugin install s@m --scope user"
+  assert_eq "$(jq -c .enabledPlugins "$CLAUDE_HOME/settings.json")" '{"s@m":false}' "settings.json après install"
 }
 
 # Faux brew : journalise l'appel ; « brew install shfmt » pose un shfmt récent dans les stubs.

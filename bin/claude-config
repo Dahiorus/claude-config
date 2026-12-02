@@ -58,6 +58,7 @@ cmd_install() {
     # shellcheck source=deps.sh
     source "$REPO_ROOT/deps.sh"
     ensure_all
+    install_settings   # claude plugin install active les dépendances d'un plugin en portée user
   fi
 }
 
