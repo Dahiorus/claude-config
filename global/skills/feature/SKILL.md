@@ -180,6 +180,9 @@ le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le br
 contrôle la citent comme rouge acceptée. Ce rouge se prouve après le code : la mutation casse le code que la tâche
 vient d'écrire, puis l'édition inverse la défait (ni `git checkout` du fichier, qui efface le code non commité, ni
 `git stash`).
+Pendant qu'un implémenteur travaille, le contrôleur ne commite pas ; si c'est indispensable, `git commit -- <chemin>`
+(`git add <chemin>` avant, pour un fichier nouveau). Avant tout commit, `git fetch` (compte du profil) et comparer à
+`origin/<branche>` quand elle existe : branche locale en retard ou divergente → s'arrêter et le dire.
 Le fichier de sortie de chaque sous-agent est à un chemin absolu, hors de tout worktree qui sera supprimé.
 L'implémenteur l'écrit lui-même, sauf en lot parallélisable (étape 4 : rapport dans sa réponse), et son brief le dit : « fichier de sortie à écrire avant de répondre ». À son
 retour, le contrôleur vérifie que le fichier existe ; s'il manque, il l'écrit à partir de la réponse, sauf la preuve
