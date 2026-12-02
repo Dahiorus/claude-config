@@ -176,7 +176,7 @@ neuf) dans l'arbre de la PR, sans quitter l'arbre courant. Rapporter le résulta
 
 ### Actions à fichier
 
-Les actions de cette table se lisent dans leur fichier, à côté de ce `SKILL.md`, avant la moindre commande.
+Les actions de cette table se lisent avec `Read` dans leur fichier, à côté de ce `SKILL.md`, avant la moindre commande.
 Plusieurs actions à la suite : lire tous leurs fichiers avant la première commande. Un renvoi vers un autre fichier
 (« étape 2 de `push.md` ») se lit au moment où il sert. Fichier introuvable → le dire et s'arrêter, ne jamais agir de
 mémoire. Avant la première commande, une ligne de la réponse nomme les fichiers lus (« Lu : `squash.md`, `merge.md` ») ;

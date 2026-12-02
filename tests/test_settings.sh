@@ -186,3 +186,9 @@ test_base_settings_humanizer_hook() {
   assert_eq "$(jq -r '[.hooks.PreToolUse[] | select(.matcher == "Skill") | .hooks[].command] | join("|")' "$b")" \
     "bash ~/.claude/humanizer-hook.sh" "passage noté sur Skill"
 }
+
+test_base_settings_bash_output_cap() {
+  local b="$REPO/settings/base.json"
+  assert_eq "$(jq -r '.env.BASH_MAX_OUTPUT_LENGTH' "$b")" "12000" "plafond de sortie Bash"
+  assert_eq "$(jq -r '.env | has("CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS")' "$b")" "false" "Read non plafonné"
+}
