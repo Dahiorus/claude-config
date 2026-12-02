@@ -211,3 +211,24 @@ Invariants : la validation fonctionnelle ne reçoit pas l'avis de l'auteur et ne
 élément cité dans la demande initiale n'est jamais une option spéculative ; ses « à trancher » deviennent des blocs
 `:::question`. Un contrôle sans verdict n'est jamais compté comme rendu sans défaut : relancé une fois, puis « non
 lancé ».
+
+## Contexte : Économie de contexte
+
+Responsabilité : limiter ce que les retours d'outil ajoutent au contexte, session principale et sous-agents, sans
+refuser ni réécrire un appel : au-delà du plafond, Claude Code remplace la sortie par un aperçu · Dans le code :
+`env.BASH_MAX_OUTPUT_LENGTH` de `settings/base.json`, consignes de `global/CLAUDE.md` (« Navigation dans le code ») et
+`global/RTK.md` · Dépend de : Réglages (`install` recopie l'`env`), réécriture `bash-rewrite` (hors mode auto, rtk
+compacte la sortie avant le plafond)
+
+| Terme | Définition métier | Dans le code | À ne pas dire |
+|---|---|---|---|
+| Croissance du contexte | Tokens ajoutés au contexte de la session principale d'un appel assistant au suivant, répartis entre les outils de l'appel précédent au prorata de la taille de leurs résultats (sous-agents et messages `<synthetic>` exclus) | `usage` des transcripts `~/.claude/projects/*/*.jsonl` | consommation (la statusline l'emploie pour le coût), tokens dépensés |
+| Grosse sortie | Retour d'outil qui ajoute plus de 5k tokens au contexte | — | sortie verbeuse |
+| Lecture entière | Lecture d'un fichier du début à la fin : `Read` sans plage, `cat`, `sed -n` ou `head` sur tout le fichier | — | lecture complète |
+| Lecture ciblée | Lecture de la seule partie utile : `Read` avec `offset`/`limit`, `grep -n` puis plage, LSP, agent `Explore` qui ne rend que sa conclusion | — | lecture partielle |
+| Plafond de sortie | Taille (12 000 caractères) au-delà de laquelle une sortie Bash devient une sortie persistée | `env.BASH_MAX_OUTPUT_LENGTH` (défaut de Claude Code : 30 000) | limite, troncature |
+| Sortie persistée | Sortie Bash au-delà du plafond que Claude Code range dans un fichier, en n'ajoutant au contexte qu'un aperçu de 2 Ko (environ 700 tokens) et le chemin du fichier, à relire par `Read` | `<persisted-output>` | sortie tronquée |
+
+Invariants : le plafond ne vaut que pour Bash, `Read` garde son défaut (25 000 tokens) ; une sortie lue par un
+programme (`| wc -l`, `| jq`, redirection, `$(…)`) n'est pas plafonnée ; un fichier d'action du skill `pr` (lu via sa
+table « Actions à fichier ») se lit par `Read`, jamais par `cat`.

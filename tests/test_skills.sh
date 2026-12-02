@@ -15,6 +15,11 @@ test_pr_skill_table_matches_files() {
   assert_eq "$files" "$listed" "fichiers d'action présents"
 }
 
+test_pr_action_files_read_with_read() {
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$PR_SKILL_DIR/SKILL.md")" 'Les actions de cette table se lisent avec `Read` dans leur fichier'
+}
+
 test_no_bare_reference_to_pr_action() {
   local hits
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
