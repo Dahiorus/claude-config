@@ -114,7 +114,9 @@ existant que le plan rend faux est nommé dans la tâche qui le casse. Un test a
 ne redéclare aucun nom de premier niveau de ce fichier (constante, fonction, import, classe) : le plan relit ces
 noms et renomme l'ajout. Une redéclaration casse à l'exécution (JS) ou écrase l'ancien test sans erreur (bash,
 Python). Une tâche dont le test vise un symbole
-encore absent l'écrit : « rouge attendu : échec de compilation ». Une phrase de consigne dont dépend la sûreté
+encore absent l'écrit : « rouge attendu : échec de compilation ». Une tâche dont un test ne contient que des
+assertions négatives l'écrit : « rouge attendu : par mutation (<code à casser>) ». Une phrase de consigne dont dépend
+la sûreté
 d'une garde (repli, refus) reçoit son `assert_contains` dans le plan, jamais un `git grep` ponctuel. Le plan d'un
 changement de règle métier, de route, de contrat d'API ou de schéma a sa tâche de mise à jour de la doc du projet
 (AGENTS.md, README…), avec le grep des termes retirés : elle ne s'ajoute pas au moment de la PR. Elle figure dans
@@ -165,13 +167,19 @@ suivante est mal découpée : la fusionner avec elle. Chaque PR, unique, premiè
 paquets de review dans le dossier de suivi de sa branche (skill `pr`, « Dossier de suivi » : lister l'existant avant
 de le créer). Son chemin est le dernier argument : `<ce dossier>/task-<N>-brief.md` pour `task-brief` et
 `<ce dossier>/review-<base7>..<head7>.diff` pour `review-package` (un fichier par plage : une re-review
-n'écrase pas la précédente). Le ledger `progress.md` reste dans le dossier nommé d'après le plan, partagé entre les
-stories.
+n'écrase pas la précédente). `task-brief` imprime « wrote <chemin>: N lines », pas le chemin seul : ne pas le
+capturer par `$(…)`, lire le chemin déjà connu. Le ledger `progress.md` reste dans le dossier nommé d'après le plan,
+partagé entre les stories.
 
 **Exécution** — avant d'écrire le code, l'implémenteur prouve le rouge dans son rapport : la sortie du test qui échoue,
 ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur. Le résumé vaut pour les tests ajoutés
 comme pour les tests existants modifiés, et le contrôle l'accepte. Un échec de compilation (symbole encore absent) prévu par le plan vaut rouge : le brief de l'implémenteur et celui du contrôle le disent, et le contrôle ne le refuse pas. De même, le brief du contrôle recopie toute décision du plan qui ferait croire à un test absent ou non conforme : test volontairement écrit autrement (chaîne plutôt qu'enum), cas portés par un fournisseur de données (nommer la méthode et les clés attendues). L'implémenteur lance les tests du contexte borné entier avant de commiter. Le brief lui fait remplacer `<modèle de l'implémenteur>` par son propre modèle dans chaque commit. `task-brief` n'extrait que la section de la tâche : le contrôleur ajoute en tête de chaque brief les contraintes globales du plan (en-tête, conventions, décisions de relecture déjà prises) qu'elle applique. Ce que le brief ne dit pas ne s'invente pas :
 NEEDS_CONTEXT. Un test existant modifié est signalé avec sa raison.
+Un test qui ne contient que des assertions négatives (« ne contient pas », « n'appelle pas ») passe avant le code :
+le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le brief de l'implémenteur et celui du
+contrôle la citent comme rouge acceptée. Ce rouge se prouve après le code : la mutation casse le code que la tâche
+vient d'écrire, puis l'édition inverse la défait (ni `git checkout` du fichier, qui efface le code non commité, ni
+`git stash`).
 Le fichier de sortie de chaque sous-agent est à un chemin absolu, hors de tout worktree qui sera supprimé.
 L'implémenteur l'écrit lui-même, sauf en lot parallélisable (étape 4 : rapport dans sa réponse), et son brief le dit : « fichier de sortie à écrire avant de répondre ». À son
 retour, le contrôleur vérifie que le fichier existe ; s'il manque, il l'écrit à partir de la réponse, sauf la preuve
