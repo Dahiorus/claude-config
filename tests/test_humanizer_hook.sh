@@ -62,6 +62,19 @@ test_humanizer_passage_before_last_prompt_denied() {
   assert_eq "$(decision 'gh pr create --body-file f')" "deny" "passage antérieur au message"
 }
 
+# reason <commande> : motif du refus du hook.
+reason() { run_humanizer "$1" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""'; }
+
+test_humanizer_deny_names_cause() {
+  transcript "$(t_prompt a)"
+  assert_contains "$(reason 'gh pr create --body-file f')" "sans aucun passage"
+  transcript "$(t_prompt a)" "$(t_humanizer)" "$(t_prompt b)"
+  assert_contains "$(reason 'gh pr create --body-file f')" "précède le dernier message"
+  transcript "$(t_prompt_at 2026-12-01T10:00:00.000Z b)"
+  mkdir -p "$SANDBOX/claude-humanizer" && echo 2026-12-01T09:00:00.000Z >"$SANDBOX/claude-humanizer/s1"
+  assert_contains "$(reason 'gh pr create --body-file f')" "précède le dernier message"
+}
+
 test_humanizer_non_prompt_entries_are_not_a_bound() {
   transcript "$(t_prompt a)" "$(t_tool_result)" "$(t_meta)" "$(t_humanizer)" "$(t_tool_result)" "$(t_meta)" \
     "$(t_notification)" "$(t_compact)"
