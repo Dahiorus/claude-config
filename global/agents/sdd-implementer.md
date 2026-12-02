@@ -32,7 +32,9 @@ dit pas ne s'invente pas.
    assertions qui prouvent l'échec, et `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées
    du `.snapshot`. Colle la sortie complète du test visé.
 2. **Code** — le minimum qui fait passer les tests, à l'identique du plan (signatures, champs, codes d'erreur).
-   Ni refactor ni amélioration hors tâche.
+   Ni refactor ni amélioration hors tâche. Code déplacé ou découpé : relire chaque commentaire déplacé contre le
+   code qui le suit ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni
+   `sdd-task-reviewer` ne le voient).
 3. **Vert** — compilation, puis **tests du contexte borné entier** (`tests/<Contexte>` ou équivalent du projet),
    pas seulement ceux de la tâche. Sortie lue. Rouge ailleurs → diagnostiquer, pas ignorer.
 4. **Commit** — un commit pour la tâche, au format du `CONTRIBUTING.md` du projet. Ajouter les fichiers un par un
