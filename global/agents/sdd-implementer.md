@@ -39,7 +39,8 @@ dit pas ne s'invente pas.
    `sdd-task-reviewer` ne le voient).
    Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, relancer, nommer la
    mutation et le test qui échoue, puis annuler cette édition (`git diff` identique à avant la mutation). Jamais
-   `git checkout -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche.
+   `git checkout [<sha>] -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche (avec
+   `<sha>`, l'ancien état est aussi indexé, et un commit du contrôleur l'embarquerait).
 3. **Vert** — compilation, puis **tests du contexte borné entier** (`tests/<Contexte>` ou équivalent du projet),
    pas seulement ceux de la tâche. Sortie lue. Rouge ailleurs → diagnostiquer, pas ignorer.
 4. **Commit** — un commit pour la tâche, au format du `CONTRIBUTING.md` du projet. Ajouter les fichiers un par un

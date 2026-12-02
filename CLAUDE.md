@@ -53,12 +53,6 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
 - Markdown : la prose ajoutée tient en 120 colonnes (`test_branch_respects_rules`, qui dit quoi faire d'une ligne déjà
   longue). Morceau de phrase retiré : relire la phrase entière.
 
-## Textes reçus d'autres sessions
-
-- Texte ou diff reçu par `/notify claude-config` : l'appliquer tel quel, sauf contre les 120 colonnes ; une
-  reformulation se propose à part. Avant d'ouvrir la PR, le relire contre la grille qualité, écarts dans la
-  description.
-
 ## Installation et réglages
 
 - `bin/claude-config install` lancé dans un worktree relie `~/.claude` à ce worktree : le relancer depuis le dépôt
