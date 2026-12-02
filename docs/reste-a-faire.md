@@ -194,10 +194,3 @@ Mis à jour le 2026-12-01.
     paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
     Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
     code), branché dans `test_branch_respects_rules`. (leçons des PR `grille-qualite` et `humanizer-writer`)
-29. **`/pr switch` : PR de fork déjà extraite dans le worktree courant, et `SKILL.md` à 200 lignes**
-    (`global/skills/pr/SKILL.md`, section `switch`) : une session entrée par `EnterWorktree` dans le worktree
-    d'une PR de fork en sort à l'étape 2, et si le dépôt principal est propre l'étape 4 y extrait une seconde
-    copie (`gh pr checkout`), car l'étape 1 écarte les forks (l'égalité des noms de branche ne prouve rien pour
-    eux). Piste : un critère qui compare aussi le dépôt source. `SKILL.md` est au plafond de 200 lignes de
-    `tests/test_skills.sh` : déplacer `switch` dans `switch.md` (table « Actions à fichier ») avant d'y ajouter
-    une ligne. (#209, « Limites » de la PR `pr-switch-arbre-courant`)
