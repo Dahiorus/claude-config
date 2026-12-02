@@ -10,7 +10,9 @@ setup_sandbox() {
   SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/claude config test.XXXXXX")"
   SANDBOX="$(cd "$SANDBOX" && pwd -P)"
   export SANDBOX
-  trap 'rm -rf "$SANDBOX"' EXIT
+  # le sous-processus de `cached` (statusline) écrit encore dans le bac : attendre son verrou avant de le supprimer
+  trap 'for _ in $(seq 50); do compgen -G "$SANDBOX/cache/claude-statusline/*.lock" >/dev/null || break; sleep 0.1; done
+    rm -rf "$SANDBOX"' EXIT
   REPO="$SANDBOX/repo"
   mkdir -p "$REPO" "$SANDBOX/home"
   tar -C "$REPO_SRC" --exclude=./.git --exclude=./settings/local.json -cf - . | tar -C "$REPO" -xf -

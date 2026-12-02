@@ -177,7 +177,7 @@ No-PR mode: print the terminal verdict, then the comment body below without
 the marker, titled "Risque", for the user to paste into the PR description.
 Post nothing.
 
-PR mode: write the comment body to `${TMPDIR:-/tmp}/pr-risk-<N>.md`, then post it.
+PR mode: run `rm -f "${TMPDIR:-/tmp}/pr-risk-<N>.md"`, write the comment body to that file, then post it.
 
 The comment is in French. Tiers: Low → Faible, Medium → Moyen, High → Élevé.
 Dangers: 1 Irréversible, 2 Rayon d'impact, 3 Échec silencieux, 4 Rupture de
@@ -227,6 +227,7 @@ active account, nothing matches, and a duplicate is posted):
 bash ~/.claude/profile.sh require-token || exit 1
 # humanizer: sans objet
 F="${TMPDIR:-/tmp}/pr-risk-<N>.md"
+[ -s "$F" ] || { echo "pr-risk: $F absent ou vide, Write échoué" >&2; exit 1; }
 ME=$(gh api user --jq .login)
 ID=$(gh api "repos/$R/issues/<N>/comments" --paginate \
   --jq ".[] | select(.user.login == \"$ME\" and (.body | startswith(\"<!-- pr-risk -->\"))) | .id" | head -1)

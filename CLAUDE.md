@@ -5,7 +5,7 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
 ## Tests et push
 
 - `bash tests/run.sh` (tests + shellcheck) et `git push` (le pre-push les relance) : plus de 120 s, `timeout: 580000`.
-  Lire leur sortie par `grep -v '^PASS'`, jamais `tail`. Un test qui échoue au push et passe seul : relancer une fois.
+  Lire leur sortie par `grep -v '^PASS'`, jamais `tail`.
 - Avant de commiter un script shell, `shellcheck` sur les fichiers modifiés : le pre-push le refuserait après 2 min.
   Script shell sans `.sh` hors de `bin/` et `githooks/` : l'ajouter au motif de `tests/run.sh`
   (`test_shell_scripts_in_shellcheck_scope`).

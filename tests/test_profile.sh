@@ -656,3 +656,14 @@ test_profile_skill_lists_merge_telemetry_keys() {   # issue 146 : la liste du sk
   [[ -n "$script" ]] || fail "aucune clé lue dans merge_profile"
   assert_eq "$skill" "$script" "clés de télémétrie du skill"
 }
+
+test_profiles_enable_no_plugin_twice() {   # PR 206 : même plugin par deux marketplaces → skills en double
+  local p dup
+  for p in vidal perso; do
+    dup=$(jq -rn --arg p "$p" --slurpfile b "$REPO/settings/base.json" \
+      --slurpfile all "$REPO/global/profiles.json" \
+      '($b[0].enabledPlugins + $all[0][$p].enabledPlugins) | to_entries
+       | map(select(.value) | .key | sub("@.*"; "")) | group_by(.) | map(select(length > 1)[0]) | join(" ")')
+    assert_eq "$dup" "" "plugin activé deux fois dans $p"
+  done
+}
