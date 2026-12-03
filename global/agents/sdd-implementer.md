@@ -33,10 +33,12 @@ dit pas ne s'invente pas.
    `--test-name-pattern` sur les snapshots). Un filtre fait perdre les assertions qui prouvent l'échec, et
    `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées du `.snapshot`. Colle la sortie
    complète du test visé.
+   Cas de test insérés dans un fichier existant : relire le diff pour vérifier qu'aucun commentaire n'est coupé de
+   son code ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni `sdd-task-reviewer` ne
+   le voient).
 2. **Code** — le minimum qui fait passer les tests, à l'identique du plan (signatures, champs, codes d'erreur).
-   Ni refactor ni amélioration hors tâche. Code déplacé ou découpé : relire chaque commentaire déplacé contre le
-   code qui le suit ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni
-   `sdd-task-reviewer` ne le voient).
+   Ni refactor ni amélioration hors tâche. Code déplacé, découpé ou inséré : relire chaque commentaire voisin
+   contre le code qui le suit.
    Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, relancer, nommer la
    mutation et le test qui échoue, puis annuler cette édition (`git diff` identique à avant la mutation). Jamais
    `git checkout [<sha>] -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche (avec

@@ -23,7 +23,8 @@ d'alarme), avec les différences ci-dessous. La review (étape 8) et la livraiso
 - **Recette** : le résultat revient dans la réponse, pas dans `recette.md`.
 - **Tests** : copier `assets/vendor/` et `vendor/` dans le worktree avant de les lancer (git les ignore, la suite
   serait incomplète). Les tests cités par le brief figent un comportement voisin : les garder verts, sans les modifier ;
-  s'ils gênent le correctif, statut `NEEDS_CONTEXT`.
+  s'ils gênent le correctif, statut `NEEDS_CONTEXT`. Test inséré dans un fichier existant : relire le diff pour
+  vérifier qu'aucun commentaire n'est coupé de son code.
 
 ## Contraintes du worktree
 
