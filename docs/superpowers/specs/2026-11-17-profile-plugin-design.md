@@ -136,7 +136,7 @@ retrait, une fois le hook éprouvé, va au reste à faire.
 | `tests/test_profile.sh` sans `PROFILES_FILE` | Lisaient le `profiles.json` voisin du script ; le défaut devient le dossier de config : le test fixe `PROFILES_FILE` (ou `CLAUDE_CONFIG_DIR` jetable) pour ne jamais lire `~/.claude` |
 | `docs/reste-a-faire.md` (point 3) | Inchangé : cite `session_start`, qui garde son nom |
 | `global/skills/profile/` | Supprimé, déplacé dans `mods/profile/skills/profile/` |
-| `~/.claude/skills/profile` | Lien orphelin après la suppression : à retirer (`install` ne nettoie pas), dit dans la PR |
+| `~/.claude/skills/profile` | Lien orphelin après la suppression : à retirer, dit dans la PR |
 | `settings/base.json` | `SessionStart` `profile.sh session-start` retiré ; `CwdChanged` ajouté ; `profile@claude-config` activé |
 | `.claude-plugin/marketplace.json` | Entrée `profile`, source `./mods/profile` |
 | `global/statusline-gh.sh` | Inchangé : appelle `profile.sh account` à côté de lui-même, le lien suit |
