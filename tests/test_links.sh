@@ -80,6 +80,29 @@ test_install_keeps_foreign_entries() {
   assert_eq "$(snapshot "$CLAUDE_HOME/skills")" "$before" "contenu de skills/"
 }
 
+test_install_removes_orphan_links_into_repo() {
+  mkdir -p "$CLAUDE_HOME/skills" "$CLAUDE_HOME/agents"
+  ln -s "$REPO/global/skills/gone" "$CLAUDE_HOME/skills/gone"
+  ln -s "$REPO/global/agents/gone.md" "$CLAUDE_HOME/agents/gone.md"
+  ln -s "$REPO/global/gone.md" "$CLAUDE_HOME/gone.md"
+  ln -s "$SANDBOX/elsewhere/gone" "$CLAUDE_HOME/skills/foreign"
+  printf 'x' > "$CLAUDE_HOME/agents/real.md"
+  local out
+  out="$("$CLI" install --dry-run --no-deps)"
+  assert_has_line "$out" removed skills/gone
+  [[ -L "$CLAUDE_HOME/skills/gone" && -L "$CLAUDE_HOME/agents/gone.md" && -L "$CLAUDE_HOME/gone.md" ]] ||
+    fail "dry-run ne doit rien retirer"
+  out="$("$CLI" install --no-deps)"
+  assert_has_line "$out" removed skills/gone
+  assert_has_line "$out" removed agents/gone.md
+  assert_has_line "$out" removed gone.md
+  [[ ! -L "$CLAUDE_HOME/skills/gone" ]] || fail "skill orphelin resté"
+  [[ ! -L "$CLAUDE_HOME/agents/gone.md" ]] || fail "agent orphelin resté"
+  [[ ! -L "$CLAUDE_HOME/gone.md" ]] || fail "fichier orphelin resté"
+  [[ -L "$CLAUDE_HOME/skills/foreign" ]] || fail "lien mort étranger retiré"
+  assert_eq "$(cat "$CLAUDE_HOME/agents/real.md")" "x" "fichier réel"
+}
+
 test_install_via_symlinked_cli() {
   mkdir -p "$SANDBOX/bin"
   ln -s "$CLI" "$SANDBOX/bin/claude-config"

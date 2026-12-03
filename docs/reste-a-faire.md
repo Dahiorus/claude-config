@@ -161,9 +161,10 @@ Mis à jour le 2026-12-01.
     option de plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter
     dans `feature` (étape 1, ligne 20) : recopier le libellé, jamais la lettre ; garde possible (test ou hook) sur un
     `Recommended:` qui ne reprend aucun `- [ ]` du bloc. (défaut ancien, vu en recette Plannotator le 2026-11-24)
-23. **`install` ne retire pas les liens orphelins de `~/.claude`** : après un revert ou la suppression d'un fichier de
-    `global/`, le lien mort se retire à la main. Vu pour le skill `profile` et pour le retour arrière de la grille
-    qualité. (#197, leçons de la PR de la grille qualité)
+23. ~~**`install` ne retire pas les liens orphelins de `~/.claude`** : après un revert ou la suppression d'un fichier
+    de `global/`, le lien mort se retire à la main. Vu pour le skill `profile` et pour le retour arrière de la grille
+    qualité.~~ (#197, leçons de la PR de la grille qualité)
+    Fait : `install` retire les liens morts qui pointent dans `global/` (`remove_orphan_links`, `lib/links.sh`).
 24. ~~**Hook humanizer : `agent_id` d'un appel `Skill` de sous-agent non vérifié** (`global/humanizer-hook.sh`) : le
     hook ne note que les passages sans `agent_id`, supposé présent dans l'entrée d'un sous-agent. À confirmer par un
     appel `Skill` lancé dans un agent, une fois `install` rejoué ; sans `agent_id`, un passage de sous-agent compterait
@@ -194,3 +195,7 @@ Mis à jour le 2026-12-01.
     paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
     Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
     code), branché dans `test_branch_respects_rules`. (leçons des PR `grille-qualite` et `humanizer-writer`)
+29. **Liens orphelins vers un worktree supprimé** (`lib/links.sh`, `remove_orphan_links`) : `install` lancé dans un
+    worktree relie `~/.claude` à son `global/` ; une fois le worktree supprimé, un lien dont la source a aussi
+    disparu du dépôt principal pointe hors du `REPO_ROOT` courant et n'est pas retiré. Le retrait reste borné à
+    `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)

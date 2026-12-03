@@ -47,6 +47,20 @@ install_links() {
   while IFS= read -r rel; do
     link_item "$rel"
   done < <(managed_links)
+  remove_orphan_links
+}
+
+# Retire les symlinks morts de $CLAUDE_HOME (niveau 1, skills/*, agents/*) qui pointent dans global/ :
+# leur source a été supprimée du dépôt. Un lien vers ailleurs ou un fichier réel reste.
+remove_orphan_links() {
+  local dest
+  for dest in "$CLAUDE_HOME"/* "$CLAUDE_HOME"/skills/* "$CLAUDE_HOME"/agents/*; do
+    [[ -L "$dest" && ! -e "$dest" && "$(readlink "$dest")" == "$REPO_ROOT/global/"* ]] || continue
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+      rm "$dest"
+    fi
+    log removed "${dest#"$CLAUDE_HOME"/}"
+  done
 }
 
 # Renvoie 0 si $CLAUDE_HOME/<rel> est le bon symlink, 1 sinon (avec une ligne de diagnostic).
