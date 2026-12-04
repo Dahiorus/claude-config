@@ -77,7 +77,7 @@ PR associée, classe, raison. La première règle qui s'applique gagne :
 | 1 | Marqué `locked` | gardé | verrouillé |
 | 2 | `git status --porcelain` non vide | gardé | modifié ou fichier non suivi |
 | 3 | Un processus a son dossier courant dans le worktree (`/proc/*/cwd`) | gardé | session ouverte |
-| 4 | Dernière entrée du reflog de HEAD à moins de 7 jours | gardé | changé il y a N jours |
+| 4 | Dernière entrée du reflog de HEAD à moins de 7 jours, hors relecture d'une PR mergée | gardé | changé il y a N jours |
 | 5 | Aucune PR associée trouvée | gardé | sans PR ; N commits absents de main |
 | 6 | PR ouverte | gardé | PR ouverte |
 | 7 | PR fermée sans merge, ou mergée sur une base qui n'arrive pas à main | gardé | PR fermée / mergée sur `<base>` |
@@ -104,9 +104,13 @@ Décisions de la relecture :
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent), ou fusionner HEAD dans la tête de la
   PR ne change rien (`git merge-tree`, commits locaux réécrits par un squash ou un rebase ; conflit → différent),
-  ou HEAD est publié : commit ou ancienne tête de la PR (push forcé, timeline GitHub), ou contenu dans une branche
+  ou le worktree est une relecture, ou HEAD est publié : commit ou ancienne tête de la PR (push forcé, timeline GitHub), ou contenu dans une branche
   que l'origine porte encore au même SHA (`ls-remote`), ou les commits au-dessus du dernier commit publié sont tous
   des `fixup!`, `amend!` ou `squash!` d'un commit de son historique. Échec de gh ou du réseau → différent.
+- « Relecture » : le reflog de HEAD du worktree ne contient que sa création, des `checkout`, des `pull` en avance
+  rapide et des `reset` sur HEAD, aucun commit (worktree de `/pr review` sur la PR d'un collègue). Rien n'y est local :
+  PR mergée → oublié, sans délai de 7 jours ni comparaison du contenu (décision de l'utilisateur, 2026-12-05 : les
+  relectures restaient gardées à vie quand l'auteur avait réécrit ses commits). Reflog vide → pas une relecture.
 - « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
   vide ou absent : la date du commit de HEAD le remplace (`git gc` vide le reflog d'un worktree inactif depuis
   90 jours : « reflog absent » l'aurait gardé à vie ; décision de la review finale). Le reflog se lit dans le fichier
@@ -211,6 +215,8 @@ Cas nominaux :
 - Même cas, commits locaux tous `fixup!`/`amend!` d'un commit publié de la PR → retiré ; cible inconnue ou commit
   ordinaire → gardé.
 - PR mergée sur une branche dont la PR est mergée sur main → retiré ; PR intermédiaire ouverte → gardé.
+- Relecture (HEAD détaché sous `pr-<n°>`, reflog sans commit) d'une PR mergée, récente ou au contenu réécrit depuis
+  → retiré ; PR ouverte, commit local ou reflog vide → règles ordinaires.
 - Worktree Herdr de `pr-agents` sur la branche d'une PR mergée, mêmes conditions → retiré.
 - HEAD détaché sous `<racine>.worktrees/pr-<n°>`, PR n° mergée, contenu identique, vieux → retiré.
 - Dossier de worktree disparu → purgé du registre par `git worktree prune -v`, compté dans le rapport.

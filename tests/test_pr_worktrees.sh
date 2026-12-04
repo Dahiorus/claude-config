@@ -166,6 +166,33 @@ test_worktrees_fixup_only() {
   assert_eq "$(classe_de "$w/normal")" "gardé|contenu différent de la PR #32"
 }
 
+test_worktrees_review_worktree() {
+  # Worktree de relecture : reflog sans commit local ; PR mergée → oublié sans délai ni comparaison du contenu
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" n j autre
+  echo src > "$r/src"; git -C "$r" add src; git -C "$r" commit -q -m src; git -C "$r" push -q origin HEAD:src
+  git -C "$r" reset -q --hard HEAD^; git -C "$r" fetch -q origin
+  autre="$(git -C "$r" commit-tree 'main^{tree}' -p main -m autre)"
+  for n in 40 41 42 43; do   # 41 : vieux ; 42 : PR ouverte ; 43 : commit local
+    j=2; [[ "$n" == 41 ]] && j=30
+    wt_add "$r" "$w/pr-$n" --detach "$j"
+    GIT_COMMITTER_DATE="@$((WORKTREES_NOW - j * 86400)) +0000" git -C "$w/pr-$n" checkout -q --detach origin/src
+    GIT_COMMITTER_DATE="@$((WORKTREES_NOW - j * 86400)) +0000" git -C "$w/pr-$n" reset -q --hard HEAD
+  done
+  git -C "$SANDBOX/origin-a.git" branch -q -D src   # branche supprimée au merge : HEAD n'est plus publié
+  wt_add "$r" "$w/pr-44" --detach 30; commit_in "$w/pr-44" 1   # reflog vidé par `git gc` : pas une relecture
+  : > "$(git -C "$w/pr-44" rev-parse --git-dir)/logs/HEAD"
+  wt_pr a - 44 MERGED main "$autre" 2026-11-01T10:00:00Z
+  wt_pr a - 40 MERGED main "$autre" 2026-11-01T10:00:00Z; wt_pr a - 41 MERGED main "$autre" 2026-11-01T10:00:00Z
+  wt_pr a - 42 OPEN main "$autre"; wt_pr a - 43 MERGED main "$autre" 2026-11-01T10:00:00Z
+  echo e > "$w/pr-43/e"; git -C "$w/pr-43" add e
+  GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 2 * 86400)) +0000" git -C "$w/pr-43" commit -q -m e
+  assert_eq "$(classe_de "$w/pr-40")" "oublié|PR #40 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/pr-41")" "oublié|PR #41 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/pr-42")" "gardé|changé il y a 2 jours"
+  assert_eq "$(classe_de "$w/pr-43")" "gardé|changé il y a 2 jours"
+  assert_eq "$(classe_de "$w/pr-44")" "gardé|contenu différent de la PR #44"
+}
+
 test_worktrees_reflog_threshold() {
   wt_env; wt_depot a
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/r3" r3 3
@@ -230,6 +257,8 @@ test_worktrees_pr_rules() {
     printf '100644 blob %s\textra\n' "$(echo x | git -C "$w/reecrit" hash-object -w --stdin)"; } | git -C "$w/reecrit" mktree)"
   p="$(git -C "$w/reecrit" commit-tree 'HEAD^{tree}' -p HEAD^ -m c1-reecrit)"
   wt_pr a reecrit 8 MERGED main "$(git -C "$w/reecrit" commit-tree "$t" -p "$p" -m extra)" "$m"
+  echo r > "$w/recent/r"; git -C "$w/recent" add r   # commit local : pas une relecture, le délai compte
+  GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 2 * 86400)) +0000" git -C "$w/recent" commit -q -m r
   wt_pr a recent 6 MERGED main "$(oid recent)" "$m"
   wt_pr a borne 7 MERGED main "$(oid borne)" "$m"
   assert_eq "$(classe_de "$w/ouverte")" "gardé|PR ouverte"

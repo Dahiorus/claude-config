@@ -69,6 +69,18 @@ reflog_reason() {
   ((age >= SEUIL_VIEUX)) || echo "changé il y a $((age / 86400)) jours"
 }
 
+# Worktree de relecture : son reflog ne fait que suivre la PR (création, checkout, pull en avance rapide,
+# reset sur HEAD), aucun commit n'y a été écrit. Reflog vide ou absent : non.
+relecture() {  # <chemin>
+  local fichier msg
+  fichier="$(git -C "$1" rev-parse --path-format=absolute --git-path logs/HEAD)"
+  [[ -s "$fichier" ]] || return 1
+  while IFS=$'\t' read -r _ msg; do
+    [[ -z "$msg" || "$msg" == "checkout: "* || "$msg" == "reset: moving to HEAD" \
+      || "$msg" =~ ^pull.*:\ Fast-forward$ ]] || return 1
+  done <"$fichier"
+}
+
 # Un worktree retiré emporterait les worktrees rangés sous lui (dossier ignoré, invisible à `git status`).
 contient() {  # <chemin> <candidats TSV>... : raison si un autre worktree est sous <chemin>
   local c
@@ -155,7 +167,7 @@ publie() {  # <dépôt> <chemin> <n° de PR>
 }
 
 # Règles 6 à 10 : classe et raison, séparées par une tabulation.
-pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
+pr_reason() {  # <dépôt> <défaut> <chemin> <pr json> <relecture 0|1>
   local depot="$1" defaut="$2" chemin="$3" n state base oid merge
   IFS=$'\t' read -r n state base oid merge < <(jq -r \
     '[.number, .state, .baseRefName, .headRefOid, .mergedAt // "-"] | @tsv' <<<"$4")
@@ -173,7 +185,7 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
     || git -C "$chemin" merge-base --is-ancestor HEAD "$oid" \
     || [[ "$(git -C "$chemin" merge-tree --write-tree "$oid" HEAD 2>/dev/null)" \
       == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]] \
-    || publie "$depot" "$chemin" "$n"; then  # HEAD n'apporte rien à la PR ou est publié ; conflit ou échec : gardé
+    || [[ "$5" == 1 ]] || publie "$depot" "$chemin" "$n"; then  # rien de local, relecture ou publié ; sinon gardé
     printf 'oublié\tPR #%s mergée le %s\n' "$n" "${merge:0:10}"
   else
     printf 'gardé\tcontenu différent de la PR #%s\n' "$n"
@@ -182,7 +194,8 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
 
 # Classe les worktrees d'un dépôt ; en cas d'erreur de dépôt, une seule ligne « non classé ».
 classify_depot() {  # <dépôt> <dossiers courants>
-  local depot="$1" dossiers="$2" chemin branche verrou prunable raison defaut compte jeton pr rc sortie="" candidats=()
+  local depot="$1" dossiers="$2" chemin branche verrou prunable raison defaut compte jeton pr rc rel delai n classe
+  local sortie="" candidats=()
   while IFS=$'\t' read -r chemin branche verrou prunable; do
     [[ "$prunable" == 0 ]] && candidats+=("$chemin"$'\t'"$branche"$'\t'"$verrou")
   done < <(worktrees_of "$depot")
@@ -202,6 +215,9 @@ classify_depot() {  # <dépôt> <dossiers courants>
     IFS=$'\t' read -r chemin branche verrou <<<"$chemin"
     raison="$(contient "$chemin" "${candidats[@]}")"
     [[ -n "$raison" ]] || raison="$(local_reason "$chemin" "$verrou" "$dossiers")"
+    rel=0; relecture "$chemin" && rel=1
+    delai=""   # relecture récente : le délai de 7 jours ne compte que si la PR n'est pas mergée
+    if [[ "$raison" == "changé il y a "* ]] && ((rel)); then delai="$raison"; raison=""; fi
     if [[ -n "$raison" ]]; then
       sortie+="$(printf '%s\t%s\t%s\t-\tgardé\t%s' "$depot" "$chemin" "$branche" "$raison")"$'\n'
       continue
@@ -209,12 +225,12 @@ classify_depot() {  # <dépôt> <dossiers courants>
     rc=0; pr="$(pr_of "$depot" "$chemin" "$branche")" || rc=$?
     if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tgh : %s\n' "$depot" "$pr"; return 0; fi
     if [[ -z "$pr" ]]; then
-      sortie+="$(printf '%s\t%s\t%s\t-\tgardé\tsans PR ; %s commits absents de main' "$depot" "$chemin" "$branche" \
-        "$(git -C "$chemin" rev-list --count "$defaut..HEAD")")"$'\n'
+      n=-; classe="gardé"$'\t'"sans PR ; $(git -C "$chemin" rev-list --count "$defaut..HEAD") commits absents de main"
     else
-      sortie+="$(printf '%s\t%s\t%s\t%s\t%s' "$depot" "$chemin" "$branche" "$(jq -r .number <<<"$pr")" \
-        "$(pr_reason "$depot" "$defaut" "$chemin" "$pr")")"$'\n'
+      n="$(jq -r .number <<<"$pr")"; classe="$(pr_reason "$depot" "$defaut" "$chemin" "$pr" "$rel")"
     fi
+    [[ -n "$delai" && "$classe" != oublié* ]] && classe="gardé"$'\t'"$delai"
+    sortie+="$(printf '%s\t%s\t%s\t%s\t%s' "$depot" "$chemin" "$branche" "$n" "$classe")"$'\n'
   done
   printf '%s' "$sortie"
 }
