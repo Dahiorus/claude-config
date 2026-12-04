@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-03.
+Mis à jour le 2026-12-04.
 
 ## Features
 
