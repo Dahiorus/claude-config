@@ -241,10 +241,11 @@ table « Actions à fichier ») se lit par `Read`, jamais par `cat`.
 ## Contexte : Ménage des worktrees
 
 Responsabilité : retirer les worktrees qu'aucune session ne reprendra, dans tous les projets, sans perdre de travail ·
-Dans le code : rien encore (seul `global/skills/pr/merge.md`, « Nettoyage des branches », retire ceux de la PR qu'il
-merge) · Dépend de : git (registre `git worktree list` du dépôt principal, seule source de l'inventaire), GitHub
-(état de la PR), Profils (compte du profil de chaque dépôt), Herdr et les skills qui créent les worktrees (en amont,
-connus seulement par leur emplacement et leur branche)
+Dans le code : `global/skills/pr/worktrees.sh`, hook `SessionStart` (`startup`) de `settings/base.json` et
+`/pr worktrees` (`global/skills/pr/worktrees.md`) ; `global/skills/pr/merge.md`, « Nettoyage des branches », retire
+ceux de la PR qu'il merge · Dépend de : git (registre `git worktree list` du dépôt principal, seule source de
+l'inventaire), GitHub (état de la PR), Profils (compte du profil de chaque dépôt), Herdr et les skills qui créent les
+worktrees (en amont, connus seulement par leur emplacement et leur branche)
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
@@ -254,10 +255,11 @@ connus seulement par leur emplacement et leur branche)
 | Worktree Herdr | Worktree ouvert par Herdr : soit sur la branche d'une PR (mod `pr-agents`, amont `origin/<branche>`), soit sur une branche locale libre dont le nom ne désigne pas forcément une PR | `~/.herdr/worktrees/<dépôt>/<nom>` | — |
 | Worktree d'agent | Worktree créé pour un sous-agent (`isolation: "worktree"`, lot parallélisable de `feature`) | `.claude/worktrees/`, `wt/task-<n>` | — |
 | PR associée | PR dont le worktree porte le travail | `headRefName`, `pr-<n°>` | PR du worktree (quand seul le nom le dit) |
-| Worktree oublié | Worktree qui réunit les trois conditions de la demande : aucun changement depuis 7 jours, contenu identique à la PR associée, PR associée mergée sur main ; et ni verrouillé, ni modifié, ni ouvert par une session | — | worktree mort, worktree orphelin |
+| Worktree oublié | Worktree qui réunit les trois conditions de la demande : aucun changement depuis 7 jours, contenu identique à la PR associée, PR associée mergée sur main ; et ni verrouillé, ni modifié, ni ouvert par une session | `worktrees.sh classify` (classe `oublié`) | worktree mort, worktree orphelin |
 | Worktree orphelin | Worktree sans PR associée trouvable | — | worktree oublié |
-| Worktree gardé | Worktree que le ménage ne retire pas, avec sa raison (modifié, session ouverte, changé il y a N jours, PR ouverte…) | — | — |
+| Worktree gardé | Worktree que le ménage ne retire pas, avec sa raison (modifié, session ouverte, changé il y a N jours, PR ouverte…) | `worktrees.sh classify` (classe `gardé`) | — |
 | Session ouverte | Processus (terminal Herdr, session Claude) dont le dossier courant est dans le worktree | `/proc/*/cwd` | — |
 
 Invariants : le dépôt principal n'est jamais retiré ; un worktree non propre (modification ou fichier non suivi) n'est
-jamais retiré, il est dit ; une PR fermée sans merge ne rend pas son worktree oublié.
+jamais retiré, il est dit ; une PR fermée sans merge ne rend pas son worktree oublié ; seuls les oubliés sont retirés,
+sans `--force` ; la branche locale d'un worktree retiré est gardée ; la perte des fichiers ignorés est acceptée.
