@@ -101,7 +101,9 @@ Décisions de la relecture :
   se retire à la main ; aucune classe ne propose un retrait au choix.
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent), ou fusionner HEAD dans la tête de la
-  PR ne change rien (`git merge-tree`, commits locaux réécrits par un squash ou un rebase ; conflit → différent).
+  PR ne change rien (`git merge-tree`, commits locaux réécrits par un squash ou un rebase ; conflit → différent),
+  ou HEAD est publié : commit ou ancienne tête de la PR (push forcé, timeline GitHub), ou contenu dans une branche
+  que l'origine porte encore au même SHA (`ls-remote`). Échec de gh ou du réseau → différent.
 - « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
   vide ou absent : la date du commit de HEAD le remplace (`git gc` vide le reflog d'un worktree inactif depuis
   90 jours : « reflog absent » l'aurait gardé à vie ; décision de la review finale). Le reflog se lit dans le fichier
@@ -201,6 +203,8 @@ Cas nominaux :
   `git worktree list` ensuite.
 - Même cas, HEAD ancêtre de la tête de la PR (arbre différent) → retiré.
 - Même cas, commit local réécrit dans la PR (autre SHA, même contenu) puis complété → retiré.
+- Même cas, HEAD ancienne tête de la PR avant un push forcé, ou dans une branche de l'origine → retiré ; branche
+  supprimée de l'origine (`origin/<b>` local seul) → gardé.
 - Worktree Herdr de `pr-agents` sur la branche d'une PR mergée, mêmes conditions → retiré.
 - HEAD détaché sous `<racine>.worktrees/pr-<n°>`, PR n° mergée, contenu identique, vieux → retiré.
 - Dossier de worktree disparu → purgé du registre par `git worktree prune -v`, compté dans le rapport.

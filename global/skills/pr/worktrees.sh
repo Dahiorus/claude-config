@@ -106,6 +106,27 @@ pr_of() {  # <dépôt> <chemin> <branche|detached>
   fi
 }
 
+# HEAD publié : ancienne tête (push forcé) ou commit de la PR, ou dans une branche de l'origine encore à ce SHA.
+# Tout échec (gh, réseau) rend 1 : le worktree reste gardé.
+publie() {  # <dépôt> <chemin> <n° de PR>
+  # shellcheck disable=SC2016  # variables GraphQL, pas shell
+  local h b oids q='query($owner: String!, $repo: String!, $n: Int!) { repository(owner: $owner, name: $repo) {
+    pullRequest(number: $n) { commits(first: 250) { nodes { commit { oid } } }
+      timelineItems(first: 100, itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT]) {
+        nodes { ... on HeadRefForcePushedEvent { beforeCommit { oid } afterCommit { oid } } } } } } }'
+  h="$(git -C "$2" rev-parse HEAD)"
+  oids="$(cd "$1" && gh api graphql -F owner='{owner}' -F repo='{repo}' -F n="$3" -f query="$q" --jq '.data.repository
+    .pullRequest | (.commits.nodes[].commit.oid), (.timelineItems.nodes[] | .beforeCommit.oid, .afterCommit.oid)' \
+    2>/dev/null)" || oids=""
+  grep -qxF "$h" <<<"$oids" && return 0
+  while read -r b; do
+    [[ "$b" == HEAD ]] && continue
+    [[ "$(git -C "$1" ls-remote origin "refs/heads/$b" 2>/dev/null | cut -f1)" \
+      == "$(git -C "$1" rev-parse "refs/remotes/origin/$b")" ]] && return 0
+  done < <(git -C "$1" for-each-ref --contains "$h" --format='%(refname:lstrip=3)' refs/remotes/origin/)
+  return 1
+}
+
 # Règles 6 à 10 : classe et raison, séparées par une tabulation.
 pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
   local depot="$1" defaut="$2" chemin="$3" n state base oid merge
@@ -122,7 +143,8 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
   if [[ "$(git -C "$chemin" rev-parse 'HEAD^{tree}')" == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]] \
     || git -C "$chemin" merge-base --is-ancestor HEAD "$oid" \
     || [[ "$(git -C "$chemin" merge-tree --write-tree "$oid" HEAD 2>/dev/null)" \
-      == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]]; then  # HEAD n'apporte rien à la PR ; conflit ou échec : gardé
+      == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]] \
+    || publie "$depot" "$chemin" "$n"; then  # HEAD n'apporte rien à la PR ou est publié ; conflit ou échec : gardé
     printf 'oublié\tPR #%s mergée le %s\n' "$n" "${merge:0:10}"
   else
     printf 'gardé\tcontenu différent de la PR #%s\n' "$n"

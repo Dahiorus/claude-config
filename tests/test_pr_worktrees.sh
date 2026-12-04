@@ -113,6 +113,24 @@ test_worktrees_local_rules() {
   assert_eq "$(classe_de "$w/session")" "gardé|session ouverte"
 }
 
+test_worktrees_published_head() {
+  # HEAD local absent de la tête mergée mais publié : ancienne tête de la PR, ou branche distante encore là
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" b n=10 m=2026-11-01T10:00:00Z
+  for b in ancienne distante supprimee inedit; do
+    wt_add "$r" "$w/$b" "$b" 30; echo "$b" > "$w/$b/f"; git -C "$w/$b" add f   # un SHA par worktree
+    GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 30 * 86400)) +0000" git -C "$w/$b" commit -q -m "$b"
+    wt_pr a "$b" "$n" MERGED main "$(git -C "$w/$b" commit-tree 'HEAD^^{tree}' -p HEAD^ -m autre)" "$m"
+    n=$((n + 1))
+  done
+  git -C "$r" push -q origin distante:ailleurs supprimee:jetee
+  git -C "$r" fetch -q origin; git -C "$SANDBOX/origin-a.git" branch -q -D jetee   # origin/jetee reste en local seul
+  export GH_GRAPHQL; GH_GRAPHQL="$(git -C "$w/ancienne" rev-parse HEAD)"
+  assert_eq "$(classe_de "$w/ancienne")" "oublié|PR #10 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/distante")" "oublié|PR #11 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/supprimee")" "gardé|contenu différent de la PR #12"
+  assert_eq "$(classe_de "$w/inedit")" "gardé|contenu différent de la PR #13"
+}
+
 test_worktrees_reflog_threshold() {
   wt_env; wt_depot a
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/r3" r3 3
