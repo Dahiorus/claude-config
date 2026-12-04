@@ -158,10 +158,11 @@ règles fixes, sans rien à juger ; un agent Haiku dépenserait des jetons à ch
 |---|---|
 | `global/skills/pr/worktrees.sh` | Nouveau : inventaire, classement, retrait, rapport ; sous-commande pour le hook (délai de 24 heures, lancement détaché, rapport de l'ouverture précédente) |
 | `global/skills/pr/worktrees.md` | Nouveau : action `/pr worktrees`, lance le script et affiche le rapport |
-| `global/skills/pr/SKILL.md` | Ligne `worktrees` dans la table des actions ; `argument-hint` et `description` citent `worktrees` (action sans n° de PR, comme `list`). L'en-tête (« dépôt courant uniquement », `require-token` avant tout `gh`) gagne l'exception : `worktrees` parcourt tous les dépôts, avec un jeton par dépôt pris dans le script |
+| `global/skills/pr/SKILL.md` | Ligne `worktrees` dans la table des actions et dans le bloc « Aide » (« retire les worktrees oubliés de tous les dépôts (sans n°) », plus `/pr worktrees` dans les exemples) ; `argument-hint` et `description` citent `worktrees` (action sans n° de PR, comme `list`). L'en-tête (« dépôt courant uniquement », `require-token` avant tout `gh`) gagne l'exception : `worktrees` parcourt tous les dépôts, avec un jeton par dépôt pris dans le script |
 | `settings/base.json`, `hooks.SessionStart` | Nouvelle entrée, matcher `startup`, qui lance la sous-commande du hook |
 | `tests/test_pr_worktrees.sh` | Nouveau : classement et retrait sur des dépôts jetables, gh simulé par `make_gh_stub`, délai de 24 heures et rapport du hook |
 | `tests/test_skills.sh` | Inchangé : sa vérification table ↔ fichiers couvre `worktrees.md` |
+| `tests/test_settings.sh` | Inchangé : il vérifie que `base.json` garde `dirty-skills-hook.sh` et n'a pas `profile.sh` en `SessionStart` ; la nouvelle entrée n'y touche pas |
 | `tests/run.sh` | Inchangé : `worktrees.sh` entre dans le motif `*.sh` de shellcheck |
 | `global/skills/pr/merge.md`, « Nettoyage des branches » | Inchangé, parce qu'il traite la branche mergée le jour même, avec le critère « main contient la branche », plus strict et juste ce jour-là |
 | `mods/profile/scripts/profile.sh` | Inchangé, lu par `account <dossier>` |
@@ -241,6 +242,7 @@ deux existantes. Aucun autre fichier existant ne change de comportement : pas de
 
 ## 7. Dette du code touché
 
-- `global/skills/pr/SKILL.md` (188 lignes, plafond 200) : la ligne de table et l'exception le portent vers 190.
+- `global/skills/pr/SKILL.md` (188 lignes, plafond 200) : la ligne de table, la ligne d'aide, l'exemple et
+  l'exception le portent vers 192.
   Reporté : rien à corriger tant que le plafond tient.
 - Aucune méthode existante modifiée.
