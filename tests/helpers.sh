@@ -106,7 +106,7 @@ case "$1 $2" in
     d="$GH_PR_FIXTURES/$(basename "$PWD")"
     if [[ -f "$d/view-$3.json" ]]; then cat "$d/view-$3.json"
     elif [[ -f "$d/view-$3.err" ]]; then cat "$d/view-$3.err" >&2; exit 1
-    else echo "no pull requests found for branch" >&2; exit 1; fi ;;
+    else echo "GraphQL: Could not resolve to a PullRequest with the number of $3." >&2; exit 1; fi ;;
   "api graphql") printf '%s' "${GH_GRAPHQL:-}" ;;
   "api user")
     [[ -z "${GH_API_USER_ERROR:-}" ]] || { echo "$GH_API_USER_ERROR" >&2; exit 1; }

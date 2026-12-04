@@ -88,7 +88,7 @@ pr_of() {  # <dépôt> <chemin> <branche|detached>
     jq -c '.[0] // empty' <<<"$out"
   elif [[ "$chemin" =~ ^"$depot".worktrees/pr-([0-9]+)$ ]]; then
     out="$(cd "$depot" && "${GH_ENV[@]}" gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>"$ERR_FILE")" || {
-      grep -qe 'no pull requests found' -e 'Could not resolve to a PullRequest' "$ERR_FILE" && return 0
+      grep -q 'Could not resolve to a PullRequest' "$ERR_FILE" && return 0
       head -n 1 "$ERR_FILE"; return 2
     }
     jq -c . <<<"$out"
