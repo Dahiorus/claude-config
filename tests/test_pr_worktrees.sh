@@ -220,3 +220,16 @@ test_worktrees_repo_without_origin_head() {
   assert_contains "$(classe_de_depot "$WORKTREES_ROOT/a")" "non classé|origin/HEAD absent"
   assert_eq "$(classe_de "$WORKTREES_ROOT/b.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"
 }
+
+test_worktrees_profile_failure() {
+  # profil simulé qui échoue pour le dépôt a (code 1, message sur stderr), dépôt b normal avec un oublié
+  wt_env; wt_depot a; wt_depot b
+  # shellcheck disable=SC2016  # le $ est pour le profil généré
+  printf '%s\n' '#!/usr/bin/env bash' '[[ "$(basename "$2")" != a ]] || { echo "profil cassé" >&2; exit 1; }' \
+    > "$WORKTREES_PROFILE"
+  wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/x" x 30
+  wt_add "$WORKTREES_ROOT/b" "$WORKTREES_ROOT/b.worktrees/x" x 30
+  wt_pr b x 1 MERGED main "$(git -C "$WORKTREES_ROOT/b.worktrees/x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  assert_eq "$(classe_de_depot "$WORKTREES_ROOT/a")" "non classé|profil : profil cassé"
+  assert_eq "$(classe_de "$WORKTREES_ROOT/b.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"
+}

@@ -120,7 +120,8 @@ classify_depot() {  # <dépôt> <dossiers courants>
   ((${#candidats[@]})) || return 0
   defaut="$(git -C "$depot" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" \
     || { printf '%s\t-\t-\t-\tnon classé\torigin/HEAD absent\n' "$depot"; return 0; }
-  compte="$(bash "$WORKTREES_PROFILE" account "$depot")"
+  rc=0; compte="$(bash "$WORKTREES_PROFILE" account "$depot" 2>&1)" || rc=$?
+  if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tprofil : %s\n' "$depot" "${compte%%$'\n'*}"; return 0; fi
   GH_ENV=(env -u GH_TOKEN)
   if [[ -n "$compte" ]]; then
     jeton="$(env -u GH_TOKEN gh auth token -u "$compte" 2>/dev/null)" \
@@ -140,7 +141,7 @@ classify_depot() {  # <dépôt> <dossiers courants>
       sortie+="$(printf '%s\t%s\t%s\t-\tgardé\tsans PR ; %s commits absents de main' "$depot" "$chemin" "$branche" \
         "$(git -C "$chemin" rev-list --count "$defaut..HEAD")")"$'\n'
     else
-      sortie+="$(printf '%s\t%s\t%s\t#%s\t%s' "$depot" "$chemin" "$branche" "$(jq -r .number <<<"$pr")" \
+      sortie+="$(printf '%s\t%s\t%s\t%s\t%s' "$depot" "$chemin" "$branche" "$(jq -r .number <<<"$pr")" \
         "$(pr_reason "$depot" "$defaut" "$chemin" "$pr")")"$'\n'
     fi
   done
