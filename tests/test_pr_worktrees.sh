@@ -159,7 +159,7 @@ test_worktrees_pr_lookup() {
 
 test_worktrees_pr_rules() {
   wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" b oid m=2026-11-01T10:00:00Z
-  for b in ouverte dev identique ancetre different; do wt_add "$r" "$w/$b" "$b" 30; done
+  for b in ouverte dev identique ancetre different reecrit; do wt_add "$r" "$w/$b" "$b" 30; done
   wt_add "$r" "$w/recent" recent 2
   wt_add "$r" "$w/borne" borne 7
   oid() { git -C "$w/$1" rev-parse HEAD; }
@@ -171,6 +171,12 @@ test_worktrees_pr_rules() {
   wt_pr a ancetre 4 MERGED main "$oid" "$m"
   commit_in "$w/different" 1
   wt_pr a different 5 MERGED main "$(git -C "$w/different" rev-parse HEAD^)" "$m"
+  # PR squashée puis complétée : commit local réécrit (autre SHA, même contenu) et un commit de plus
+  commit_in "$w/reecrit" 1
+  local t p; t="$({ git -C "$w/reecrit" ls-tree HEAD
+    printf '100644 blob %s\textra\n' "$(echo x | git -C "$w/reecrit" hash-object -w --stdin)"; } | git -C "$w/reecrit" mktree)"
+  p="$(git -C "$w/reecrit" commit-tree 'HEAD^{tree}' -p HEAD^ -m c1-reecrit)"
+  wt_pr a reecrit 8 MERGED main "$(git -C "$w/reecrit" commit-tree "$t" -p "$p" -m extra)" "$m"
   wt_pr a recent 6 MERGED main "$(oid recent)" "$m"
   wt_pr a borne 7 MERGED main "$(oid borne)" "$m"
   assert_eq "$(classe_de "$w/ouverte")" "gardé|PR ouverte"
@@ -178,6 +184,7 @@ test_worktrees_pr_rules() {
   assert_eq "$(classe_de "$w/identique")" "oublié|PR #3 mergée le 2026-11-01"
   assert_eq "$(classe_de "$w/ancetre")" "oublié|PR #4 mergée le 2026-11-01"
   assert_eq "$(classe_de "$w/different")" "gardé|contenu différent de la PR #5"
+  assert_eq "$(classe_de "$w/reecrit")" "oublié|PR #8 mergée le 2026-11-01"
   assert_eq "$(classe_de "$w/recent")" "gardé|changé il y a 2 jours"
   assert_eq "$(classe_de "$w/borne")" "oublié|PR #7 mergée le 2026-11-01"
 }

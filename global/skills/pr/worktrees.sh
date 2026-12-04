@@ -120,7 +120,9 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
       || { printf 'gardé\ttête de la PR #%s introuvable\n' "$n"; return; }
   fi
   if [[ "$(git -C "$chemin" rev-parse 'HEAD^{tree}')" == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]] \
-    || git -C "$chemin" merge-base --is-ancestor HEAD "$oid"; then
+    || git -C "$chemin" merge-base --is-ancestor HEAD "$oid" \
+    || [[ "$(git -C "$chemin" merge-tree --write-tree "$oid" HEAD 2>/dev/null)" \
+      == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]]; then  # HEAD n'apporte rien à la PR ; conflit ou échec : gardé
     printf 'oublié\tPR #%s mergée le %s\n' "$n" "${merge:0:10}"
   else
     printf 'gardé\tcontenu différent de la PR #%s\n' "$n"
