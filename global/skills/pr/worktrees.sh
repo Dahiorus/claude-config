@@ -80,8 +80,10 @@ contient() {  # <chemin> <candidats TSV>... : raison si un autre worktree est so
 
 # Raison des règles 1 à 4 (la première qui s'applique), vide si aucune.
 local_reason() {  # <chemin> <verrouillé 0|1> <dossiers courants>
+  local etat
   if [[ "$2" == 1 ]]; then echo "verrouillé"
-  elif [[ -n "$(git -C "$1" status --porcelain)" ]]; then echo "modifié ou fichier non suivi"
+  elif ! etat="$(git -C "$1" status --porcelain --untracked-files=normal 2>/dev/null)"; then echo "git status en échec"
+  elif [[ -n "$etat" ]]; then echo "modifié ou fichier non suivi"
   elif session_ouverte "$1" "$3"; then echo "session ouverte"
   else reflog_reason "$1"
   fi
@@ -205,7 +207,7 @@ run() {
   local rapport
   mkdir -p "$WORKTREES_STATE"
   exec 9>>"$WORKTREES_STATE/last-run"
-  flock -w 600 9 || { echo "verrou du ménage non obtenu" >&2; exit 1; }
+  flock -w 300 9 || { echo "verrou du ménage non obtenu" >&2; exit 1; }   # sous le plafond de 580 s de l'outil Bash
   echo "$WORKTREES_NOW" > "$WORKTREES_STATE/last-run"
   rapport="$(menage)"
   printf '%s\n' "$rapport" > "$WORKTREES_STATE/report.shown"

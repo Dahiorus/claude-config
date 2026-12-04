@@ -106,6 +106,7 @@ test_worktrees_local_rules() {
   echo x >> "$w/modif/README.md"
   touch "$w/nonsuivi/nouveau"
   mkdir -p "$w/session/sous" "$WORKTREES_PROC/4242"; ln -s "$w/session/sous" "$WORKTREES_PROC/4242/cwd"
+  git -C "$r" config status.showUntrackedFiles no   # le non suivi doit rester visible malgré ce réglage
   assert_eq "$(classe_de "$w/verrou")" "gardé|verrouillé"
   assert_eq "$(classe_de "$w/modif")" "gardé|modifié ou fichier non suivi"   # cas combiné : vieux, non propre
   assert_eq "$(classe_de "$w/nonsuivi")" "gardé|modifié ou fichier non suivi"
@@ -422,7 +423,7 @@ test_worktrees_hook_in_base_settings() {
 }
 
 test_worktrees_session_start_always_exits_zero() {
-  wt_env; make_stub jq 1; mkdir -p "$WORKTREES_STATE"
+  wt_env; make_stub jq 1; make_stub spawn; export WORKTREES_SPAWN="$STUBS/spawn"; mkdir -p "$WORKTREES_STATE"
   printf 'Ménage des worktrees : 1 retiré(s), 0 purgé(s), 0 refus.\n' > "$WORKTREES_STATE/report"
   bash "$SCRIPT" session-start >/dev/null || fail "code de sortie $?"
   # dossier d'état impossible à créer
