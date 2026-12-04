@@ -381,3 +381,13 @@ test_worktrees_session_start_always_exits_zero() {
   touch "$SANDBOX/fichier"; WORKTREES_STATE="$SANDBOX/fichier/etat" bash "$SCRIPT" session-start >/dev/null 2>&1 \
     || fail "code de sortie $?"
 }
+
+test_pr_worktrees_action_documented() {
+  local skill; skill="$(cat "$PR_SKILL_DIR/SKILL.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$skill" '| `worktrees` | `worktrees.md` |'
+  assert_contains "$skill" 'retire les worktrees oubliés de tous les dépôts (sans n°)'
+  assert_contains "$skill" '/pr worktrees'
+  assert_contains "$(sed -n '1,6p' "$PR_SKILL_DIR/SKILL.md")" 'worktrees'
+  assert_contains "$(cat "$PR_SKILL_DIR/worktrees.md")" 'bash ~/.claude/skills/pr/worktrees.sh run'
+}
