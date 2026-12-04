@@ -244,3 +244,73 @@ test_worktrees_gh_stderr_noise() {
   assert_eq "$(classe_de "$w/x")" "oublié|PR #1 mergée le 2026-11-01"
   assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN=tok-compte-a gh pr list"
 }
+
+wt_oublie() {  # <dépôt> <branche> <n> : worktree vieux dont la PR <n> est mergée sur main (chemin : $w/<branche>)
+  local w="$WORKTREES_ROOT/$1.worktrees"
+  wt_add "$WORKTREES_ROOT/$1" "$w/$2" "$2" 30
+  wt_pr "$1" "$2" "$3" MERGED main "$(git -C "$w/$2" rev-parse HEAD)" 2026-11-01T10:00:00Z
+}
+
+wt_tracked() {  # <dépôt> <fichier> : fichier commité dans main et poussé, avant les worktrees
+  local r="$WORKTREES_ROOT/$1"
+  mkdir -p "$(dirname "$r/$2")"; echo x > "$r/$2"
+  git -C "$r" add "$2"; git -C "$r" commit -q -m "ajoute $2"; git -C "$r" push -q origin main
+}
+
+test_worktrees_run_removes_forgotten() {
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out
+  wt_tracked a .gitignore; echo ".env" > "$r/.gitignore"
+  git -C "$r" commit -q -am ignore; git -C "$r" push -q origin main
+  wt_oublie a x 1
+  echo secret > "$w/x/.env"
+  out="$(bash "$SCRIPT" run)"
+  assert_not_contains "$(git -C "$r" worktree list)" "$w/x"
+  [[ ! -e "$w/x" ]] || fail "dossier encore là"
+  git -C "$r" show-ref --verify --quiet refs/heads/x || fail "branche supprimée"
+  assert_contains "$out" "Retiré : a $w/x (PR #1 mergée le 2026-11-01)"
+  assert_eq "$(cat "$WORKTREES_STATE/last-run")" "$WORKTREES_NOW"
+}
+
+test_worktrees_run_reports_refusal() {
+  # sous-dossier suivi en lecture seule : git ne peut pas vider le worktree
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out
+  wt_tracked a sous/f; wt_oublie a x 1
+  chmod a-w "$w/x/sous"
+  out="$(bash "$SCRIPT" run)"; chmod u+w "$w/x/sous"
+  assert_contains "$out" "1 refus"
+  assert_contains "$out" "Refus : a $w/x : "
+  [[ -d "$w/x" ]] || fail "worktree refusé disparu"
+}
+
+test_worktrees_run_prunes() {
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out
+  wt_add "$r" "$w/parti" parti 30
+  rm -rf "$w/parti"
+  out="$(bash "$SCRIPT" run)"
+  assert_contains "$out" "1 purgé(s)"
+  assert_not_contains "$(git -C "$r" worktree list --porcelain)" "prunable"
+}
+
+test_worktrees_report_format() {
+  # trois gardés (PR ouverte x2, changé il y a 3 jours), rien à retirer ni à purger
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out b
+  for b in o1 o2; do
+    wt_add "$r" "$w/$b" "$b" 30
+    wt_pr a "$b" "${b#o}" OPEN main "$(git -C "$w/$b" rev-parse HEAD)"
+  done
+  wt_add "$r" "$w/recent" recent 3
+  out="$(bash "$SCRIPT" run)"
+  assert_eq "$(head -1 <<<"$out")" "Aucun worktree oublié."
+  wt_line "$out" "Gardés :"
+  wt_line "$out" "  2 PR ouverte"
+  wt_line "$out" "  1 changé il y a N jours"
+}
+
+test_worktrees_run_marks_report_shown() {
+  wt_env; wt_depot a
+  mkdir -p "$WORKTREES_STATE"
+  echo "vieux" > "$WORKTREES_STATE/report"
+  bash "$SCRIPT" run >/dev/null
+  [[ ! -e "$WORKTREES_STATE/report" ]] || fail "rapport en attente gardé"
+  [[ -s "$WORKTREES_STATE/report.shown" ]] || fail "rapport non marqué affiché"
+}

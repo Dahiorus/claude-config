@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Ménage des worktrees oubliés : inventaire et classement (règles 1 à 10).
+# Ménage des worktrees oubliés : inventaire, classement (règles 1 à 10), retrait, purge et rapport.
 # Sortie de `classify` : une ligne TSV par worktree : dépôt, chemin, branche, PR, classe, raison.
+# `run` : verrou, ménage, rapport sur la sortie et dans $WORKTREES_STATE/report.shown.
 set -euo pipefail
+shopt -s extglob
 
 WORKTREES_ROOT="${WORKTREES_ROOT:-$HOME/IdeaProjects}"
+WORKTREES_STATE="${WORKTREES_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/claude-config/worktrees}"
 WORKTREES_NOW="${WORKTREES_NOW:-$(date +%s)}"
 WORKTREES_PROC="${WORKTREES_PROC:-/proc}"
 SEUIL_VIEUX=$((7 * 86400))
@@ -158,7 +161,47 @@ classify() {
   done < <(depots)
 }
 
+# Retire les oubliés, purge les worktrees dont le dossier a disparu, rend le rapport.
+menage() {
+  local tsv depot chemin branche pr classe raison err nom r=0 p=0 f=0 retires="" refus="" non_classes="" gardes=""
+  tsv="$(classify)"
+  while IFS=$'\t' read -r depot chemin branche pr classe raison; do
+    [[ -n "$depot" ]] || continue
+    nom="$(basename "$depot")"
+    case "$classe" in
+      oublié)
+        if err="$(git -C "$depot" worktree remove "$chemin" 2>&1)"; then
+          r=$((r + 1)); retires+="Retiré : $nom $chemin ($raison)"$'\n'
+        else
+          f=$((f + 1)); refus+="Refus : $nom $chemin : $(head -n 1 <<<"$err")"$'\n'
+        fi ;;
+      "non classé") non_classes+="Non classé : $nom : $raison"$'\n' ;;
+      *) gardes+="${raison//+([0-9])/N}"$'\n' ;;
+    esac
+  done <<<"$tsv"
+  while IFS= read -r depot; do
+    p=$((p + $(git -C "$depot" worktree prune -v 2>&1 | wc -l)))
+  done < <(depots)
+  if ((r + p + f)); then echo "Ménage des worktrees : $r retiré(s), $p purgé(s), $f refus."
+  else echo "Aucun worktree oublié."; fi
+  printf '%s%s%s' "$retires" "$refus" "$non_classes"
+  [[ -z "$gardes" ]] || { echo "Gardés :"; printf '%s' "$gardes" | sort | uniq -c | sed -E 's/^ *([0-9]+) /  \1 /'; }
+}
+
+run() {
+  local rapport
+  mkdir -p "$WORKTREES_STATE"
+  exec 9>>"$WORKTREES_STATE/last-run"
+  flock -w 600 9 || { echo "verrou du ménage non obtenu" >&2; exit 1; }
+  echo "$WORKTREES_NOW" > "$WORKTREES_STATE/last-run"
+  rapport="$(menage)"
+  printf '%s\n' "$rapport" > "$WORKTREES_STATE/report.shown"
+  rm -f "$WORKTREES_STATE/report"
+  printf '%s\n' "$rapport"
+}
+
 case "${1:-}" in
   classify) classify ;;
-  *) echo "usage : worktrees.sh classify" >&2; exit 2 ;;
+  run) run ;;
+  *) echo "usage : worktrees.sh classify|run" >&2; exit 2 ;;
 esac
