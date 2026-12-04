@@ -54,7 +54,8 @@ ligne faite, numérotation, sections, date « Mis à jour le ». Sans convention
      référence de l'étape 1 à lire (`git show <ref>:<fichier>`, `git grep <motif> <ref>` ; l'arbre de travail ne sert qu'au
      « fait, non commité ») et la règle de verdict ci-dessus ; l'agent rend une ligne par point : verdict, preuve (`fichier:ligne`, SHA ou PR).
      Un « fait » sans `fichier:ligne` dans la preuve redevient « ouvert », sauf code supprimé : recherche vide et SHA
-     de la suppression.
+     de la suppression. Un « fait » se relit contre le libellé du point avant de rayer : la preuve doit porter sur
+     l'objet que le point vise, pas sur un voisin ni sur le défaut qu'il signale.
   3. Specs et PR mergées depuis le point de départ : leurs « hors périmètre » et reliquats absents du fichier sont des
      ajouts à proposer. Ils sont souvent dans le corps des règles plutôt que dans une section :
      `grep -in "hors périmètre\|reliquat"` sur les specs ajoutées ou modifiées par ces commits. Idem pour les
