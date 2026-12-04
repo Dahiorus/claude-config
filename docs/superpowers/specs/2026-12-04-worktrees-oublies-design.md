@@ -96,7 +96,10 @@ Décisions de la relecture :
   se retire à la main ; aucune classe ne propose un retrait au choix.
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent).
-- « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus.
+- « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
+  vide : gardé, « reflog absent » (rien ne prouve l'âge ; décision du plan).
+- `gh pr view` d'un `pr-<n°>` qui répond que la PR n'existe pas : pas de PR associée (règle 5) ; toute autre erreur
+  de gh rend le dépôt non classé (décision du plan).
 - Fichiers ignorés (`.env`, `local.properties`, `vendor/`) : leur perte est acceptée, rien n'est vérifié.
 
 La règle 3 n'est pas dans la demande : c'est une garde contre l'anti-objectif. Un terminal Herdr ou une session
