@@ -85,6 +85,7 @@ seule story (P1).
 | `/pr worktrees` : date écrite, rapport marqué affiché | 3 | `test_worktrees_run_marks_report_shown` |
 | Hook : délai de 24 heures, verrou, deux ouvertures | 4 | `test_worktrees_session_start_throttle`, `test_worktrees_session_start_lock` |
 | Hook : rend la main sans attendre | 4 | `test_worktrees_session_start_returns_without_waiting` |
+| Hook : code de sortie 0 dans tous les cas | 4 | `test_worktrees_session_start_always_exits_zero` |
 | Hook : rapport affiché une fois, rien si vide | 4 | `test_worktrees_session_start_shows_report_once` |
 | `/pr worktrees` puis ouverture : ni réaffichage ni relance | 4 | `test_worktrees_session_start_after_run` |
 | Entrée `SessionStart` `startup` dans `base.json` | 4 | `test_worktrees_hook_in_base_settings` |
