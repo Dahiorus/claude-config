@@ -78,13 +78,13 @@ GH_ENV=(env -u GH_TOKEN)
 pr_of() {  # <dépôt> <chemin> <branche|detached>
   local depot="$1" chemin="$2" branche="$3" champs=number,state,baseRefName,headRefOid,mergedAt out
   if [[ "$branche" != detached ]]; then
-    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr list --head "$branche" --state all --limit 1 --json "$champs" 2>&1)" \
-      || { echo "${out%%$'\n'*}"; return 2; }
+    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr list --head "$branche" --state all --limit 1 --json "$champs" 2>"$ERR_FILE")" \
+      || { head -n 1 "$ERR_FILE"; return 2; }
     jq -c '.[0] // empty' <<<"$out"
   elif [[ "$chemin" =~ ^"$depot".worktrees/pr-([0-9]+)$ ]]; then
-    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>&1)" || {
-      [[ "$out" == *"no pull requests found"* || "$out" == *"Could not resolve to a PullRequest"* ]] && return 0
-      echo "${out%%$'\n'*}"; return 2
+    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>"$ERR_FILE")" || {
+      grep -qe 'no pull requests found' -e 'Could not resolve to a PullRequest' "$ERR_FILE" && return 0
+      head -n 1 "$ERR_FILE"; return 2
     }
     jq -c . <<<"$out"
   fi
@@ -120,8 +120,8 @@ classify_depot() {  # <dépôt> <dossiers courants>
   ((${#candidats[@]})) || return 0
   defaut="$(git -C "$depot" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" \
     || { printf '%s\t-\t-\t-\tnon classé\torigin/HEAD absent\n' "$depot"; return 0; }
-  rc=0; compte="$(bash "$WORKTREES_PROFILE" account "$depot" 2>&1)" || rc=$?
-  if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tprofil : %s\n' "$depot" "${compte%%$'\n'*}"; return 0; fi
+  rc=0; compte="$(bash "$WORKTREES_PROFILE" account "$depot" 2>"$ERR_FILE")" || rc=$?
+  if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tprofil : %s\n' "$depot" "$(head -n 1 "$ERR_FILE")"; return 0; fi
   GH_ENV=(env -u GH_TOKEN)
   if [[ -n "$compte" ]]; then
     jeton="$(env -u GH_TOKEN gh auth token -u "$compte" 2>/dev/null)" \
@@ -151,6 +151,8 @@ classify_depot() {  # <dépôt> <dossiers courants>
 classify() {
   local depot dossiers
   dossiers="$(dossiers_courants)"
+  ERR_FILE="$(mktemp)"
+  trap 'rm -f "$ERR_FILE"' EXIT
   while IFS= read -r depot; do
     classify_depot "$depot" "$dossiers" || true
   done < <(depots)

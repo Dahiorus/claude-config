@@ -233,3 +233,14 @@ test_worktrees_profile_failure() {
   assert_eq "$(classe_de_depot "$WORKTREES_ROOT/a")" "non classé|profil : profil cassé"
   assert_eq "$(classe_de "$WORKTREES_ROOT/b.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"
 }
+
+test_worktrees_gh_stderr_noise() {
+  # gh et le profil écrivent sur stderr même en succès (avis de nouvelle version) : le JSON et le compte restent intacts
+  wt_env; wt_depot a; local w="$WORKTREES_ROOT/a.worktrees"
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "avis du profil" >&2' 'echo compte-a' > "$WORKTREES_PROFILE"
+  wt_add "$WORKTREES_ROOT/a" "$w/x" x 30
+  wt_pr a x 1 MERGED main "$(git -C "$w/x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  local -x GH_STDERR_NOISE="A new release of gh is available"
+  assert_eq "$(classe_de "$w/x")" "oublié|PR #1 mergée le 2026-11-01"
+  assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN=tok-compte-a gh pr list"
+}

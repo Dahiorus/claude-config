@@ -96,10 +96,12 @@ case "$1 $2" in
     [[ " ${GH_MISSING:-} " != *" $4 "* ]] || { echo "no oauth token found for github.com account $4" >&2; exit 1; }
     echo "tok-$4" ;;
   "pr list")
+    [[ -z "${GH_STDERR_NOISE:-}" ]] || echo "$GH_STDERR_NOISE" >&2
     [[ -z "${GH_PR_ERROR:-}" ]] || { echo "$GH_PR_ERROR" >&2; exit 1; }
     f="$GH_PR_FIXTURES/$(basename "$PWD")/list-${4//\//-}.json"
     if [[ -f "$f" ]]; then cat "$f"; else echo '[]'; fi ;;
   "pr view")
+    [[ -z "${GH_STDERR_NOISE:-}" ]] || echo "$GH_STDERR_NOISE" >&2
     d="$GH_PR_FIXTURES/$(basename "$PWD")"
     if [[ -f "$d/view-$3.json" ]]; then cat "$d/view-$3.json"
     elif [[ -f "$d/view-$3.err" ]]; then cat "$d/view-$3.err" >&2; exit 1
