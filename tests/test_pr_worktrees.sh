@@ -372,3 +372,12 @@ test_worktrees_hook_in_base_settings() {
   assert_eq "$(jq -r '.hooks.SessionStart[] | select(.matcher == "startup") | .hooks[].command' \
     "$REPO_SRC/settings/base.json" | grep -c 'worktrees.sh session-start')" "1"
 }
+
+test_worktrees_session_start_always_exits_zero() {
+  wt_env; make_stub jq 1; mkdir -p "$WORKTREES_STATE"
+  printf 'Ménage des worktrees : 1 retiré(s), 0 purgé(s), 0 refus.\n' > "$WORKTREES_STATE/report"
+  bash "$SCRIPT" session-start >/dev/null || fail "code de sortie $?"
+  # dossier d'état impossible à créer
+  touch "$SANDBOX/fichier"; WORKTREES_STATE="$SANDBOX/fichier/etat" bash "$SCRIPT" session-start >/dev/null 2>&1 \
+    || fail "code de sortie $?"
+}
