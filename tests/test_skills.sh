@@ -93,3 +93,120 @@ test_quality_grid_guard_catches_folded_citation() {
     "citations repliées détectées, | hors tableau ignoré"
   rm -rf "$dir"
 }
+
+test_triage_rates_relevance() {
+  local skill tri comments
+  skill="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  comments="$(cat "$REPO_SRC/global/skills/pr/comments.md")"
+  tri="$(sed -n '/^## Tri des retours/,/^## Grille qualité/p' "$REPO_SRC/global/skills/feature/SKILL.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$tri" '`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`'
+  assert_contains "$tri" '**courant** (un usage normal y passe)'
+  assert_contains "$tri" 'Elle se juge dans le contexte du projet'
+  assert_contains "$tri" '« non vérifié » tient lieu de probabilité ; « quand ça arrive » dit le chemin supposé'
+  assert_contains "$tri" 'sinon « non vérifié », classé comme **rare**, sauf'
+  assert_contains "$tri" '- Reproduction : elle ne change pas la classe'
+  assert_not_contains "$tri" 'elle, il est **rare**'
+  assert_contains "$tri" 'Courant × cassé n'"'"'y suffit qu'"'"'avec le défaut constaté'
+  local repro='Un **courant** ou un **cassé** sans reproduction lancée (test, commande, scénario) ne compte pas'
+  local f
+  for f in agents/pr-reviewer.md agents/sdd-final-reviewer.md agents/frontend-reviewer.md skills/pr/review.md; do
+    assert_contains "$(cat "$REPO_SRC/global/$f")" '« Gravité des reviews »'
+    assert_not_contains "$(cat "$REPO_SRC/global/$f")" "$repro"
+    assert_contains "$(cat "$REPO_SRC/global/$f")" '(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »)'
+  done
+  assert_contains "$tri" '**Gravité des reviews**'
+  assert_not_contains "$tri" "$repro"
+  assert_not_contains "$tri" 'la lancer soi-même'
+  assert_contains "$tri" 'Le relecteur ne lance pas de reproduction'
+  assert_contains "$tri" 'Lancer un test existant ou la vérification de sa grille reste permis'
+  assert_contains "$tri" 'Un impact **données** ou **cassé** au chemin non établi se remonte quand même'
+  assert_contains "$tri" 'Le test de non-régression absent d'"'"'un correctif reste'
+  assert_contains "$tri" '**théorique** (aucun usage'
+  assert_contains "$tri" '**données** (perte, corruption, fuite, sécurité)'
+  assert_contains "$tri" '**trivial** (quelques lignes, ni branche ni test ajoutés)'
+  assert_contains "$tri" '- **À trancher** : case « à trancher », « non vérifié » d'"'"'impact **données**, ou case'
+  assert_not_contains "$tri" '« non vérifié » de gêne ou cosmétique'
+  assert_contains "$tri" 'puis une ligne pour tous les cas limites'
+  assert_contains "$comments" 'une ligne pour tous les cas limites écartés (leurs ids)'
+  assert_contains "$tri" '**courant** (le bug est arrivé), toujours « à corriger » quels que soient l'"'"'impact et le coût, jamais un cas limite.'
+  assert_contains "$tri" '| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | corriger si trivial, sinon cas limite |'
+  assert_contains "$tri" '| **rare** | corriger | corriger si trivial, sinon à trancher | cas limite | cas limite |'
+  assert_contains "$tri" '| **théorique** | à trancher | cas limite | cas limite | cas limite |'
+  assert_contains "$tri" 'trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite'
+  assert_contains "$tri" "demande n'est jamais un cas limite"
+  assert_contains "$tri" 'ne donne que l'"'"'impact'
+  assert_contains "$tri" 'même au correctif facile'
+  assert_contains "$tri" '**Point non retenu**'
+  assert_contains "$tri" 'ni reste à faire ni issue'
+  assert_contains "$tri" 'une ligne par point corrigé d'"'"'office (id, pertinence, coût, SHA)'
+  assert_contains "$tri" 'sauf cas limite établi'
+  assert_not_contains "$tri" '2-3 lignes : impact concret, options, recommandation'
+  assert_contains "$skill" '| « Le correctif est facile, je le fais » |'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$tri" '(`Pertinence : <impact>, correctif <coût> — <où>`) ; un faux positif'
+}
+
+test_leftovers_drop_edge_cases() {
+  local comments push merge triager
+  comments="$(sed -n '/^2\. Pour chaque retour/,/^3\. /p' "$PR_SKILL_DIR/comments.md")"
+  push="$(cat "$PR_SKILL_DIR/push.md")"
+  merge="$(cat "$PR_SKILL_DIR/merge.md")"
+  triager="$(cat "$REPO_SRC/global/agents/feedback-triager.md")"
+  assert_contains "$comments" 'sur sa propre PR comme sur celle d'"'"'un autre'
+  assert_contains "$comments" 'écarté « cas limite », non corrigé'
+  assert_contains "$comments" 'réponse proposée qui cite sa ligne de pertinence'
+  assert_contains "$push" 'avec leur ligne de pertinence'
+  assert_contains "$push" 'point non retenu de faible pertinence ne va ni au reste à faire ni en issue'
+  assert_contains "$merge" 'reliquat de faible pertinence (cas limite) → ni fait ni reporté'
+  assert_contains "$triager" '| reliquats | **cas limite** |'
+  assert_contains "$triager" '| id | Classe | Pertinence | Preuve |'
+  assert_contains "$triager" 'à trancher (cas limite compris) avec sa pertinence'
+  assert_contains "$triager" 'sauf cas limite établi'
+  assert_not_contains "$triager" 'à trancher : impact, options, recommandation |'
+  assert_contains "$triager" '| retours | **à corriger** | case « corriger » du tri'
+  assert_contains "$triager" 'case « corriger » du tri ou écart à la demande, défaut confirmé dans le code'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'défaut confirmé dans le code (« non'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" '- **À corriger** : case « corriger » ou écart de fidélité ou de conformité'
+  assert_contains "$triager" 'sans effet sur le comportement voulu par la spec ni sur la portée'
+  assert_contains "$triager" '| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri'
+  assert_contains "$comments" 'jamais un écart'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$push" '(faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »)'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$comments" 'faible pertinence (cas limite du tri de `feature`)'
+  assert_contains "$triager" 'ou cas limite (défini dans le § « Tri des retours ») |'
+  local f
+  for f in "$push" "$comments" "$triager" "$(cat "$REPO_SRC/docs/domaine.md")"; do
+    assert_not_contains "$f" 'remarque sans probabilité non triviale'
+  done
+  assert_contains "$triager" 'Chaque point, sauf faux positif, reçoit sa ligne de pertinence'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'Seule définition : agents et skills y renvoient'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'ou sort de ce que la branche touche. Jamais un impact **données**.'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" '(copie de règle qui la contredit comprise)'
+  assert_contains "$triager" '| retours | **à trancher** | « à trancher » du tri'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$comments" '« à trancher » du tri de `feature`'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$comments" '- « à corriger » (« à corriger » du tri de `feature`)'
+  assert_not_contains "$comments" 'case « corriger » du tri'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" 'Issue Sonar écartée « cas limite » : statut `accept`'
+}
+
+test_review_remarks_carry_relevance() {
+  local review reviewer final
+  review="$(cat "$PR_SKILL_DIR/review.md")"
+  reviewer="$(cat "$REPO_SRC/global/agents/pr-reviewer.md")"
+  final="$(cat "$REPO_SRC/global/agents/sdd-final-reviewer.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$reviewer" '`texte` commence par sa ligne de pertinence'
+  local tri
+  tri="$(sed -n '/^## Tri des retours/,/^## Grille qualité/p' "$REPO_SRC/global/skills/feature/SKILL.md")"
+  assert_contains "$tri" 'C ou I exigent un impact **données**, une probabilité **courant** avec un impact **cassé**, ou un écart à la demande'
+  assert_contains "$tri" 'Le test de non-régression absent d'"'"'un correctif reste'
+  assert_contains "$review" 'la ligne de pertinence'
+  assert_contains "$final" 'un écart de fidélité du §1, copie de règle du §2 comprise, y est un écart à la demande'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/agents/humanizer-writer.md")" 'Une ligne `Pertinence : …` reste aussi telle quelle.'
+}

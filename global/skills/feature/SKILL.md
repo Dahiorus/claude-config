@@ -22,10 +22,10 @@ Une feature suit toujours le même cycle, dans cet ordre. Chaque étape a son ou
 | 2 | Plan | `superpowers:writing-plans`, **fidèle à la spec** : aucun écart de signature, de champ d'API ni de code d'erreur. Table de traçabilité obligatoire (ci-dessous), avec les usages vérifiés à l'étape 1b ; chaque tâche cite les § de spec qu'elle implémente (« — » pour la tâche de mise à jour de la doc, voir **Plan**). Tâches sans fichier commun ni dépendance entre elles → regroupées en lot marqué « parallélisable », avec la liste des fichiers de chacune. Le code du plan respecte la grille qualité (`~/.claude/grille-qualite.md`). Un plan qui écrit un parseur (markdown, JQL, sortie de commande) liste dans ses tests les entrées hostiles : ligne sans le séparateur attendu, titre sur plusieurs lignes, bloc de code contenant le marqueur de section, entrée vide. Un fichier que le plan amène à moins de 20 lignes d'un seuil de la grille (200 lignes ; fichier de test ou de fixtures et script shell exclus) : le plan liste dès le départ les fonctions qui en sortent et leur module, avec la logique de décision (règles, enchaînement d'étapes dont l'exécution des commandes est passée en paramètre, pour la tester sans les lancer) dans un module testable dès la tâche qui l'écrit. Application native sans navigateur (fenêtre de l'utilisateur, pas de Playwright) : un sous-agent ne peut pas jouer sa recette, le plan prévoit donc le substitut (vérificateur de l'app, commande shell sur les données) et marque la recette visuelle « à faire par l'utilisateur ». Découpage en PR (ci-dessous) écrit en tête du plan, avant la table de traçabilité. Si la spec tient mal face au code, proposer d'amender la spec. Plan commité **sur la branche `feat/…`** (il fait partie de la PR). Ses commandes de commit écrivent `Co-Authored-By: <modèle de l'implémenteur>`, jamais un modèle figé. Les tâches gardent le titre `### Task <N> : …`, N entier (ni `C1`, ni « Tâche »), même dans un plan rédigé en français : le script `task-brief` ne reconnaît que ce motif, et une tâche titrée autrement passe sans erreur dans le brief de la précédente. Puis validation fonctionnelle du plan (ci-dessous), puis relecture du plan dans Plannotator (`plannotator-annotate` avec les arguments `<fichier du plan> --gate --json`, mode approbation) : appliquer chaque annotation, commiter, rouvrir jusqu'à l'approbation |
 | 3 | `/clear` | Plan approuvé dans Plannotator, écrit dans cette session (ou session déjà utilisée) → **s'arrêter** et demander `/clear`, en donnant la commande de relance prête à copier : `/feature implémente @<chemin du plan>`. Ne jamais enchaîner |
 | 4 | Exécution | `superpowers:subagent-driven-development`. Implémenteur **Sonnet**, dont le brief renvoie à la grille qualité par son chemin (`~/.claude/grille-qualite.md`, ou grille du projet), sans la recopier. Contrôle par tâche **Haiku, effort low** : compilation + **tests du contexte borné entier** (`tests/<Contexte>`, pas seulement ceux de la tâche) + présence de chaque test nommé dans le brief et de la preuve du rouge dans le rapport (sortie ou résumé, voir « Exécution »), rien d'autre ; son brief donne le chemin du paquet `review-*.diff` de la tâche, à lire avec Read (Haiku reste bloqué sur `git diff`, que le hook réécrit en `rtk git diff`). Un écart de l'implémenteur au brief, même « pratique », revient au contrôleur, qui amende la spec ou fait corriger : jamais accepté en silence. Un amendement du plan en cours d'exécution (appelant oublié, arbitrage) se reporte dans la spec, dans le même commit. Agents `sdd-implementer` / `sdd-task-reviewer` / `sdd-final-reviewer` (`~/.claude/agents`, sauf agent du projet de même nom, qui prime). Toujours passer le modèle explicitement. Lot « parallélisable » du plan : contrairement à la règle de `subagent-driven-development`, ses implémenteurs partent dans un même message, chacun dans un worktree créé par le contrôleur sur la tête de la branche (`git worktree add -b wt/task-<n> <dossier> HEAD`, `<dossier>` sous le répertoire de travail pour que le sandbox laisse écrire, avec les fichiers ignorés que le build exige, comme `local.properties`) : `isolation: "worktree"` part de `main` et disparaît si l'agent s'arrête sans commit. Le brief donne le chemin absolu du worktree : l'implémenteur y lit, écrit et commite (chemins absolus, `git -C <dossier>`), jamais dans le dépôt principal. Il rend son rapport dans sa réponse, le contrôleur l'écrit dans le dossier de suivi. Puis leurs commits se reportent sur la branche dans l'ordre du plan (`cherry-pick`) et le contrôle Haiku passe sur le résultat, tâche par tâche ; son brief dit que les SHA du rapport de worktree diffèrent après le report et donne le nouveau SHA de chaque tâche. Conflit au report ou fichier touché hors de sa liste → reprendre les tâches restantes du lot une par une. Dans tous les cas, en fin de lot : `git worktree remove --force <dossier>` et `git branch -D wt/task-<n>` (le `cherry-pick` change les SHA, `-d` refuse) |
-| 5 | Vérification | Suite complète de tests + analyse statique, sortie lue. Une erreur d'environnement (base injoignable, port) se diagnostique, elle ne s'ignore pas. Le projet a un reste à faire → le mettre à jour et le commiter ici, avant les reviews : rayer ce que la branche règle, ajouter le hors périmètre de la spec (les points non retenus en review s'y ajoutent à `/pr push`) |
+| 5 | Vérification | Suite complète de tests + analyse statique, sortie lue. Une erreur d'environnement (base injoignable, port) se diagnostique, elle ne s'ignore pas. Le projet a un reste à faire → le mettre à jour et le commiter ici, avant les reviews : rayer ce que la branche règle, ajouter le hors périmètre de la spec (les points non retenus en review, définis au § « Tri des retours », s'y ajoutent à `/pr push`) |
 | 5b | Convergence | Vérification au vert : un agent `convergence-checker` neuf (**Sonnet**, modèle passé explicitement) confronte le code à la spec et au plan, sans la conversation : chaque ligne de la table de traçabilité, chaque critère d'acceptation, chaque fichier de la portée ; en PR multiples, seulement ceux des tâches communes et des stories de cette PR (les suivantes sont ignorées). Il ne touche ni au code ni à la spec : chaque exigence absente ou partielle devient une tâche ajoutée à la fin de la story en cours (en fin de plan pour une PR unique), sous « Convergence N » (N : numéro du tour), titrée `### Task <N> : …` à la suite de la numérotation du plan (étape 2), avec le § de spec et le test attendu, commitée par le contrôleur. Ce test échoue sans le code qu'il couvre (voir **Plan**). Tâches ajoutées → retour à l'étape 4 pour elles seules, puis 5 et 5b. Rien à ajouter → « convergé », plan inchangé. Toujours pas convergé après 3 tours → s'arrêter et rapporter les écarts restants. Sa sortie va dans `convergence-N.md` du dossier de suivi (skill `pr`, « Dossier de suivi »). Seul le plan amendé se commite : l'agent rend sortie et tâches dans sa réponse, le contrôleur les écrit et commite le plan |
-| 6 | Recette | Si le plan en prévoit une : la faire soi-même dans le navigateur (Playwright), un appel par scénario comme dans `/pr recette` (`~/.claude/skills/pr/recette.md`, étape 3), résultat dans `recette.md` du dossier de suivi (skill `pr`, « Dossier de suivi »). Skill ou agent modifié : la recette est un agent neuf qui l'exécute sur un cas réel, et elle se relance sur le texte final après les correctifs de review, avant `/pr push`. Application native sans navigateur : jouer le substitut prévu au plan (étape 2) ; la recette visuelle est notée « à faire par l'utilisateur » dans `recette.md` du dossier de suivi, d'où `/pr push` la reporte. Chaque attendu de scénario vient de la spec ; les éléments qu'il cite (boutons, confirmations, libellés) se lisent dans le code de l'écran concerné, jamais de mémoire, et un écart entre les deux est un point de recette |
-| 7 | Reviews | **Automatiques**, sans attendre de demande, dès la vérification (et la recette) au vert : `ponytail:ponytail-review` et review complète par **Opus** (`sdd-final-reviewer`, modèle passé explicitement) sur toute la branche, en parallèle, plus les angles que `pr-risk` ajoute selon le risque, et `frontend-reviewer` si le diff touche Angular (« Dosage des reviews », ci-dessous). Leur brief dit de rejouer dans un dépôt jetable ou un `git worktree add`, jamais par `git switch` ni édition dans le dépôt de travail. La review Opus vérifie d'abord la fidélité (demande initiale → spec → plan → code, ci-dessous) puis applique la grille qualité. Grille du projet ou non, elle cherche aussi les erreurs avalées et les tests absents, avec les règles de `/pr review` (`~/.claude/skills/pr/review.md`, étape 2) ; ses gravités deviennent I pour bloquant (C si l'échec perd ou corrompt des données), M pour non-bloquant, M rédigé en question pour question. Écrire les deux dans `final-review.md` du dossier de suivi (skill `pr`, « Dossier de suivi », qui définit `<sujet>` et fait réutiliser un dossier existant : celui de `feat/<sujet>-p<n>` pour les PR suivantes d'une feature en PR multiples, un fichier par story), numérotées une fois pour toutes (`P1…` pour ponytail, `C1…`, `I1…`, `M1…` par gravité pour Opus), puis **trier les points** (ci-dessous) une fois toutes les reviews lancées rendues (aucun commit de correctif pendant que l'une d'elles tourne : elle relit les commits en route) : corriger d'office les « à corriger », rapporter les « à trancher », puis corriger ce que l'utilisateur retient (« corrige 1 et M3 », « corrige tout » = suivre les recommandations, y compris après un `/clear` : relire ce fichier) ; chaque point corrigé y reçoit son SHA. Le rapport complet de chaque review va dans `ponytail-review.md` et `opus-review.md` du même dossier, écrits par le contrôleur à partir de la réponse des agents (« Exécution »). Un correctif qui change le comportement amende la spec, puis la table de traçabilité du plan, dans le commit du correctif. Les points non retenus restent dans `final-review.md` : `/pr push` les reporte au reste à faire et en issues. Enfin, noter les leçons de la session dans `lecons.md`, avec leur étiquette (format : skill `pr`, « Dossier de suivi ») |
+| 6 | Recette | Si le plan en prévoit une : la faire soi-même dans le navigateur (Playwright), un appel par scénario comme dans `/pr recette` (`~/.claude/skills/pr/recette.md`, étape 3), résultat dans `recette.md` du dossier de suivi (skill `pr`, « Dossier de suivi »). Skill ou agent modifié : la recette est un agent neuf qui l'exécute sur un cas réel, et elle se relance sur le texte final après les correctifs de review, avant `/pr push`. Application native sans navigateur : jouer le substitut prévu au plan (étape 2) ; la recette visuelle est notée « à faire par l'utilisateur » dans `recette.md` du dossier de suivi, d'où `/pr push` la reporte. Après plusieurs tours de correctifs, confronter la taille de la règle et le nombre de décisions qu'elle remonte au besoin d'origine de la spec, pas seulement aux copies. Chaque attendu de scénario vient de la spec ; les éléments qu'il cite (boutons, confirmations, libellés) se lisent dans le code de l'écran concerné, jamais de mémoire, et un écart entre les deux est un point de recette |
+| 7 | Reviews | **Automatiques**, sans attendre de demande, dès la vérification (et la recette) au vert : `ponytail:ponytail-review` et review complète par **Opus** (`sdd-final-reviewer`, modèle passé explicitement) sur toute la branche, en parallèle, plus les angles que `pr-risk` ajoute selon le risque, et `frontend-reviewer` si le diff touche Angular (« Dosage des reviews », ci-dessous). Leur brief dit de rejouer dans un dépôt jetable ou un `git worktree add`, jamais par `git switch` ni édition dans le dépôt de travail. La review Opus vérifie d'abord la fidélité (demande initiale → spec → plan → code, ci-dessous) puis applique la grille qualité. Grille du projet ou non, elle cherche aussi les erreurs avalées et les tests absents, avec les règles de `/pr review` (`~/.claude/skills/pr/review.md`, étape 2) ; ses gravités deviennent I pour bloquant (C si l'échec perd ou corrompt des données), M pour non-bloquant, M rédigé en question pour question. Écrire les deux dans `final-review.md` du dossier de suivi (skill `pr`, « Dossier de suivi », qui définit `<sujet>` et fait réutiliser un dossier existant : celui de `feat/<sujet>-p<n>` pour les PR suivantes d'une feature en PR multiples, un fichier par story), numérotées une fois pour toutes (`P1…` pour ponytail, `C1…`, `I1…`, `M1…` par gravité pour Opus), puis **trier les points** (ci-dessous) une fois toutes les reviews lancées rendues (aucun commit de correctif pendant que l'une d'elles tourne : elle relit les commits en route) : corriger d'office les « à corriger », rapporter comme le § « Tri des retours » (« à trancher », corrigés d'office, cas limites), puis corriger ce que l'utilisateur retient (« corrige 1 et M3 », « corrige tout » = suivre les recommandations, y compris après un `/clear` : relire ce fichier) ; chaque point corrigé y reçoit son SHA. Le rapport complet de chaque review va dans `ponytail-review.md` et `opus-review.md` du même dossier, écrits par le contrôleur à partir de la réponse des agents (« Exécution »). Un correctif qui change le comportement amende la spec, puis la table de traçabilité du plan, dans le commit du correctif. Les points non retenus (§ « Tri des retours ») restent dans `final-review.md` : `/pr push` les reporte au reste à faire et en issues, sauf ceux de faible pertinence. Enfin, noter les leçons de la session dans `lecons.md`, avec leur étiquette (format : skill `pr`, « Dossier de suivi ») |
 | 8 | Livraison | Skill `pr`, qui porte toutes les étapes de la PR, sur demande explicite : `/pr push` (reste à faire, issues, PR, `pr-risk`), ou `/pr push draft` pour un travail interrompu (PR en draft, état du plan), `/pr <n°> recette` et `/pr <n°> comments` pour les correctifs après la PR (triés comme à l'étape 7, `push` simple), `/pr <n°> merge` (reliquats, leçons, squash, CI, merge, déploiement, nettoyage, mémoire). En PR multiples, `pr` marque la story livrée dans le plan |
 
 Une demande peut couvrir plusieurs étapes (« implémente, puis pousse »). L'exécution enchaîne d'elle-même vérification, convergence,
@@ -264,21 +264,82 @@ Le code est généré : la relecture est l'étape où la dépense vaut le plus. 
 ## Tri des retours (review, recette, commentaires)
 
 L'utilisateur ne lit que ce qui demande son avis. Avant de rapporter, chaque point est vérifié dans le code (esprit
-`superpowers:receiving-code-review` : la review peut se tromper) et classé dans `final-review.md` :
+`superpowers:receiving-code-review` : la review peut se tromper), reçoit sa pertinence, puis est classé dans
+`final-review.md`.
 
-- **À corriger** : point confirmé, correctif sans effet sur le comportement ni la portée, une seule façon raisonnable
-  de faire. Corrigé d'office, un commit par point ou groupe cohérent, SHA reporté.
-- **Écarté** : faux positif, écart imposé par le framework, hors grille. Une ligne de raison, rien à faire.
+**Pertinence** : une ligne par point,
+`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`.
+- Probabilité : **courant** (un usage normal y passe), **rare** (cas réel mais peu fréquent),
+  **théorique** (aucun usage réel connu n'y mène : entrée que le code ne reçoit pas, état que l'installation ne
+  produit pas).
+  Elle se juge dans le contexte du projet (utilisateurs, volume, environnement, entrées reçues : CLAUDE.md,
+  AGENTS.md, README, spec) : un même chemin peut être courant dans une application publique et rare dans un outil
+  interne à un seul utilisateur.
+- Impact : **données** (perte, corruption, fuite, sécurité), **cassé** (une fonction ne marche plus), **gêne**
+  (contournable, message faux, étape en plus), **cosmétique**.
+- Coût : **trivial** (quelques lignes, ni branche ni test ajoutés), **petit** (une branche ou un test, un
+  fichier), **lourd** (garde ou mécanisme nouveau, plusieurs fichiers, tests à écrire).
+- « Quand ça arrive » : le chemin concret, établi dans le code ; sinon « non vérifié », classé comme **rare**, sauf
+  l'impact **données** : « à trancher » (un défaut grave mal tracé ne descend pas seul). Dans la ligne de pertinence,
+  « non vérifié » tient lieu de probabilité ; « quand ça arrive » dit le chemin supposé et ce qui manque.
+- Reproduction : elle ne change pas la classe ; un chemin établi qu'un usage normal emprunte suffit à **courant**.
+  Elle ne compte que pour la gravité des reviews (ci-dessous).
+- Test absent : la pertinence du défaut qu'il attraperait. Le test de non-régression absent d'un bug corrigé est
+  **courant** (le bug est arrivé), toujours « à corriger » quels que soient l'impact et le coût, jamais un cas limite.
+
+| Probabilité ↓ / Impact → | données | cassé | gêne | cosmétique |
+|---|---|---|---|---|
+| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | corriger si trivial, sinon cas limite |
+| **rare** | corriger | corriger si trivial, sinon à trancher | cas limite | cas limite |
+| **théorique** | à trancher | cas limite | cas limite | cas limite |
+
+Remarque sans probabilité (lisibilité, grille qualité, doc) : corriger si le correctif est
+trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite.
+Un écart de fidélité (copie de règle qui la contredit comprise) ou de conformité à la
+demande n'est jamais un cas limite : il suit les règles des reviews.
+Pour ces deux sortes de point, la ligne de pertinence ne donne que l'impact et le coût
+(`Pertinence : <impact>, correctif <coût> — <où>`) ; un faux positif n'a pas de ligne.
+Corriger un cas limite, ou faire un correctif lourd hors des cases « corriger », c'est la surqualité.
+
+**Cas limite** : case « cas limite » de la grille, ou remarque sans probabilité dont le correctif n'est pas trivial
+ou sort de ce que la branche touche. Jamais un impact **données**.
+Seule définition : agents et skills y renvoient sans la recopier.
+
+- **À corriger** : case « corriger » ou écart de fidélité ou de conformité, défaut confirmé dans le code (« non
+  vérifié » ne porte que sur la probabilité), correctif sans effet sur le comportement voulu par la spec ni sur la
+  portée, une seule façon raisonnable de faire. Corrigé d'office,
+  un commit par point ou groupe cohérent, SHA reporté.
+- **Écarté** : faux positif, écart imposé par le framework, hors grille, ou **cas limite**, même au correctif facile.
+  Une ligne de raison, rien à faire.
   Une raison qui s'appuie sur une source (issue « qui couvre déjà », schéma, `origin/main`, avis de `pr-risk`) la
   relit d'abord (`gh issue view <n>`, `git show origin/main:<fichier>`, commentaire `<!-- pr-risk -->` de la PR par
   `gh pr view <n°> --comments`) et cite ce qu'elle y a lu ; sans PR, l'avis est celui du dosage (étape 7), en tête
   de `final-review.md`.
-- **À trancher** : le correctif change le comportement ou la portée, touche la spec, ou plusieurs options se valent.
-  2-3 lignes : impact concret, options, recommandation.
+- **À trancher** : case « à trancher », « non vérifié » d'impact **données**, ou case
+  « corriger » dont le correctif change le comportement voulu par la spec ou la portée, touche la spec, ou laisse
+  plusieurs options qui se valent. Sa ligne de pertinence, puis une ligne : options, recommandation.
 
-Le rapport dans le chat ne détaille que les « à trancher » ; les deux autres catégories tiennent en une ligne de
-décompte avec renvoi au fichier. « Corrige tout » vaut « suis tes recommandations ». Dans le doute entre deux
-catégories, « à trancher ».
+**Point non retenu** : « à trancher » que l'utilisateur n'a pas retenu, point hors périmètre de la spec ou reliquat ;
+jamais un écarté. `/pr push` le reporte au reste à faire avec sa ligne de pertinence ; de faible pertinence (cas
+limite), il reste dans `final-review.md` : ni reste à faire ni issue.
+
+Le rapport dans le chat donne chaque « à trancher » en deux lignes (pertinence, puis options et recommandation),
+puis une ligne par point corrigé d'office (id, pertinence, coût, SHA), puis une ligne pour tous les cas limites
+écartés (« Cas limites : C3, I5 — `final-review.md` »), que l'utilisateur peut reprendre (« corrige C3 ») ;
+les autres écartés tiennent en une ligne de décompte avec renvoi au fichier. « Corrige tout » vaut « suis tes
+recommandations ». Dans le doute entre deux
+catégories, « à trancher », sauf cas limite établi.
+
+**Gravité des reviews** (`/pr review` et `pr-reviewer`, `sdd-final-reviewer`, `frontend-reviewer`) : « bloquant »,
+C ou I exigent un impact **données**, une probabilité **courant** avec un impact **cassé**, ou un écart à la demande
+(fidélité, conformité, spec) ; sinon non-bloquant ou M. Le test de non-régression absent d'un correctif reste
+bloquant ou I.
+Courant × cassé n'y suffit qu'avec le défaut constaté (test, commande ou scénario lancé), sauf défaut qui ne se
+lance pas (texte d'un skill, comportement d'un agent) ; seulement déduit du code, non-bloquant ou M.
+Un impact **données** ou **cassé** au chemin non établi se remonte quand même : pertinence « non vérifié »,
+non-bloquant ou M.
+Le relecteur ne lance pas de reproduction pour l'occasion : il dit si le point est constaté ou déduit du code.
+Lancer un test existant ou la vérification de sa grille reste permis, et constate le défaut qu'il montre.
 
 ## Grille qualité (plan, implémentation, review Opus)
 
@@ -313,6 +374,7 @@ Grille du projet (WORKFLOW.md, ou un AGENTS.md qui en tient une complète) si el
 | « Les retours de review sont dans le chat, ça suffit » | Ils vont dans `final-review.md` : le `/clear` les efface du chat. |
 | « L'utilisateur a dit « corrige tout », j'applique chaque point » | Chaque point est vérifié puis trié ; « tout » = les recommandations, les écartés restent écartés. |
 | « Je rapporte tous les points, l'utilisateur triera » | Je trie ; seuls les « à trancher » demandent sa lecture. |
+| « Le correctif est facile, je le fais » | Facile ou non, un cas limite est écarté : le corriger, c'est la surqualité. |
 | « Je demande si l'utilisateur veut une review » | Non : ponytail-review et Opus se lancent seuls à la fin du développement. |
 
 ## Signaux d'alarme

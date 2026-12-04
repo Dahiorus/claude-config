@@ -77,11 +77,13 @@ Mis à jour le 2026-12-03.
     supprime quand trois conditions sont réunies : aucun changement depuis 7 jours, contenu identique à la PR
     associée, PR mergée sur main. Aujourd'hui, seul `/pr merge` (`merge.md`, « Nettoyage des branches ») retire
     les worktrees de la branche qu'il merge ; ceux d'une PR mergée ailleurs ou d'une session abandonnée restent.
-13. **Pertinence des retours de review** (`feature`, « Tri des retours », et `/pr review`) : les bugs et les points
+13. ~~**Pertinence des retours de review** (`feature`, « Tri des retours », et `/pr review`) : les bugs et les points
     hors périmètre trouvés sont souvent des cas limites trop pointus. Les corriger mène à la surqualité, et les
     correctifs retardent les nouvelles features. Chaque retour doit porter une évaluation courte de sa pertinence
     (probabilité, impact réel) : l'explication actuelle est trop verbeuse, le développeur ne la juge pas et
-    accepte sans réfléchir.
+    accepte sans réfléchir.~~ Fait : ligne `Pertinence :` et grille probabilité × impact au tri de `feature`,
+    gravités plafonnées. Hors périmètre (spec `2026-12-03-pertinence-retours-design`) : la sortie des plugins
+    `ponytail-review`, `pr-risk` et `code-review`.
 
 ## Corrections
 

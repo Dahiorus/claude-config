@@ -7,8 +7,10 @@ sa section « État » s'il y en a, et proposer `/pr push` (qui la sort du draft
 1. **Reliquats** — avant d'envoyer quoi que ce soit au reste à faire, passer en revue les points qu'il recevrait (ceux
    de l'étape 2 de `push.md`, plus ceux déjà ajoutés par cette PR) et ceux qu'il contient déjà sur le périmètre de la
    PR. L'agent `feedback-triager` (mode `reliquats`, modèle `sonnet` passé explicitement) les trie comme dans `feature` (« Tri des retours ») : faisable ici (petit, dans le périmètre, une seule
-   façon raisonnable, sans effet sur la spec) → le faire dans la PR, un commit par point, vérification du projet au
-   vert ; sinon → reste à faire, avec sa raison en une ligne. Rien de faisable → passer.
+   façon raisonnable, sans effet sur la spec, ni cas limite ni « à trancher » : table de l'agent) → le faire dans
+   la PR, un commit par point, vérification du projet au vert ; sinon → reste à faire, avec sa raison en une ligne
+   et sa ligne de pertinence ; reliquat de faible pertinence (cas limite) → ni fait ni reporté, compté au
+   rapport. Rien de faisable → passer.
 2. **Leçons** — avant le squash, pour qu'elles partent dans la PR et pas dans une PR à part. Sans attendre de demande, l'agent `lessons-extractor` (modèle `sonnet` passé explicitement ; brief :
    dossier de suivi, racine, arbre de la PR, description de la PR, projet `claude-config` ou non) lit le `lecons.md` et le
    `final-review.md` du dossier de suivi, puis ceux des PR précédentes (`<racine>/.superpowers/sdd/*/`) et, pour une

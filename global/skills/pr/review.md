@@ -42,8 +42,11 @@ hors de la session, qui ne reçoit que les remarques.
    conventions de l'`AGENTS.md` du projet. Diff qui touche une API Angular → skill `angular-developer` aussi, comme
    dans `feature`. Bugs et sécurité d'abord, puis lisibilité ; chaque remarque est vérifiée dans le code, pas supposée :
    version de la base (`git show origin/<baseRefName>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock,
-   un nom ou la description ne prouvent rien ; sans preuve, pas de remarque.
+   un nom ou la description ne prouvent rien ; sans preuve, pas de remarque
+   (sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
    Pas de remarque de goût sans règle du projet derrière.
+   Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
+   « Gravité des reviews » (à lire là-bas).
    Une remarque sur le même point qu'une remarque déjà faite (même fichier, ligne proche ou même symbole, même
    problème) n'est pas rendue, résolue ou non ; une remarque résolue dont le code a régressé est nouvelle.
 
@@ -71,9 +74,9 @@ hors de la session, qui ne reçoit que les remarques.
    doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
    fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée), plus en option `startLine` et `suggestion`,
    la correction proposée (code qui remplace les lignes `startLine` à `line`, côté `RIGHT`, dans un hunk, et qui
-   suffit seul). `texte` est exhaustif, car l'auteur le passe souvent à sa propre session Claude : problème et
-   preuve (constatée ou déduite du code, dit tel quel), correction complète avec son code (tous les endroits à
-   changer), test qui la prouve ou effet sur les tests existants.
+   suffit seul). `texte` est exhaustif, car l'auteur le passe souvent à sa propre session Claude : ligne de pertinence,
+   problème et preuve (constatée ou déduite du code, dit tel quel), correction complète avec son code (tous les
+   endroits à changer), test qui la prouve ou effet sur les tests existants.
 3. Criticité : skill `pr-risk` sur la PR, invoqué par la session (il tourne dans son propre agent ; depuis un sous-agent, son fork ne publie rien), qui publie (ou met à jour) son
    commentaire de risque : niveau, nombre de relectures humaines, dangers à vérifier. Son brief dit de publier sans
    demander, comme dans `push.md` (étape 4).
@@ -84,7 +87,7 @@ hors de la session, qui ne reçoit que les remarques.
    🔒️ sécurité, ⚡️ performance, ✅ test, ♻️ lisibilité, 📝 doc, 👔 conformité, 💬 question) puis de `**[bloquant]**`,
    `**[non-bloquant]**` ou `**[question]**`, puis le `texte` de la remarque. `body` et commentaires écrits
    dans le fichier JSON, confié à l'agent `humanizer-writer`, qui garde tels quels le gitmoji, le préfixe de
-   gravité (l'`APPROVE` en dépend) et les identifiants.
+   gravité (l'`APPROVE` en dépend), la ligne de pertinence et les identifiants.
    Il garde aussi chaque élément de la correction (endroits à changer, code, test) : il en retire le style, pas le
    contenu. Fichier rendu par l'agent : `jq empty <fichier>` avant `gh api` ; JSON invalide → réparer l'échappement
    ou le guillemet cassé, sans nouveau passage.

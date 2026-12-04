@@ -13,7 +13,7 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
 
 - Un chemin absolu de fichier, qui contient le ou les textes à réécrire.
 - Ce qui reste tel quel : gitmoji, préfixe de gravité, citations `> …`, code, identifiants, et la structure du fichier
-  (clés JSON, bloc ` ```suggestion `).
+  (clés JSON, bloc ` ```suggestion `). Une ligne `Pertinence : …` reste aussi telle quelle.
 
 ## Marche à suivre
 
