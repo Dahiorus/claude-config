@@ -80,7 +80,7 @@ PR associée, classe, raison. La première règle qui s'applique gagne :
 | 4 | Dernière entrée du reflog de HEAD à moins de 7 jours | gardé | changé il y a N jours |
 | 5 | Aucune PR associée trouvée | gardé | sans PR ; N commits absents de main |
 | 6 | PR ouverte | gardé | PR ouverte |
-| 7 | PR fermée sans merge, ou mergée sur une autre base que main | gardé | PR fermée / mergée sur `<base>` |
+| 7 | PR fermée sans merge, ou mergée sur une base qui n'arrive pas à main | gardé | PR fermée / mergée sur `<base>` |
 | 8 | Tête de la PR absente du dépôt, et `git fetch origin pull/<n°>/head` échoue | gardé | tête de la PR #n introuvable |
 | 9 | PR mergée sur main, contenu différent de la PR | gardé | contenu différent de la PR #n |
 | 10 | PR mergée sur main, contenu identique | oublié | PR #n mergée le <date> |
@@ -97,13 +97,16 @@ Décisions de la relecture :
 - La raison d'un worktree sans PR donne le nombre de commits absents de main : il dit si le worktree porte du
   travail (Herdr `pr-257` : 7 commits).
 - La règle 7 distingue « PR fermée » et « mergée sur `<base>` » : `state` et `baseRefName` viennent du même appel.
+- « Mergée sur main » comprend une PR mergée sur une branche dont la PR est mergée, de proche en proche, sur main
+  (5 niveaux au plus) ; PR intermédiaire ouverte, fermée ou introuvable, échec de gh → mergée sur `<base>`.
 - Seuls les oubliés sont retirés. Un worktree qui ne réunit pas les trois conditions est gardé avec sa raison, et
   se retire à la main ; aucune classe ne propose un retrait au choix.
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent), ou fusionner HEAD dans la tête de la
   PR ne change rien (`git merge-tree`, commits locaux réécrits par un squash ou un rebase ; conflit → différent),
   ou HEAD est publié : commit ou ancienne tête de la PR (push forcé, timeline GitHub), ou contenu dans une branche
-  que l'origine porte encore au même SHA (`ls-remote`). Échec de gh ou du réseau → différent.
+  que l'origine porte encore au même SHA (`ls-remote`), ou les commits au-dessus du dernier commit publié sont tous
+  des `fixup!`, `amend!` ou `squash!` d'un commit de son historique. Échec de gh ou du réseau → différent.
 - « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
   vide ou absent : la date du commit de HEAD le remplace (`git gc` vide le reflog d'un worktree inactif depuis
   90 jours : « reflog absent » l'aurait gardé à vie ; décision de la review finale). Le reflog se lit dans le fichier
@@ -205,6 +208,9 @@ Cas nominaux :
 - Même cas, commit local réécrit dans la PR (autre SHA, même contenu) puis complété → retiré.
 - Même cas, HEAD ancienne tête de la PR avant un push forcé, ou dans une branche de l'origine → retiré ; branche
   supprimée de l'origine (`origin/<b>` local seul) → gardé.
+- Même cas, commits locaux tous `fixup!`/`amend!` d'un commit publié de la PR → retiré ; cible inconnue ou commit
+  ordinaire → gardé.
+- PR mergée sur une branche dont la PR est mergée sur main → retiré ; PR intermédiaire ouverte → gardé.
 - Worktree Herdr de `pr-agents` sur la branche d'une PR mergée, mêmes conditions → retiré.
 - HEAD détaché sous `<racine>.worktrees/pr-<n°>`, PR n° mergée, contenu identique, vieux → retiré.
 - Dossier de worktree disparu → purgé du registre par `git worktree prune -v`, compté dans le rapport.
@@ -216,7 +222,7 @@ Refus (gardé, avec la raison) :
 - Modification suivie ; un seul fichier non suivi.
 - Reflog à 3 jours → « changé il y a 3 jours ».
 - PR ouverte. Worktree verrouillé. Processus dont le dossier courant est dans le worktree.
-- PR fermée sans merge ; PR mergée sur une autre base que main.
+- PR fermée sans merge ; PR mergée sur une base qui n'arrive pas à main.
 - PR mergée, HEAD avec un commit absent de la PR → « contenu différent de la PR #n ».
 - Worktree Herdr `pr-257` sur la branche locale `pr-257` sans PR de cette tête → « sans PR », pas rattaché à la
   PR 257, avec le nombre de commits absents de main.

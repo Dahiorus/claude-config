@@ -106,6 +106,32 @@ pr_of() {  # <dépôt> <chemin> <branche|detached>
   fi
 }
 
+# Commits au-dessus du dernier commit publié : tous fixup!/amend!/squash! d'un commit de son historique.
+# shortcut: 100 commits locaux et 500 sujets d'historique au plus, à monter si un cas réel les dépasse.
+retouches() {  # <chemin> <oids publiés>
+  local c s t sujets base="" cibles=() re='^((fixup|amend|squash)! )+(.*)$'
+  while read -r c s; do
+    if grep -qxF "$c" <<<"$2"; then base="$c"; break; fi
+    [[ "$s" =~ $re ]] || return 1
+    cibles+=("${BASH_REMATCH[3]}")
+  done < <(git -C "$1" log --format='%H %s' -n 100 HEAD)
+  sujets="$(git -C "$1" log --format=%s -n 500 "$base" 2>/dev/null)" || return 1   # aucun commit publié
+  for t in "${cibles[@]}"; do grep -qxF -- "$t" <<<"$sujets" || return 1; done
+}
+
+# Base d'une PR elle-même mergée, de proche en proche, jusqu'à la branche par défaut (5 niveaux au plus).
+# Tout échec (gh, réseau, PR ouverte ou fermée) rend 1 : le worktree reste gardé.
+base_mergee() {  # <dépôt> <base> <défaut>
+  local b="$2" out _
+  for _ in 1 2 3 4 5; do
+    out="$(cd "$1" && gh pr list --head "$b" --state all --limit 1 --json state,baseRefName 2>/dev/null)" || return 1
+    [[ "$(jq -r '.[0].state // empty' <<<"$out")" == MERGED ]] || return 1
+    b="$(jq -r '.[0].baseRefName' <<<"$out")"
+    [[ "$b" == "$3" ]] && return 0
+  done
+  return 1
+}
+
 # HEAD publié : ancienne tête (push forcé) ou commit de la PR, ou dans une branche de l'origine encore à ce SHA.
 # Tout échec (gh, réseau) rend 1 : le worktree reste gardé.
 publie() {  # <dépôt> <chemin> <n° de PR>
@@ -119,6 +145,7 @@ publie() {  # <dépôt> <chemin> <n° de PR>
     .pullRequest | (.commits.nodes[].commit.oid), (.timelineItems.nodes[] | .beforeCommit.oid, .afterCommit.oid)' \
     2>/dev/null)" || oids=""
   grep -qxF "$h" <<<"$oids" && return 0
+  retouches "$2" "$oids" && return 0
   while read -r b; do
     [[ "$b" == HEAD ]] && continue
     [[ "$(git -C "$1" ls-remote origin "refs/heads/$b" 2>/dev/null | cut -f1)" \
@@ -134,7 +161,9 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
     '[.number, .state, .baseRefName, .headRefOid, .mergedAt // "-"] | @tsv' <<<"$4")
   if [[ "$state" == OPEN ]]; then printf 'gardé\tPR ouverte\n'; return; fi
   if [[ "$state" != MERGED ]]; then printf 'gardé\tPR fermée\n'; return; fi
-  if [[ "$base" != "${defaut#origin/}" ]]; then printf 'gardé\tmergée sur %s\n' "$base"; return; fi
+  if [[ "$base" != "${defaut#origin/}" ]] && ! base_mergee "$depot" "$base" "${defaut#origin/}"; then
+    printf 'gardé\tmergée sur %s\n' "$base"; return
+  fi
   if ! git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null; then
     git -C "$depot" fetch --quiet origin "pull/$n/head" 2>/dev/null || true
     git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null \

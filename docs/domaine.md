@@ -255,7 +255,7 @@ worktrees (en amont, connus seulement par leur emplacement et leur branche)
 | Worktree Herdr | Worktree ouvert par Herdr : soit sur la branche d'une PR (mod `pr-agents`, amont `origin/<branche>`), soit sur une branche locale libre dont le nom ne désigne pas forcément une PR | `~/.herdr/worktrees/<dépôt>/<nom>` | — |
 | Worktree d'agent | Worktree créé pour un sous-agent (`isolation: "worktree"`, lot parallélisable de `feature`) | `.claude/worktrees/`, `wt/task-<n>` | — |
 | PR associée | PR dont le worktree porte le travail | `headRefName`, `pr-<n°>` | PR du worktree (quand seul le nom le dit) |
-| Worktree oublié | Worktree qui réunit les trois conditions de la demande : aucun changement depuis 7 jours, contenu identique à la PR associée (ou déjà publié sur GitHub), PR associée mergée sur main ; et ni verrouillé, ni modifié, ni ouvert par une session | `worktrees.sh classify` (classe `oublié`) | worktree mort, worktree orphelin |
+| Worktree oublié | Worktree qui réunit les trois conditions de la demande : aucun changement depuis 7 jours, contenu identique à la PR associée (ou déjà publié sur GitHub), PR associée mergée sur main (directement ou par une chaîne de PR mergées) ; et ni verrouillé, ni modifié, ni ouvert par une session | `worktrees.sh classify` (classe `oublié`) | worktree mort, worktree orphelin |
 | Worktree orphelin | Worktree sans PR associée trouvable | — | worktree oublié |
 | Worktree gardé | Worktree que le ménage ne retire pas, avec sa raison (modifié, session ouverte, changé il y a N jours, PR ouverte…) | `worktrees.sh classify` (classe `gardé`) | — |
 | Session ouverte | Processus (terminal Herdr, session Claude) dont le dossier courant est dans le worktree | `/proc/*/cwd` | — |

@@ -131,6 +131,41 @@ test_worktrees_published_head() {
   assert_eq "$(classe_de "$w/inedit")" "gardé|contenu différent de la PR #13"
 }
 
+test_worktrees_chained_base() {
+  # PR mergée sur une branche elle-même mergée, de proche en proche, sur main
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" m=2026-11-01T10:00:00Z h
+  wt_add "$r" "$w/chaine" chaine 30; commit_in "$w/chaine" 1; h="$(git -C "$w/chaine" rev-parse HEAD)"
+  wt_pr a chaine 20 MERGED inter "$h" "$m"
+  wt_pr a inter 21 MERGED inter2 "$h" "$m"; wt_pr a inter2 22 MERGED main "$h" "$m"
+  wt_add "$r" "$w/ouverte" ouverte 30; commit_in "$w/ouverte" 1
+  wt_pr a ouverte 23 MERGED inter3 "$h" "$m"; wt_pr a inter3 24 OPEN main "$h"
+  assert_eq "$(classe_de "$w/chaine")" "oublié|PR #20 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/ouverte")" "gardé|mergée sur inter3"
+}
+
+test_worktrees_fixup_only() {
+  # Commits non publiés : seulement des fixup!/amend!/squash! d'un commit publié de la PR
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" b s n=30 pub="" msgs
+  local -A suite=([retouche]="fixup! retouche|amend! fixup! retouche" [inconnue]="fixup! Z" [normal]="suite")
+  for b in retouche inconnue normal; do
+    wt_add "$r" "$w/$b" "$b" 30
+    echo "$b" > "$w/$b/f"; git -C "$w/$b" add f
+    GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 30 * 86400)) +0000" git -C "$w/$b" commit -q -m "$b"
+    pub+="$(git -C "$w/$b" rev-parse HEAD)"$'\n'
+    IFS='|' read -ra msgs <<<"${suite[$b]}"
+    for s in "${msgs[@]}"; do
+      echo "$s" >> "$w/$b/f"
+      GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 30 * 86400)) +0000" git -C "$w/$b" commit -q -am "$s"
+    done
+    wt_pr a "$b" "$n" MERGED main "$(git -C "$r" commit-tree 'main^{tree}' -p main -m "autre $b")" 2026-11-01T10:00:00Z
+    n=$((n + 1))
+  done
+  export GH_GRAPHQL="$pub"
+  assert_eq "$(classe_de "$w/retouche")" "oublié|PR #30 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/inconnue")" "gardé|contenu différent de la PR #31"
+  assert_eq "$(classe_de "$w/normal")" "gardé|contenu différent de la PR #32"
+}
+
 test_worktrees_reflog_threshold() {
   wt_env; wt_depot a
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/r3" r3 3
