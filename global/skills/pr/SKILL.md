@@ -1,8 +1,8 @@
 ---
 name: pr
-description: Use when the user invokes /pr, or asks to list the current repo's pull requests (or those awaiting my review) or act on one — show, check out, test, push and open (draft included), squash, rebase, recette, merge, rewrite its description, review it or address its review comments (« pousse et crée la PR », « pousse en draft », « squash et merge », « relis la PR 114 », « quelles PR dois-je relire ? », « traite les commentaires de alice »).
+description: Use when the user invokes /pr, or asks to clean up forgotten worktrees (« ménage des worktrees »), to list the current repo's pull requests (or those awaiting my review) or act on one — show, check out, test, push and open (draft included), squash, rebase, recette, merge, rewrite its description, review it or address its review comments (« pousse et crée la PR », « pousse en draft », « squash et merge », « relis la PR 114 », « quelles PR dois-je relire ? », « traite les commentaires de alice »).
 model: sonnet
-argument-hint: "list | <n°|branche> [action…] [consigne]"
+argument-hint: "list | worktrees | <n°|branche> [action…] [consigne]"
 ---
 
 # PR
@@ -14,7 +14,8 @@ nomme, jamais déduites.
 l'ordre, arrêt au premier échec ; chaque action attend la fin de la précédente, agents compris (`review comments` :
 `comments` ne lit les fils qu'une fois la review publiée ; sur sa propre PR, la paire reprend selon l'étape 6 de
 `comments.md`). Le texte libre qui suit les actions est une consigne pour elles (« en mode boîte
-noire », « la partie front », « de amercadal »). La PR est cherchée dans le dépôt courant uniquement.
+noire », « la partie front », « de amercadal »). La PR est cherchée dans le dépôt courant uniquement, sauf
+`worktrees`, qui parcourt tous les dépôts avec un jeton par dépôt pris dans le script.
 Le compte gh vient du profil du projet par le jeton de session que le plugin `profile` exporte : les commandes
 `gh`, `git push`, `git fetch` et `git pull` partent sans préfixe. Avant la première d'entre elles, et après tout
 `cd` vers un autre dépôt, lancer `bash ~/.claude/profile.sh require-token` : s'il échoue, rapporter sa sortie et
@@ -75,6 +76,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
 /pr <n°|branche> [action…] [consigne]   PR du dépôt courant, « view » par défaut
 
   list          liste les PR du dépôt (sans n°) : open par défaut, closed, à relire
+  worktrees     retire les worktrees oubliés de tous les dépôts (sans n°)
   view          affiche la PR
   approvals     compte les approbations (2 = prête pour la QA)
   switch        extrait la branche ici ; arbre pas propre → propose son worktree
@@ -93,7 +95,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   comments      traite les fils, commentaires et issues Sonar en attente, corrige, pousse, répond, redemande la relecture
   help          cette aide
 
-Exemples : /pr list · /pr list closed · /pr list à relire · /pr 42 · /pr 42 switch · /pr push recette · /pr 42 squash merge · /pr 42 review la partie front
+Exemples : /pr list · /pr list closed · /pr list à relire · /pr worktrees · /pr 42 · /pr 42 switch · /pr push recette · /pr 42 squash merge · /pr 42 review la partie front
            /pr 42 comments de alice · /pr main switch · /pr push draft
 ```
 
@@ -101,8 +103,8 @@ Exemples : /pr list · /pr list closed · /pr list à relire · /pr 42 · /pr 42
 
 `gh pr view <n°|branche> --json number,headRefName,headRefOid,isCrossRepository,state`. Introuvable → le dire et
 s'arrêter (PR d'un autre dépôt : lancer `/pr` depuis ce projet). Ne visent pas de PR : `/pr list`,
-`/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence vise la branche
-courante, `main` comprise : voir `push.md`).
+`/pr worktrees`, `/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence
+vise la branche courante, `main` comprise : voir `push.md`).
 
 ## Actions sans arbre
 
@@ -183,6 +185,7 @@ pas de ligne « Lu ».
 | `merge` | `merge.md` |
 | `review` | `review.md` |
 | `comments` | `comments.md` |
+| `worktrees` | `worktrees.md` |
 
 Nettoyage d'une branche, après un merge ou une PR fermée sans merge : section « Nettoyage des branches » de
 `merge.md`, lue avant la première commande, avec sa ligne « Lu ».
