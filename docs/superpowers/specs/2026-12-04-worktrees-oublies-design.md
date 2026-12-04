@@ -73,6 +73,7 @@ PR associée, classe, raison. La première règle qui s'applique gagne :
 
 | # | Condition | Classe | Raison affichée |
 |---|---|---|---|
+| 0 | Un autre worktree du dépôt est rangé sous lui (`.claude/worktrees/`, ignoré) | gardé | contient le worktree `<chemin>` |
 | 1 | Marqué `locked` | gardé | verrouillé |
 | 2 | `git status --porcelain` non vide | gardé | modifié ou fichier non suivi |
 | 3 | Un processus a son dossier courant dans le worktree (`/proc/*/cwd`) | gardé | session ouverte |
@@ -87,6 +88,10 @@ PR associée, classe, raison. La première règle qui s'applique gagne :
 « N commits absents de main » : `git rev-list --count origin/<défaut>..HEAD`. La tête de la PR (`headRefOid`) peut
 manquer au dépôt local (branche distante supprimée au merge, worktree en retard) : elle est alors récupérée par
 `git fetch origin pull/<n°>/head`, comme pour une PR de fork (`SKILL.md`, worktree de PR).
+
+Règle 0, ajoutée en review finale : une session isolée lancée depuis un worktree range le sien dans
+`<worktree>/.claude/worktrees/`, ignoré, donc absent de `git status` ; retirer le premier effacerait le second et ses
+fichiers non suivis.
 
 Décisions de la relecture :
 - La raison d'un worktree sans PR donne le nombre de commits absents de main : il dit si le worktree porte du

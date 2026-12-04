@@ -66,6 +66,15 @@ reflog_reason() {
   ((age >= SEUIL_VIEUX)) || echo "changé il y a $((age / 86400)) jours"
 }
 
+# Un worktree retiré emporterait les worktrees rangés sous lui (dossier ignoré, invisible à `git status`).
+contient() {  # <chemin> <candidats TSV>... : raison si un autre worktree est sous <chemin>
+  local c
+  for c in "${@:2}"; do
+    [[ "${c%%$'\t'*}" == "$1/"* ]] && { echo "contient le worktree ${c%%$'\t'*}"; return; }
+  done
+  return 0
+}
+
 # Raison des règles 1 à 4 (la première qui s'applique), vide si aucune.
 local_reason() {  # <chemin> <verrouillé 0|1> <dossiers courants>
   if [[ "$2" == 1 ]]; then echo "verrouillé"
@@ -135,7 +144,8 @@ classify_depot() {  # <dépôt> <dossiers courants>
   fi
   for chemin in "${candidats[@]}"; do
     IFS=$'\t' read -r chemin branche verrou <<<"$chemin"
-    raison="$(local_reason "$chemin" "$verrou" "$dossiers")"
+    raison="$(contient "$chemin" "${candidats[@]}")"
+    [[ -n "$raison" ]] || raison="$(local_reason "$chemin" "$verrou" "$dossiers")"
     if [[ -n "$raison" ]]; then
       sortie+="$(printf '%s\t%s\t%s\t-\tgardé\t%s' "$depot" "$chemin" "$branche" "$raison")"$'\n'
       continue

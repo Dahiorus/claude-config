@@ -64,6 +64,8 @@ seule story (P1).
 |---|---|---|
 | Inventaire : dépôts sous la racine, dépôt principal exclu, `prunable` non classé | 1 | `test_worktrees_inventory` |
 | Parseur du registre (entrées hostiles) | 1 | `test_worktrees_porcelain_hostile_paths` |
+| Règle 0 worktree qui en contient un autre (review finale) | — | `test_worktrees_keeps_worktree_containing_another` |
+| Profil par défaut `~/.claude/profile.sh` (recette) | — | `test_worktrees_profile_default_path` |
 | Règle 1 verrouillé | 1 | `test_worktrees_local_rules` |
 | Règle 2 modifié, fichier non suivi seul | 1 | `test_worktrees_local_rules` |
 | Règle 3 session ouverte | 1 | `test_worktrees_local_rules` |

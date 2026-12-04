@@ -281,6 +281,18 @@ test_worktrees_run_removes_forgotten() {
   assert_eq "$(cat "$WORKTREES_STATE/last-run")" "$WORKTREES_NOW"
 }
 
+test_worktrees_keeps_worktree_containing_another() {
+  # session isolée lancée depuis un worktree : son worktree, ignoré, vit sous .claude/worktrees du premier
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out
+  echo ".claude/worktrees/" >> "$r/.git/info/exclude"
+  wt_oublie a x 1
+  wt_add "$r" "$w/x/.claude/worktrees/in" in 30
+  echo notes > "$w/x/.claude/worktrees/in/notes.txt"
+  assert_eq "$(classe_de "$w/x")" "gardé|contient le worktree $w/x/.claude/worktrees/in"
+  out="$(bash "$SCRIPT" run)"
+  [[ -f "$w/x/.claude/worktrees/in/notes.txt" ]] || fail "worktree imbriqué effacé : $out"
+}
+
 test_worktrees_run_reports_refusal() {
   # sous-dossier suivi en lecture seule : git ne peut pas vider le worktree
   wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" out
