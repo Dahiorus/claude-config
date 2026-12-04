@@ -103,8 +103,8 @@ Exemples : /pr list · /pr list closed · /pr list à relire · /pr worktrees ·
 
 `gh pr view <n°|branche> --json number,headRefName,headRefOid,isCrossRepository,state`. Introuvable → le dire et
 s'arrêter (PR d'un autre dépôt : lancer `/pr` depuis ce projet). Ne visent pas de PR : `/pr list`,
-`/pr worktrees`, `/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence vise la branche
-courante, `main` comprise : voir `push.md`).
+`/pr worktrees`, `/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence
+vise la branche courante, `main` comprise : voir `push.md`).
 
 ## Actions sans arbre
 
