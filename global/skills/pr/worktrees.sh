@@ -10,6 +10,7 @@ WORKTREES_ROOT="${WORKTREES_ROOT:-$HOME/IdeaProjects}"
 WORKTREES_STATE="${WORKTREES_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/claude-config/worktrees}"
 WORKTREES_NOW="${WORKTREES_NOW:-$(date +%s)}"
 WORKTREES_PROC="${WORKTREES_PROC:-/proc}"
+WORKTREES_PROFILE="${WORKTREES_PROFILE:-$HOME/.claude/profile.sh}"
 SEUIL_VIEUX=$((7 * 86400))
 
 # Un dépôt principal par ligne : un worktree a un fichier .git, pas un dossier.

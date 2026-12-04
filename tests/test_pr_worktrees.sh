@@ -234,6 +234,16 @@ test_worktrees_profile_failure() {
   assert_eq "$(classe_de "$WORKTREES_ROOT/b.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"
 }
 
+test_worktrees_profile_default_path() {
+  # sans WORKTREES_PROFILE (cas du hook et de /pr worktrees), le script lit ~/.claude/profile.sh
+  wt_env; wt_depot a
+  mkdir -p "$HOME/.claude"
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "profil par défaut" >&2; exit 1' > "$HOME/.claude/profile.sh"
+  wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/x" x 30
+  unset WORKTREES_PROFILE
+  assert_eq "$(classe_de_depot "$WORKTREES_ROOT/a")" "non classé|profil : profil par défaut"
+}
+
 test_worktrees_gh_stderr_noise() {
   # gh et le profil écrivent sur stderr même en succès (avis de nouvelle version) : le JSON et le compte restent intacts
   wt_env; wt_depot a; local w="$WORKTREES_ROOT/a.worktrees"
