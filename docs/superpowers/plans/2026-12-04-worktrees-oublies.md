@@ -35,7 +35,8 @@ seule story (P1).
 - Seuils : 7 jours = `7 * 86400` s (`>=` → vieux) ; 24 heures = `86400` s (`>=` → le ménage repart).
 - « main » = branche par défaut : `git -C <dépôt> symbolic-ref --short refs/remotes/origin/HEAD` (`origin/main`).
 - Jeton : `bash "$WORKTREES_PROFILE" account <dépôt>` ; compte non vide → `jeton="$(gh auth token -u "$compte")"`,
-  puis `GH_TOKEN="$jeton"` pour les `gh` et `git fetch` de ce dépôt seulement ; compte vide → `env -u GH_TOKEN`
+  puis `GH_TOKEN="$jeton"` exporté pour les `gh` et `git fetch` de ce dépôt seulement, jamais en argument d'`env`
+  (lisible par `ps`, review finale) ; `unset GH_TOKEN` en tête de chaque dépôt, donc compte vide → sans jeton
   (compte actif, jamais le jeton de la session qui a lancé le hook). Le motif `(GH_TOKEN=|t=)$(gh auth token` est
   refusé dans `global/skills` (`test_no_per_command_token`) : nommer la variable `jeton`.
 - `gh` se lance depuis le dossier du dépôt (`cd "$depot"` dans un sous-shell), jamais avec `-R`.
@@ -70,12 +71,14 @@ seule story (P1).
 | Règle 2 modifié, fichier non suivi seul | 1 | `test_worktrees_local_rules` |
 | Règle 3 session ouverte | 1 | `test_worktrees_local_rules` |
 | Règle 4 reflog < 7 jours, borne de 7 jours | 1 | `test_worktrees_reflog_threshold` |
+| Reflog vide : date du commit de HEAD (review finale) | — | `test_worktrees_empty_reflog_uses_commit_date` |
 | PR associée : branche, `pr-<n°>` détaché, Herdr `pr-257` sans PR | 2 | `test_worktrees_pr_lookup` |
 | Règle 5 sans PR, N commits absents de main | 2 | `test_worktrees_pr_lookup` |
 | Règles 6, 7 (fermée / mergée sur `<base>`), 9, 10 | 2 | `test_worktrees_pr_rules` |
 | Contenu identique : arbre égal ou HEAD ancêtre | 2 | `test_worktrees_pr_rules` |
 | Règle 8, `fetch pull/<n°>/head` | 2 | `test_worktrees_fetches_missing_pr_head` |
 | Compte du profil, compte refusé, sans profil | 2 | `test_worktrees_accounts`, `test_worktrees_unprofiled_repo_drops_session_token` |
+| Jeton remis à zéro entre dépôts, jamais en argument (review finale) | — | `test_worktrees_token_reset_between_repos` |
 | Dépôt sans `origin/HEAD` | 2 | `test_worktrees_repo_without_origin_head` |
 | Profil en échec : dépôt non classé, suivants traités (décision de l'exécution) | 2 | `test_worktrees_profile_failure` |
 | stderr de gh et du profil hors du JSON (décision de l'exécution) | 2 | `test_worktrees_gh_stderr_noise` |
@@ -88,7 +91,7 @@ seule story (P1).
 | Hook : délai de 24 heures, verrou, deux ouvertures | 4 | `test_worktrees_session_start_throttle`, `test_worktrees_session_start_lock` |
 | Hook : rend la main sans attendre | 4 | `test_worktrees_session_start_returns_without_waiting` |
 | Hook : code de sortie 0 dans tous les cas | 4 | `test_worktrees_session_start_always_exits_zero` |
-| Hook : rapport affiché une fois, rien si vide | 4 | `test_worktrees_session_start_shows_report_once` |
+| Hook : rapport affiché une fois, rien si vide, affiché s'il a un non classé | 4 | `test_worktrees_session_start_shows_report_once` |
 | `/pr worktrees` puis ouverture : ni réaffichage ni relance | 4 | `test_worktrees_session_start_after_run` |
 | Entrée `SessionStart` `startup` dans `base.json` | 4 | `test_worktrees_hook_in_base_settings` |
 | `pr/SKILL.md` : table, aide, exemple, `argument-hint`, `description`, exception d'en-tête | 5 | `test_pr_skill_table_matches_files` (existant), `test_pr_worktrees_action_documented` |
@@ -198,8 +201,8 @@ vide ; un champ `locked…` ou `prunable…` se reconnaît à son préfixe, jama
 premier enregistrement (dépôt principal) est sauté. Règle 3 : les `readlink "$WORKTREES_PROC"/[0-9]*/cwd` sont lus
 une fois par `classify` ; un worktree est ouvert si un dossier courant vaut son chemin ou commence par `<chemin>/`.
 Règle 4 : dernière ligne du fichier `$(git -C <wt> rev-parse --git-path logs/HEAD)`, dont l'horodatage (epoch, avant
-le fuseau) donne jours = `(WORKTREES_NOW - epoch) / 86400` (division entière) ; fichier absent ou vide → gardé
-« reflog absent ». Pas `git log -g HEAD` : sans `logs/HEAD`, git retombe sur le reflog de la branche (constaté à
+le fuseau) donne jours = `(WORKTREES_NOW - epoch) / 86400` (division entière) ; fichier absent ou vide → date du commit de
+HEAD (`git log -1 --format=%ct`, review finale ; le code de test de la tâche 1 ci-dessous attendait « reflog absent »). Pas `git log -g HEAD` : sans `logs/HEAD`, git retombe sur le reflog de la branche (constaté à
 l'exécution de la tâche 1).
 
 - [ ] **Step 4 : `bash tests/run.sh` au vert, shellcheck compris**

@@ -53,15 +53,18 @@ session_ouverte() {  # <chemin> <dossiers courants>
 }
 
 # Règle 4 : dernière entrée du reflog de HEAD à moins de 7 jours. Lue dans le fichier : `git log -g HEAD`
-# retombe sur le reflog de la branche quand celui de HEAD manque.
+# retombe sur le reflog de la branche quand celui de HEAD manque. Reflog vide (`git gc`) : date du commit de HEAD.
 reflog_reason() {
   local fichier ligne epoch age
   fichier="$(git -C "$1" rev-parse --path-format=absolute --git-path logs/HEAD)"
   ligne="$(tail -n 1 "$fichier" 2>/dev/null || true)"
-  [[ -n "$ligne" ]] || { echo "reflog absent"; return; }
-  ligne="${ligne%%$'\t'*}"   # sans le message
-  ligne="${ligne% *}"         # sans le fuseau
-  epoch="${ligne##* }"
+  if [[ -n "$ligne" ]]; then
+    ligne="${ligne%%$'\t'*}"   # sans le message
+    ligne="${ligne% *}"         # sans le fuseau
+    epoch="${ligne##* }"
+  else
+    epoch="$(git -C "$1" log -1 --format=%ct HEAD)"
+  fi
   age=$((WORKTREES_NOW - epoch))
   ((age >= SEUIL_VIEUX)) || echo "changé il y a $((age / 86400)) jours"
 }
@@ -84,19 +87,16 @@ local_reason() {  # <chemin> <verrouillé 0|1> <dossiers courants>
   fi
 }
 
-# Préfixe des commandes qui parlent à GitHub pour le dépôt courant : jeton du compte du profil, ou compte actif.
-GH_ENV=(env -u GH_TOKEN)
-
 # PR associée : JSON {number,state,baseRefName,headRefOid,mergedAt} sur la sortie, vide si aucune PR.
 # Code 2 : gh en échec, la première ligne de l'erreur est sur la sortie.
 pr_of() {  # <dépôt> <chemin> <branche|detached>
   local depot="$1" chemin="$2" branche="$3" champs=number,state,baseRefName,headRefOid,mergedAt out
   if [[ "$branche" != detached ]]; then
-    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr list --head "$branche" --state all --limit 1 --json "$champs" 2>"$ERR_FILE")" \
+    out="$(cd "$depot" && gh pr list --head "$branche" --state all --limit 1 --json "$champs" 2>"$ERR_FILE")" \
       || { head -n 1 "$ERR_FILE"; return 2; }
     jq -c '.[0] // empty' <<<"$out"
   elif [[ "$chemin" =~ ^"$depot".worktrees/pr-([0-9]+)$ ]]; then
-    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>"$ERR_FILE")" || {
+    out="$(cd "$depot" && gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>"$ERR_FILE")" || {
       grep -q 'Could not resolve to a PullRequest' "$ERR_FILE" && return 0
       head -n 1 "$ERR_FILE"; return 2
     }
@@ -113,7 +113,7 @@ pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
   if [[ "$state" != MERGED ]]; then printf 'gardé\tPR fermée\n'; return; fi
   if [[ "$base" != "${defaut#origin/}" ]]; then printf 'gardé\tmergée sur %s\n' "$base"; return; fi
   if ! git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null; then
-    "${GH_ENV[@]}" git -C "$depot" fetch --quiet origin "pull/$n/head" 2>/dev/null || true
+    git -C "$depot" fetch --quiet origin "pull/$n/head" 2>/dev/null || true
     git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null \
       || { printf 'gardé\ttête de la PR #%s introuvable\n' "$n"; return; }
   fi
@@ -136,11 +136,12 @@ classify_depot() {  # <dépôt> <dossiers courants>
     || { printf '%s\t-\t-\t-\tnon classé\torigin/HEAD absent\n' "$depot"; return 0; }
   rc=0; compte="$(bash "$WORKTREES_PROFILE" account "$depot" 2>"$ERR_FILE")" || rc=$?
   if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tprofil : %s\n' "$depot" "$(head -n 1 "$ERR_FILE")"; return 0; fi
-  GH_ENV=(env -u GH_TOKEN)
+  # Jeton exporté, jamais en argument (lisible par ps) : compte du profil, sinon compte actif.
+  unset GH_TOKEN
   if [[ -n "$compte" ]]; then
-    jeton="$(env -u GH_TOKEN gh auth token -u "$compte" 2>/dev/null)" \
+    jeton="$(gh auth token -u "$compte" 2>/dev/null)" \
       || { printf '%s\t-\t-\t-\tnon classé\tcompte gh %s non connecté\n' "$depot" "$compte"; return 0; }
-    GH_ENV=(env GH_TOKEN="$jeton")
+    export GH_TOKEN="$jeton"
   fi
   for chemin in "${candidats[@]}"; do
     IFS=$'\t' read -r chemin branche verrou <<<"$chemin"
@@ -227,7 +228,7 @@ session_start() {
   if [[ -f "$WORKTREES_STATE/report" ]]; then
     rapport="$(cat "$WORKTREES_STATE/report")"
     mv "$WORKTREES_STATE/report" "$WORKTREES_STATE/report.shown"
-    [[ "$rapport" == "Aucun worktree oublié."* ]] || jq -n --arg m "$rapport" '{systemMessage: $m}'
+    [[ "$rapport" == "Aucun worktree oublié."* && "$rapport" != *"Non classé : "* ]] || jq -n --arg m "$rapport" '{systemMessage: $m}'
   fi
   mkdir -p "$WORKTREES_STATE"
   exec 9>>"$WORKTREES_STATE/last-run"

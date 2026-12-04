@@ -102,7 +102,8 @@ Décisions de la relecture :
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent).
 - « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
-  vide : gardé, « reflog absent » (rien ne prouve l'âge ; décision du plan). Le reflog se lit dans le fichier
+  vide ou absent : la date du commit de HEAD le remplace (`git gc` vide le reflog d'un worktree inactif depuis
+  90 jours : « reflog absent » l'aurait gardé à vie ; décision de la review finale). Le reflog se lit dans le fichier
   `logs/HEAD` du worktree : sans lui, `git log -g HEAD` retombe sur le reflog de la branche (constaté à l'exécution).
 - `gh pr view` d'un `pr-<n°>` qui répond que la PR n'existe pas : pas de PR associée (règle 5) ; toute autre erreur
   de gh rend le dépôt non classé (décision du plan).
@@ -145,7 +146,8 @@ sans attendre sa fin : le démarrage n'est pas ralenti. Le ménage ne passe qu'u
 confondues : le hook prend un verrou (`flock -n` sur le fichier d'état), écrit la date du passage, puis lance le
 script ; verrou déjà pris ou dernier passage à moins de 24 heures → rien ne part. Le rapport est écrit dans un
 fichier à côté ; le hook de l'ouverture suivante l'affiche en `systemMessage` s'il a retiré, purgé ou refusé quelque
-chose, puis le marque comme affiché.
+chose, ou s'il liste un dépôt non classé (sinon un jeton gh expiré arrêterait le ménage sans bruit), puis le marque
+comme affiché.
 
 À la demande, l'action `/pr worktrees` (fichier `global/skills/pr/worktrees.md`) lance le même script sans délai de
 24 heures et affiche le rapport ; elle écrit la date du passage et marque son rapport comme affiché.

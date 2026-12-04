@@ -119,8 +119,19 @@ test_worktrees_reflog_threshold() {
   assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/r3")" "gardé|changé il y a 3 jours"
   assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/r6")" "gardé|changé il y a 6 jours"
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/vide" vide 30
+  commit_in "$WORKTREES_ROOT/a.worktrees/vide" 1   # commit daté de 30 jours : l'âge ne dépend pas de l'horloge
   rm "$(git -C "$WORKTREES_ROOT/a.worktrees/vide" rev-parse --git-dir)/logs/HEAD"
-  assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/vide")" "gardé|reflog absent"
+  assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/vide")" "gardé|sans PR ; 1 commits absents de main"
+}
+
+test_worktrees_empty_reflog_uses_commit_date() {
+  # `git gc` vide le reflog d'un worktree inactif depuis 90 jours : la date du commit de HEAD prend le relais
+  wt_env; wt_depot a; local w="$WORKTREES_ROOT/a.worktrees/recent"
+  wt_add "$WORKTREES_ROOT/a" "$w" recent 30
+  echo y > "$w/y"; git -C "$w" add y
+  GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 2 * 86400)) +0000" git -C "$w" commit -q -m y
+  : > "$(git -C "$w" rev-parse --git-dir)/logs/HEAD"
+  assert_eq "$(classe_de "$w")" "gardé|changé il y a 2 jours"
 }
 
 test_worktrees_pr_lookup() {
@@ -198,6 +209,19 @@ test_worktrees_accounts() {
   assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN=tok-compte-a gh pr list"
   wt_line "$(bash "$SCRIPT" classify | cut -f1,5)" "$WORKTREES_ROOT/b"$'\tnon classé'
   assert_eq "$(classe_de "$w/x")" "oublié|PR #1 mergée le 2026-11-01"  # a traité
+}
+
+test_worktrees_token_reset_between_repos() {
+  # dépôt a avec compte, dépôt b sans profil : b ne garde pas le jeton de a ; aucun jeton dans les arguments d'env
+  wt_env; wt_depot a; wt_depot b; wt_profile a=compte-a
+  # shellcheck disable=SC2016  # les $ sont pour le faux env généré
+  printf '%s\n' '#!/usr/bin/env bash' 'printf "env %s\n" "$*" >> "$CALLS_LOG"' 'exec /usr/bin/env "$@"' > "$STUBS/env"
+  chmod +x "$STUBS/env"
+  wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/x" x 30
+  wt_add "$WORKTREES_ROOT/b" "$WORKTREES_ROOT/b.worktrees/y" y 30
+  GH_TOKEN=tok-session bash "$SCRIPT" classify > /dev/null
+  wt_line "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN= gh pr list --head y --state all --limit 1 --json number,state,baseRefName,headRefOid,mergedAt"
+  assert_not_contains "$(grep '^env ' "$CALLS_LOG")" "tok-"
 }
 
 test_worktrees_unprofiled_repo_drops_session_token() {
@@ -381,6 +405,8 @@ test_worktrees_session_start_shows_report_once() {
   assert_eq "$(bash "$SCRIPT" session-start)" ""
   printf 'Aucun worktree oublié.\n' > "$WORKTREES_STATE/report"
   assert_eq "$(bash "$SCRIPT" session-start)" ""
+  printf 'Aucun worktree oublié.\nNon classé : a : gh : HTTP 401\n' > "$WORKTREES_STATE/report"
+  assert_contains "$(bash "$SCRIPT" session-start | jq -r .systemMessage)" "Non classé : a : gh : HTTP 401"
 }
 
 test_worktrees_session_start_after_run() {
