@@ -119,8 +119,8 @@ passé en `GH_TOKEN` pour ce dépôt seulement. Projet sans profil (`account` vi
    un worktree Herdr ;
 3. sinon, pas de PR associée (règle 5).
 
-Compte non connecté, ou gh en erreur, pour un dépôt : ses worktrees ne sont pas classés, le rapport le dit et passe
-au dépôt suivant.
+Compte non connecté, `profile.sh` ou gh en erreur, pour un dépôt : ses worktrees ne sont pas classés, le rapport le
+dit et passe au dépôt suivant.
 
 ### Retrait
 

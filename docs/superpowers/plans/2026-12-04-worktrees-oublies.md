@@ -75,6 +75,8 @@ seule story (P1).
 | Règle 8, `fetch pull/<n°>/head` | 2 | `test_worktrees_fetches_missing_pr_head` |
 | Compte du profil, compte refusé, sans profil | 2 | `test_worktrees_accounts`, `test_worktrees_unprofiled_repo_drops_session_token` |
 | Dépôt sans `origin/HEAD` | 2 | `test_worktrees_repo_without_origin_head` |
+| Profil en échec : dépôt non classé, suivants traités (décision de l'exécution) | 2 | `test_worktrees_profile_failure` |
+| stderr de gh et du profil hors du JSON (décision de l'exécution) | 2 | `test_worktrees_gh_stderr_noise` |
 | Cas combinés (non propre + vieux + mergé, récent, session, branche contre `pr-<n°>`, deux dépôts) | 1, 2 | `test_worktrees_local_rules`, `test_worktrees_pr_lookup`, `test_worktrees_accounts` |
 | Retrait sans `--force`, branche gardée, `.env` perdu | 3 | `test_worktrees_run_removes_forgotten` |
 | Refus de `git worktree remove` | 3 | `test_worktrees_run_reports_refusal` |
