@@ -96,6 +96,7 @@ case "$1 $2" in
     [[ " ${GH_MISSING:-} " != *" $4 "* ]] || { echo "no oauth token found for github.com account $4" >&2; exit 1; }
     echo "tok-$4" ;;
   "pr list")
+    [[ -z "${GH_SLEEP:-}" ]] || sleep "$GH_SLEEP"
     [[ -z "${GH_STDERR_NOISE:-}" ]] || echo "$GH_STDERR_NOISE" >&2
     [[ -z "${GH_PR_ERROR:-}" ]] || { echo "$GH_PR_ERROR" >&2; exit 1; }
     f="$GH_PR_FIXTURES/$(basename "$PWD")/list-${4//\//-}.json"

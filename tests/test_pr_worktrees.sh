@@ -314,3 +314,61 @@ test_worktrees_run_marks_report_shown() {
   [[ ! -e "$WORKTREES_STATE/report" ]] || fail "rapport en attente gardé"
   [[ -s "$WORKTREES_STATE/report.shown" ]] || fail "rapport non marqué affiché"
 }
+
+wt_wait_spawn() {  # <n> : attend (2 s au plus) que le lancement détaché ait journalisé <n> appels
+  for _ in $(seq 20); do (( $(cat "$CALLS_LOG" 2>/dev/null | grep -c '^spawn') >= $1 )) && return; sleep 0.1; done
+}
+
+test_worktrees_session_start_first_run() {
+  wt_env; rm -rf "$WORKTREES_STATE"; make_stub spawn; export WORKTREES_SPAWN="$STUBS/spawn"
+  bash "$SCRIPT" session-start; wt_wait_spawn 1
+  assert_contains "$(cat "$CALLS_LOG")" "spawn bash"
+  assert_eq "$(cat "$WORKTREES_STATE/last-run")" "$WORKTREES_NOW"
+}
+
+test_worktrees_session_start_throttle() {
+  wt_env; make_stub spawn; export WORKTREES_SPAWN="$STUBS/spawn"; mkdir -p "$WORKTREES_STATE"
+  echo $((WORKTREES_NOW - 86399)) > "$WORKTREES_STATE/last-run"
+  bash "$SCRIPT" session-start
+  assert_not_contains "$(cat "$CALLS_LOG" 2>/dev/null)" "spawn"
+  echo $((WORKTREES_NOW - 86400)) > "$WORKTREES_STATE/last-run"
+  bash "$SCRIPT" session-start; wt_wait_spawn 1
+  assert_contains "$(cat "$CALLS_LOG")" "spawn"
+}
+
+test_worktrees_session_start_lock() {
+  wt_env; make_stub spawn; export WORKTREES_SPAWN="$STUBS/spawn"
+  bash "$SCRIPT" session-start & bash "$SCRIPT" session-start & wait
+  wt_wait_spawn 1; sleep 0.3
+  assert_eq "$(grep -c '^spawn' "$CALLS_LOG")" "1"
+}
+
+test_worktrees_session_start_returns_without_waiting() {
+  # WORKTREES_SPAWN par défaut (setsid), un oublié et un gh qui dort 5 s (GH_SLEEP)
+  wt_env; wt_depot a; wt_oublie a x 1; unset WORKTREES_SPAWN; export GH_SLEEP=5
+  local start out
+  start=$(date +%s); out="$(bash "$SCRIPT" session-start)"; (( $(date +%s) - start < 2 )) || fail "hook bloqué"
+  for _ in $(seq 100); do [[ -e "$WORKTREES_STATE/report" ]] && break; sleep 0.1; done
+  assert_contains "$(cat "$WORKTREES_STATE/report")" "1 retiré(s)"
+}
+
+test_worktrees_session_start_shows_report_once() {
+  wt_env; mkdir -p "$WORKTREES_STATE"; echo "$WORKTREES_NOW" > "$WORKTREES_STATE/last-run"
+  printf 'Ménage des worktrees : 1 retiré(s), 0 purgé(s), 0 refus.\n' > "$WORKTREES_STATE/report"
+  assert_contains "$(bash "$SCRIPT" session-start | jq -r .systemMessage)" "1 retiré(s)"
+  assert_eq "$(bash "$SCRIPT" session-start)" ""
+  printf 'Aucun worktree oublié.\n' > "$WORKTREES_STATE/report"
+  assert_eq "$(bash "$SCRIPT" session-start)" ""
+}
+
+test_worktrees_session_start_after_run() {
+  wt_env; make_stub spawn; export WORKTREES_SPAWN="$STUBS/spawn"
+  bash "$SCRIPT" run >/dev/null
+  assert_eq "$(bash "$SCRIPT" session-start)" ""
+  assert_not_contains "$(cat "$CALLS_LOG" 2>/dev/null)" "spawn"
+}
+
+test_worktrees_hook_in_base_settings() {
+  assert_eq "$(jq -r '.hooks.SessionStart[] | select(.matcher == "startup") | .hooks[].command' \
+    "$REPO_SRC/settings/base.json" | grep -c 'worktrees.sh session-start')" "1"
+}

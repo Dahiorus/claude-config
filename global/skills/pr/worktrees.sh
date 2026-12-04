@@ -2,6 +2,7 @@
 # Ménage des worktrees oubliés : inventaire, classement (règles 1 à 10), retrait, purge et rapport.
 # Sortie de `classify` : une ligne TSV par worktree : dépôt, chemin, branche, PR, classe, raison.
 # `run` : verrou, ménage, rapport sur la sortie et dans $WORKTREES_STATE/report.shown.
+# `session-start` (hook SessionStart) : montre le rapport en attente, lance `background` au plus une fois par 24 h.
 set -euo pipefail
 shopt -s extglob
 
@@ -200,8 +201,39 @@ run() {
   printf '%s\n' "$rapport"
 }
 
+# Ménage détaché : le verrou est tenu pendant tout le ménage, le rapport n'apparaît qu'une fois complet.
+background() {
+  mkdir -p "$WORKTREES_STATE"
+  exec 9>>"$WORKTREES_STATE/last-run"
+  flock -w 600 9 || exit 1
+  menage > "$WORKTREES_STATE/report.tmp"
+  mv "$WORKTREES_STATE/report.tmp" "$WORKTREES_STATE/report"
+}
+
+# Rend toujours 0 : un hook en échec gênerait l'ouverture de la session.
+session_start() {
+  local rapport derniere
+  if [[ -f "$WORKTREES_STATE/report" ]]; then
+    rapport="$(cat "$WORKTREES_STATE/report")"
+    mv "$WORKTREES_STATE/report" "$WORKTREES_STATE/report.shown"
+    [[ "$rapport" == "Aucun worktree oublié."* ]] || jq -n --arg m "$rapport" '{systemMessage: $m}'
+  fi
+  mkdir -p "$WORKTREES_STATE"
+  exec 9>>"$WORKTREES_STATE/last-run"
+  flock -n 9 || return 0
+  derniere="$(cat "$WORKTREES_STATE/last-run")"
+  [[ "$derniere" =~ ^[0-9]+$ ]] || derniere=0
+  ((WORKTREES_NOW - derniere >= 86400)) || return 0
+  echo "$WORKTREES_NOW" > "$WORKTREES_STATE/last-run"
+  # 9>&- : le ménage détaché ne doit pas hériter du verrou qu'il va demander
+  # WORKTREES_SPAWN est une seule commande (son chemin peut contenir une espace)
+  "${WORKTREES_SPAWN:-setsid}" bash "$0" background </dev/null >/dev/null 2>&1 9>&- &
+}
+
 case "${1:-}" in
   classify) classify ;;
   run) run ;;
-  *) echo "usage : worktrees.sh classify|run" >&2; exit 2 ;;
+  background) background ;;
+  session-start) session_start || true ;;
+  *) echo "usage : worktrees.sh classify|run|session-start|background" >&2; exit 2 ;;
 esac
