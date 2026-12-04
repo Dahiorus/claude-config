@@ -97,7 +97,8 @@ Décisions de la relecture :
 - « Contenu identique à la PR » : l'arbre de HEAD est celui de la tête de la PR, ou HEAD est un ancêtre de la tête
   de la PR (le worktree est en retard sur elle, rien de local n'en est absent).
 - « Aucun changement depuis 7 jours » : la dernière entrée du reflog de HEAD du worktree a 7 jours ou plus. Reflog
-  vide : gardé, « reflog absent » (rien ne prouve l'âge ; décision du plan).
+  vide : gardé, « reflog absent » (rien ne prouve l'âge ; décision du plan). Le reflog se lit dans le fichier
+  `logs/HEAD` du worktree : sans lui, `git log -g HEAD` retombe sur le reflog de la branche (constaté à l'exécution).
 - `gh pr view` d'un `pr-<n°>` qui répond que la PR n'existe pas : pas de PR associée (règle 5) ; toute autre erreur
   de gh rend le dépôt non classé (décision du plan).
 - Fichiers ignorés (`.env`, `local.properties`, `vendor/`) : leur perte est acceptée, rien n'est vérifié.

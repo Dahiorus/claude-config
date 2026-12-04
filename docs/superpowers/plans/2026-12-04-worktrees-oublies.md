@@ -117,13 +117,15 @@ Spec : § Inventaire, § Classement (règles 1 à 4), § 4 refus et cas combiné
     Un dépôt non classé (tâche 2) rend `<dépôt>\t-\t-\t-\tnon classé\t<raison>`. Rien d'autre sur la sortie.
   - Fonctions internes réutilisées par les tâches 2 et 3 : `depots` (un chemin par ligne),
     `worktrees_of <dépôt>` (TSV `chemin\tbranche|detached\tverrouillé 0|1\tprunable 0|1`, dépôt principal exclu),
-    `local_reason <chemin>` (raison des règles 1 à 4, vide si aucune ne s'applique).
+    `local_reason <chemin> <verrouillé 0|1> <dossiers courants>` (raison des règles 1 à 4, vide si aucune ne
+    s'applique ; les dossiers courants sont lus une fois par `classify`, décision de l'exécution).
   - Fixtures de test, dans `tests/test_pr_worktrees.sh` : `wt_env` (pose les variables injectables sous
     `$SANDBOX`, `PATH="$STUBS:$PATH"`, `make_gh_stub`), `wt_depot <nom>` (origine nue `$SANDBOX/origin-<nom>.git`
     avec un commit sur `main`, clonée dans `$WORKTREES_ROOT/<nom>`, d'où `origin/HEAD`),
     `wt_add <dépôt> <chemin> <branche|--detach> <jours>` (worktree dont le reflog date de `<jours>` jours, par
     `GIT_COMMITTER_DATE="@$((WORKTREES_NOW - jours*86400)) +0000"`), `classe_de <chemin>` (colonnes 5 et 6 de
-    `classify`, jointes par `|`).
+    `classify`, jointes par `|`), `wt_line <sortie> <ligne>` (la ligne exacte figure dans la sortie, par
+    `grep -qxF` : `assert_has_line` de `helpers.sh` attend « statut message », décision de l'exécution).
 
 - [ ] **Step 1 : écrire les tests rouges**
 
@@ -149,7 +151,7 @@ test_worktrees_porcelain_hostile_paths() {
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/v" b2 30
   git -C "$WORKTREES_ROOT/a" worktree lock --reason $'piège\nbranch refs/heads/faux' "$WORKTREES_ROOT/a.worktrees/v"
   assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/v")" "gardé|verrouillé"
-  assert_has_line "$(bash "$SCRIPT" classify | cut -f2,3)" "$WORKTREES_ROOT/a.worktrees/avec espace"$'\tb1'
+  wt_line "$(bash "$SCRIPT" classify | cut -f2,3)" "$WORKTREES_ROOT/a.worktrees/avec espace"$'\tb1'
   assert_not_contains "$(bash "$SCRIPT" classify | cut -f3)" "faux"
 }
 
@@ -190,8 +192,10 @@ de la borne à 7 jours pile vit dans la tâche 2 (il demande une PR mergée pour
 vide ; un champ `locked…` ou `prunable…` se reconnaît à son préfixe, jamais par `grep` sur l'enregistrement. Le
 premier enregistrement (dépôt principal) est sauté. Règle 3 : les `readlink "$WORKTREES_PROC"/[0-9]*/cwd` sont lus
 une fois par `classify` ; un worktree est ouvert si un dossier courant vaut son chemin ou commence par `<chemin>/`.
-Règle 4 : `git -C <wt> log -g -1 --format=%gd --date=unix HEAD` rend `HEAD@{<epoch>}` ; jours =
-`(WORKTREES_NOW - epoch) / 86400` (division entière) ; reflog vide → gardé « reflog absent ».
+Règle 4 : dernière ligne du fichier `$(git -C <wt> rev-parse --git-path logs/HEAD)`, dont l'horodatage (epoch, avant
+le fuseau) donne jours = `(WORKTREES_NOW - epoch) / 86400` (division entière) ; fichier absent ou vide → gardé
+« reflog absent ». Pas `git log -g HEAD` : sans `logs/HEAD`, git retombe sur le reflog de la branche (constaté à
+l'exécution de la tâche 1).
 
 - [ ] **Step 4 : `bash tests/run.sh` au vert, shellcheck compris**
 - [ ] **Step 5 : commit**
@@ -244,7 +248,7 @@ test_worktrees_pr_lookup() {
   assert_eq "$(classe_de "$w/pr-30")" "gardé|PR fermée"
   assert_eq "$(classe_de "$h/feat-x")" "oublié|PR #40 mergée le 2026-11-01"
   assert_eq "$(classe_de "$w/pr-60")" "gardé|sans PR ; 0 commits absents de main"
-  assert_has_line "$(bash "$SCRIPT" classify | cut -f1,5,6)" "$WORKTREES_ROOT/b"$'\tnon classé\tgh : HTTP 502'
+  wt_line "$(bash "$SCRIPT" classify | cut -f1,5,6)" "$WORKTREES_ROOT/b"$'\tnon classé\tgh : HTTP 502'
 }
 
 test_worktrees_pr_rules() {
@@ -281,7 +285,7 @@ test_worktrees_accounts() {
   # dépôt a : profil « compte-a » connecté ; dépôt b : profil « compte-b » absent de gh (GH_MISSING=compte-b)
   ...
   assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN=tok-compte-a gh pr list"
-  assert_has_line "$(bash "$SCRIPT" classify | cut -f1,5)" "$WORKTREES_ROOT/b"$'\tnon classé'
+  wt_line "$(bash "$SCRIPT" classify | cut -f1,5)" "$WORKTREES_ROOT/b"$'\tnon classé'
   assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"  # a traité
 }
 
@@ -385,8 +389,8 @@ test_worktrees_report_format() {
   # trois gardés (PR ouverte x2, changé il y a 3 jours), rien à retirer ni à purger
   ...
   assert_eq "$(head -1 <<<"$out")" "Aucun worktree oublié."
-  assert_has_line "$out" "  2 PR ouverte"
-  assert_has_line "$out" "  1 changé il y a N jours"
+  wt_line "$out" "  2 PR ouverte"
+  wt_line "$out" "  1 changé il y a N jours"
 }
 
 test_worktrees_run_marks_report_shown() {
