@@ -34,7 +34,8 @@ ni switch. La session met le fichier à jour.
 | **non vérifiable ici** | ce qui manque (prod, base, appareil) |
 | **à trancher** | la question, et ce que montre le code |
 
-Un « fait » sans `fichier:ligne` (hors code supprimé) est un « ouvert ». Dans le doute : ouvert.
+Un « fait » sans `fichier:ligne` (hors code supprimé) est un « ouvert ». La preuve porte sur l'objet que le libellé
+du point vise, pas sur un voisin ni sur le défaut qu'il signale ; sinon : ouvert. Dans le doute : ouvert.
 
 ## Réponse
 
