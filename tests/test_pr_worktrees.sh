@@ -6,7 +6,8 @@ wt_env() {
   export WORKTREES_ROOT="$SANDBOX/IdeaProjects" WORKTREES_STATE="$SANDBOX/state" WORKTREES_NOW=1800000000
   export WORKTREES_PROC="$SANDBOX/proc" WORKTREES_PROFILE="$SANDBOX/profile.sh"
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-  mkdir -p "$WORKTREES_ROOT" "$WORKTREES_PROC"
+  export GH_PR_FIXTURES="$SANDBOX/pr"
+  mkdir -p "$WORKTREES_ROOT" "$WORKTREES_PROC" "$GH_PR_FIXTURES"
   printf '#!/usr/bin/env bash\n' > "$WORKTREES_PROFILE"
   make_gh_stub
   PATH="$STUBS:$PATH"
@@ -39,6 +40,38 @@ classe_de() {  # <chemin> : classe et raison de classify, jointes par une barre
 
 wt_line() {  # <sortie> <ligne> : la ligne exacte figure dans la sortie
   grep -qxF -- "$2" <<<"$1" || fail "ligne [$2] absente de : $1"
+}
+
+classe_de_depot() {  # <dépôt> : classe et raison de la ligne « non classé » du dépôt
+  bash "$SCRIPT" classify | awk -F'\t' -v d="$1" '$1 == d && $5 == "non classé" { print $5 "|" $6 }'
+}
+
+commit_in() {  # <worktree> <n> : n commits qui changent l'arbre, datés comme le reflog du worktree (30 jours)
+  local i
+  for i in $(seq "$2"); do
+    echo "$i" > "$1/c$i"
+    git -C "$1" add "c$i"
+    GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 30 * 86400)) +0000" git -C "$1" commit -q -m "c$i"
+  done
+}
+
+wt_pr() {  # <dépôt> <branche|-> <n> <state> <base> <oid> [mergedAt] : fixtures du faux gh
+  local d="$GH_PR_FIXTURES/$1" json
+  mkdir -p "$d"
+  json="$(jq -n --argjson n "$3" --arg s "$4" --arg b "$5" --arg o "$6" --arg m "${7:-}" \
+    '{number: $n, state: $s, baseRefName: $b, headRefOid: $o, mergedAt: (if $m == "" then null else $m end)}')"
+  echo "$json" > "$d/view-$3.json"
+  [[ "$2" == "-" ]] || echo "[$json]" > "$d/list-${2//\//-}.json"
+}
+
+wt_profile() {  # <dépôt=compte>... : profil simulé, rien pour un dépôt inconnu
+  {
+    echo '#!/usr/bin/env bash'
+    # shellcheck disable=SC2016  # le $ est pour le profil généré
+    echo 'case "$(basename "$2")" in'
+    for p in "$@"; do echo "${p%%=*}) echo ${p#*=} ;;"; done
+    echo 'esac'
+  } > "$WORKTREES_PROFILE"
 }
 
 test_worktrees_inventory() {
@@ -88,4 +121,102 @@ test_worktrees_reflog_threshold() {
   wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/vide" vide 30
   rm "$(git -C "$WORKTREES_ROOT/a.worktrees/vide" rev-parse --git-dir)/logs/HEAD"
   assert_eq "$(classe_de "$WORKTREES_ROOT/a.worktrees/vide")" "gardé|reflog absent"
+}
+
+test_worktrees_pr_lookup() {
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" h="$HOME/.herdr/worktrees/a"
+  wt_add "$r" "$w/pr-12" --detach 30
+  wt_pr a - 12 MERGED main "$(git -C "$w/pr-12" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  wt_add "$r" "$h/feat-x" feat-x 30                                    # Herdr pr-agents, branche de la PR 40
+  wt_pr a feat-x 40 MERGED main "$(git -C "$h/feat-x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  wt_depot b; wt_add "$WORKTREES_ROOT/b" "$WORKTREES_ROOT/b.worktrees/pr-50" --detach 30
+  mkdir -p "$GH_PR_FIXTURES/b"; echo "HTTP 502" > "$GH_PR_FIXTURES/b/view-50.err"   # panne, pas PR introuvable
+  wt_add "$r" "$w/pr-60" --detach 30                 # pas de view-60.json : PR introuvable
+  wt_add "$r" "$h/pr-257" pr-257 30; commit_in "$h/pr-257" 7          # 7 commits absents de main
+  wt_pr a - 257 MERGED main 0000000 2026-11-01T10:00:00Z               # la PR 257 existe, autre tête
+  wt_add "$r" "$w/pr-30" fermee 30                                     # branche à PR fermée sous pr-<n°>
+  wt_pr a fermee 31 CLOSED main "$(git -C "$w/pr-30" rev-parse HEAD)"
+  wt_pr a - 30 MERGED main "$(git -C "$w/pr-30" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  assert_eq "$(classe_de "$w/pr-12")" "oublié|PR #12 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$h/pr-257")" "gardé|sans PR ; 7 commits absents de main"
+  assert_eq "$(classe_de "$w/pr-30")" "gardé|PR fermée"
+  assert_eq "$(classe_de "$h/feat-x")" "oublié|PR #40 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/pr-60")" "gardé|sans PR ; 0 commits absents de main"
+  wt_line "$(bash "$SCRIPT" classify | cut -f1,5,6)" "$WORKTREES_ROOT/b"$'\tnon classé\tgh : HTTP 502'
+}
+
+test_worktrees_pr_rules() {
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" b oid m=2026-11-01T10:00:00Z
+  for b in ouverte dev identique ancetre different; do wt_add "$r" "$w/$b" "$b" 30; done
+  wt_add "$r" "$w/recent" recent 2
+  wt_add "$r" "$w/borne" borne 7
+  oid() { git -C "$w/$1" rev-parse HEAD; }
+  wt_pr a ouverte 1 OPEN main "$(oid ouverte)"
+  wt_pr a dev 2 MERGED develop "$(oid dev)" "$m"
+  wt_pr a identique 3 MERGED main "$(git -C "$w/identique" commit-tree 'HEAD^{tree}' -m autre)" "$m"
+  commit_in "$w/ancetre" 1; oid="$(oid ancetre)"
+  GIT_COMMITTER_DATE="@$((WORKTREES_NOW - 30 * 86400)) +0000" git -C "$w/ancetre" reset -q --hard HEAD^
+  wt_pr a ancetre 4 MERGED main "$oid" "$m"
+  commit_in "$w/different" 1
+  wt_pr a different 5 MERGED main "$(git -C "$w/different" rev-parse HEAD^)" "$m"
+  wt_pr a recent 6 MERGED main "$(oid recent)" "$m"
+  wt_pr a borne 7 MERGED main "$(oid borne)" "$m"
+  assert_eq "$(classe_de "$w/ouverte")" "gardé|PR ouverte"
+  assert_eq "$(classe_de "$w/dev")" "gardé|mergée sur develop"
+  assert_eq "$(classe_de "$w/identique")" "oublié|PR #3 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/ancetre")" "oublié|PR #4 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/different")" "gardé|contenu différent de la PR #5"
+  assert_eq "$(classe_de "$w/recent")" "gardé|changé il y a 2 jours"
+  assert_eq "$(classe_de "$w/borne")" "oublié|PR #7 mergée le 2026-11-01"
+}
+
+test_worktrees_fetches_missing_pr_head() {
+  # tête poussée seulement en refs/pull/7/head de l'origine, absente du clone
+  # puis PR 8 dont la tête n'existe nulle part
+  wt_env; wt_depot a; local r="$WORKTREES_ROOT/a" w="$WORKTREES_ROOT/a.worktrees" tete m=2026-11-01T10:00:00Z
+  wt_add "$r" "$w/b7" b7 30; wt_add "$r" "$w/b8" b8 30
+  git clone -q "$SANDBOX/origin-a.git" "$SANDBOX/autre"
+  commit_in "$SANDBOX/autre" 1
+  tete="$(git -C "$SANDBOX/autre" rev-parse HEAD)"
+  git -C "$SANDBOX/autre" push -q origin "$tete:refs/pull/7/head"
+  git -C "$r" cat-file -e "$tete^{commit}" 2>/dev/null && fail "la tête $tete est déjà dans le clone"
+  wt_pr a b7 7 MERGED main "$tete" "$m"
+  wt_pr a b8 8 MERGED main 1111111111111111111111111111111111111111 "$m"
+  assert_eq "$(classe_de "$w/b7")" "oublié|PR #7 mergée le 2026-11-01"
+  assert_eq "$(classe_de "$w/b8")" "gardé|tête de la PR #8 introuvable"
+}
+
+test_worktrees_accounts() {
+  # dépôt a : profil « compte-a » connecté ; dépôt b : profil « compte-b » absent de gh (GH_MISSING=compte-b)
+  wt_env; wt_depot a; wt_depot b; export GH_MISSING=compte-b
+  wt_profile a=compte-a b=compte-b
+  local w="$WORKTREES_ROOT/a.worktrees"
+  wt_add "$WORKTREES_ROOT/a" "$w/x" x 30
+  wt_add "$WORKTREES_ROOT/b" "$WORKTREES_ROOT/b.worktrees/x" x 30
+  wt_pr a x 1 MERGED main "$(git -C "$w/x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  bash "$SCRIPT" classify > /dev/null
+  assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN=tok-compte-a gh pr list"
+  wt_line "$(bash "$SCRIPT" classify | cut -f1,5)" "$WORKTREES_ROOT/b"$'\tnon classé'
+  assert_eq "$(classe_de "$w/x")" "oublié|PR #1 mergée le 2026-11-01"  # a traité
+}
+
+test_worktrees_unprofiled_repo_drops_session_token() {
+  # profil qui ne rend rien pour le dépôt, GH_TOKEN=tok-session exporté par le test
+  wt_env; wt_depot a; local w="$WORKTREES_ROOT/a.worktrees"
+  wt_profile
+  wt_add "$WORKTREES_ROOT/a" "$w/x" x 30
+  wt_pr a x 1 MERGED main "$(git -C "$w/x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  GH_TOKEN=tok-session bash "$SCRIPT" classify > /dev/null
+  assert_contains "$(grep 'pr list' "$CALLS_LOG")" "GH_TOKEN= gh pr list"
+}
+
+test_worktrees_repo_without_origin_head() {
+  # dépôt a sans origin/HEAD (git remote set-head origin -d), dépôt b normal avec un oublié
+  wt_env; wt_depot a; wt_depot b
+  wt_add "$WORKTREES_ROOT/a" "$WORKTREES_ROOT/a.worktrees/x" x 30
+  git -C "$WORKTREES_ROOT/a" remote set-head origin -d > /dev/null
+  wt_add "$WORKTREES_ROOT/b" "$WORKTREES_ROOT/b.worktrees/x" x 30
+  wt_pr b x 1 MERGED main "$(git -C "$WORKTREES_ROOT/b.worktrees/x" rev-parse HEAD)" 2026-11-01T10:00:00Z
+  assert_contains "$(classe_de_depot "$WORKTREES_ROOT/a")" "non classé|origin/HEAD absent"
+  assert_eq "$(classe_de "$WORKTREES_ROOT/b.worktrees/x")" "oublié|PR #1 mergée le 2026-11-01"
 }

@@ -95,6 +95,15 @@ case "$1 $2" in
     [[ -z "${GH_TOKEN_ERROR:-}" ]] || { echo "$GH_TOKEN_ERROR" >&2; exit 1; }
     [[ " ${GH_MISSING:-} " != *" $4 "* ]] || { echo "no oauth token found for github.com account $4" >&2; exit 1; }
     echo "tok-$4" ;;
+  "pr list")
+    [[ -z "${GH_PR_ERROR:-}" ]] || { echo "$GH_PR_ERROR" >&2; exit 1; }
+    f="$GH_PR_FIXTURES/$(basename "$PWD")/list-${4//\//-}.json"
+    if [[ -f "$f" ]]; then cat "$f"; else echo '[]'; fi ;;
+  "pr view")
+    d="$GH_PR_FIXTURES/$(basename "$PWD")"
+    if [[ -f "$d/view-$3.json" ]]; then cat "$d/view-$3.json"
+    elif [[ -f "$d/view-$3.err" ]]; then cat "$d/view-$3.err" >&2; exit 1
+    else echo "no pull requests found for branch" >&2; exit 1; fi ;;
   "api graphql") printf '%s' "${GH_GRAPHQL:-}" ;;
   "api user")
     [[ -z "${GH_API_USER_ERROR:-}" ]] || { echo "$GH_API_USER_ERROR" >&2; exit 1; }

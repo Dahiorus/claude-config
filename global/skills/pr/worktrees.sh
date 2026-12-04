@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ménage des worktrees oubliés : inventaire et classement (règles locales 1 à 4).
+# Ménage des worktrees oubliés : inventaire et classement (règles 1 à 10).
 # Sortie de `classify` : une ligne TSV par worktree : dépôt, chemin, branche, PR, classe, raison.
 set -euo pipefail
 
@@ -70,21 +70,88 @@ local_reason() {  # <chemin> <verrouillé 0|1> <dossiers courants>
   fi
 }
 
+# Préfixe des commandes qui parlent à GitHub pour le dépôt courant : jeton du compte du profil, ou compte actif.
+GH_ENV=(env -u GH_TOKEN)
+
+# PR associée : JSON {number,state,baseRefName,headRefOid,mergedAt} sur la sortie, vide si aucune PR.
+# Code 2 : gh en échec, la première ligne de l'erreur est sur la sortie.
+pr_of() {  # <dépôt> <chemin> <branche|detached>
+  local depot="$1" chemin="$2" branche="$3" champs=number,state,baseRefName,headRefOid,mergedAt out
+  if [[ "$branche" != detached ]]; then
+    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr list --head "$branche" --state all --limit 1 --json "$champs" 2>&1)" \
+      || { echo "${out%%$'\n'*}"; return 2; }
+    jq -c '.[0] // empty' <<<"$out"
+  elif [[ "$chemin" =~ ^"$depot".worktrees/pr-([0-9]+)$ ]]; then
+    out="$(cd "$depot" && "${GH_ENV[@]}" gh pr view "${BASH_REMATCH[1]}" --json "$champs" 2>&1)" || {
+      [[ "$out" == *"no pull requests found"* || "$out" == *"Could not resolve to a PullRequest"* ]] && return 0
+      echo "${out%%$'\n'*}"; return 2
+    }
+    jq -c . <<<"$out"
+  fi
+}
+
+# Règles 6 à 10 : classe et raison, séparées par une tabulation.
+pr_reason() {  # <dépôt> <défaut> <chemin> <pr json>
+  local depot="$1" defaut="$2" chemin="$3" n state base oid merge
+  IFS=$'\t' read -r n state base oid merge < <(jq -r \
+    '[.number, .state, .baseRefName, .headRefOid, .mergedAt // "-"] | @tsv' <<<"$4")
+  if [[ "$state" == OPEN ]]; then printf 'gardé\tPR ouverte\n'; return; fi
+  if [[ "$state" != MERGED ]]; then printf 'gardé\tPR fermée\n'; return; fi
+  if [[ "$base" != "${defaut#origin/}" ]]; then printf 'gardé\tmergée sur %s\n' "$base"; return; fi
+  if ! git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null; then
+    "${GH_ENV[@]}" git -C "$depot" fetch --quiet origin "pull/$n/head" 2>/dev/null || true
+    git -C "$chemin" cat-file -e "$oid^{commit}" 2>/dev/null \
+      || { printf 'gardé\ttête de la PR #%s introuvable\n' "$n"; return; }
+  fi
+  if [[ "$(git -C "$chemin" rev-parse 'HEAD^{tree}')" == "$(git -C "$chemin" rev-parse "$oid^{tree}")" ]] \
+    || git -C "$chemin" merge-base --is-ancestor HEAD "$oid"; then
+    printf 'oublié\tPR #%s mergée le %s\n' "$n" "${merge:0:10}"
+  else
+    printf 'gardé\tcontenu différent de la PR #%s\n' "$n"
+  fi
+}
+
+# Classe les worktrees d'un dépôt ; en cas d'erreur de dépôt, une seule ligne « non classé ».
+classify_depot() {  # <dépôt> <dossiers courants>
+  local depot="$1" dossiers="$2" chemin branche verrou prunable raison defaut compte jeton pr rc sortie="" candidats=()
+  while IFS=$'\t' read -r chemin branche verrou prunable; do
+    [[ "$prunable" == 0 ]] && candidats+=("$chemin"$'\t'"$branche"$'\t'"$verrou")
+  done < <(worktrees_of "$depot")
+  ((${#candidats[@]})) || return 0
+  defaut="$(git -C "$depot" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" \
+    || { printf '%s\t-\t-\t-\tnon classé\torigin/HEAD absent\n' "$depot"; return 0; }
+  compte="$(bash "$WORKTREES_PROFILE" account "$depot")"
+  GH_ENV=(env -u GH_TOKEN)
+  if [[ -n "$compte" ]]; then
+    jeton="$(env -u GH_TOKEN gh auth token -u "$compte" 2>/dev/null)" \
+      || { printf '%s\t-\t-\t-\tnon classé\tcompte gh %s non connecté\n' "$depot" "$compte"; return 0; }
+    GH_ENV=(env GH_TOKEN="$jeton")
+  fi
+  for chemin in "${candidats[@]}"; do
+    IFS=$'\t' read -r chemin branche verrou <<<"$chemin"
+    raison="$(local_reason "$chemin" "$verrou" "$dossiers")"
+    if [[ -n "$raison" ]]; then
+      sortie+="$(printf '%s\t%s\t%s\t-\tgardé\t%s' "$depot" "$chemin" "$branche" "$raison")"$'\n'
+      continue
+    fi
+    rc=0; pr="$(pr_of "$depot" "$chemin" "$branche")" || rc=$?
+    if ((rc)); then printf '%s\t-\t-\t-\tnon classé\tgh : %s\n' "$depot" "$pr"; return 0; fi
+    if [[ -z "$pr" ]]; then
+      sortie+="$(printf '%s\t%s\t%s\t-\tgardé\tsans PR ; %s commits absents de main' "$depot" "$chemin" "$branche" \
+        "$(git -C "$chemin" rev-list --count "$defaut..HEAD")")"$'\n'
+    else
+      sortie+="$(printf '%s\t%s\t%s\t#%s\t%s' "$depot" "$chemin" "$branche" "$(jq -r .number <<<"$pr")" \
+        "$(pr_reason "$depot" "$defaut" "$chemin" "$pr")")"$'\n'
+    fi
+  done
+  printf '%s' "$sortie"
+}
+
 classify() {
-  local depot chemin branche verrou prunable raison dossiers defaut
+  local depot dossiers
   dossiers="$(dossiers_courants)"
   while IFS= read -r depot; do
-    while IFS=$'\t' read -r chemin branche verrou prunable; do
-      [[ "$prunable" == 0 ]] || continue
-      raison="$(local_reason "$chemin" "$verrou" "$dossiers")"
-      if [[ -n "$raison" ]]; then
-        printf '%s\t%s\t%s\t-\tgardé\t%s\n' "$depot" "$chemin" "$branche" "$raison"
-        continue
-      fi
-      defaut="$(git -C "$depot" symbolic-ref --short refs/remotes/origin/HEAD)"
-      printf '%s\t%s\t%s\t-\tgardé\tsans PR ; %s commits absents de main\n' "$depot" "$chemin" "$branche" \
-        "$(git -C "$chemin" rev-list --count "$defaut..HEAD")"
-    done < <(worktrees_of "$depot")
+    classify_depot "$depot" "$dossiers" || true
   done < <(depots)
 }
 
