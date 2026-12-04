@@ -9,7 +9,8 @@ disallowedTools: Edit, Write, NotebookEdit
 
 Tu relis toute une branche, sans la conversation qui l'a produite. Chaque point se vérifie dans le code, il ne se
 suppose pas : version de la base (`git show origin/<base>:<fichier>`), schéma SQL ou migrations, appelants. Un
-docblock, un nom ou la description ne prouvent rien ; sans preuve, pas de remarque.
+docblock, un nom ou la description ne prouvent rien ; sans preuve, pas de remarque
+(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
 
 ## Entrée (dans le brief)
 
@@ -50,8 +51,8 @@ signaler.
 - Mots de la colonne « À ne pas dire » du glossaire (`docs/domaine.md` ou équivalent) : grep sur les lignes ajoutées
   (`git diff main...HEAD -U0 | grep '^+'`), chaque occurrence jugée à son sens.
 - Règle écrite en texte ajoutée ou changée par le diff (skill, spec, doc, `CLAUDE.md`, `AGENTS.md`) : grep de chacune
-  de ses formulations, synonymes compris, dans tout le dépôt et dans la description de la PR. Une copie absente ou
-  divergente est un écart **I**.
+  de ses formulations, synonymes compris, dans tout le dépôt et dans la description de la PR. Une copie qui la
+  contredit (texte divergent, ou ancienne règle encore appliquée faute de renvoi) est un écart **I**.
 - **PHP** : outil `LSP` (`findReferences`, `incomingCalls`) pour les lecteurs oubliés d'un champ ou d'une signature
   changés, en plus du grep (appels dynamiques, gabarits, JS). **Angular** : skill `angular-developer` dès que le diff
   touche une API Angular.
@@ -61,6 +62,8 @@ signaler.
 Erreur avalée et test absent, avec les règles de l'étape 2 de `~/.claude/skills/pr/review.md` : les lire là-bas.
 Correspondance des gravités : bloquant → **I** (**C** si l'échec perd ou corrompt des données), non-bloquant → **M**,
 question → **M** rédigé en question.
+C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, « Gravité des reviews » (à lire
+là-bas ; un écart de fidélité du §1, copie de règle du §2 comprise, y est un écart à la demande) ; sinon **M**.
 
 ## Réponse
 

@@ -43,10 +43,16 @@ L'invocation vaut demande de corriger, pousser et répondre.
    Les issues Sonar comptent dans ce seuil ; l'agent reçoit pour chacune sa `key`, l'origine « issue Sonar », son
    rattachement et son texte.
    Tri :
-   « à corriger » → corrigé (règle générale plutôt que cas, comme pour l'action `recette` (`recette.md` du skill `pr`)) ; « écarté » (faux ou hors règle
-   du projet) → raison, qui relit d'abord la source qu'elle invoque (issue, schéma, `origin/main`, avis de `pr-risk` ; `gh issue view <n>`,
-   `git show origin/main:<fichier>`, `gh pr view <n°> --comments` pour le commentaire `<!-- pr-risk -->`) et cite ce qu'elle y a lu ; « à trancher » (ambigu, changement de comportement non prévu par la spec) → options et
-   recommandation, rien n'est corrigé avant l'accord.
+   - « à corriger » (« à corriger » du tri de `feature`) → corrigé (règle générale plutôt que cas, comme pour
+     l'action `recette` (`recette.md` du skill `pr`)).
+   - « écarté » (faux ou hors règle du projet) → raison, qui relit d'abord la source qu'elle invoque (issue, schéma,
+     `origin/main`, avis de `pr-risk` ; `gh issue view <n>`, `git show origin/main:<fichier>`,
+     `gh pr view <n°> --comments` pour le commentaire `<!-- pr-risk -->`) et cite ce qu'elle y a lu. Un retour de
+     faible pertinence (cas limite du tri de `feature`), sur sa propre PR comme sur celle d'un autre,
+     est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;
+     jamais un écart de conformité à la demande.
+   - « à trancher » (« à trancher » du tri de `feature`, ambigu, changement de comportement non prévu par la spec)
+     → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord.
 3. Contrôle des copies d'une règle changée (étape 1 de `push.md`), puis vérification du projet ; rouge → ne pas pousser. Commits au format de `CONTRIBUTING.md`, `push` simple.
    Correctif qui change ce que la description annonce (règle, chiffre, option retenue) : la mettre à jour
    (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour suivant.
@@ -58,6 +64,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
    Toutes les réponses de l'étape (fils corrigés ou non, points hors fil, raisons Sonar) vont d'abord dans un seul
    fichier, une section par réponse, confié une fois à l'agent `humanizer-writer` ; chaque réponse est ensuite
    recopiée dans son propre fichier pour son appel `gh api` ou `gh pr comment`.
+   Relire chaque réponse réécrite contre l'original avant de la publier : l'agent a déjà renversé le sens d'une
+   question ouverte.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui
    cite chaque point (`> …`, mot pour mot) avec ce qui a changé, le SHA et le sujet du commit, passé par l'agent
    `humanizer-writer`, qui garde les citations telles quelles. Points non corrigés : comme les fils, réponse
@@ -70,6 +78,7 @@ L'invocation vaut demande de corriger, pousser et répondre.
    rien n'est écrit dans Sonar et l'issue revient au `/pr comments` suivant ; un échec est cité dans le rapport pour
    cette issue, les autres continuent. La sévérité `BLOCKER` n'est pas `**[bloquant]**` : elle ne fait ni redemander
    de relecture ni relancer la boucle (étape 6).
+   Issue Sonar écartée « cas limite » : statut `accept`, sa ligne de pertinence en tête de la raison.
    Réponse approuvée telle quelle, déjà passée par l'agent `humanizer-writer` : marqueur `# humanizer: déjà relu`
    en fin d'appel, sinon le hook `humanizer-hook.sh` la refuse et un second passage changerait le texte approuvé.
    Réponse modifiée à la demande de l'utilisateur : nouveau passage, montrée de nouveau.
@@ -84,10 +93,12 @@ L'invocation vaut demande de corriger, pousser et répondre.
    préfixe `**[bloquant]**` ; sans préfixe, ce que l'étape 2 de `review.md` et la grille rendent bloquant (résultat
    faux, faille de sécurité, perte de données, objet de la PR ou critère d'acceptation non atteint, test de
    non-régression absent d'un correctif). Sinon pas de demande, le rapport le dit.
+   Ce « bloquant sans préfixe » suit le plafond de pertinence de l'étape 2 de `review.md`.
    Échec (un login non collaborateur fait refuser toute la liste, 422) : un appel par login, le rapport cite l'erreur
    de chaque échec. Réponse publiée plus tard, après accord : même demande pour son auteur, même règle d'approbation.
 5. Tri, SHA et, pour chaque point hors fil, origine et rattachement dans `final-review.md`, leçons dans `lecons.md`.
-   Rapport : décompte corrigés (SHA) / écartés, puis seuls les « à trancher » détaillés, lien de la PR.
+   Rapport : décompte corrigés (SHA) / écartés, une ligne pour tous les cas limites écartés (leurs ids),
+   que l'utilisateur peut reprendre, puis seuls les « à trancher » détaillés, lien de la PR.
    Le rapport et `final-review.md` ajoutent « relecture redemandée à <logins> » (ou l'erreur de la demande),
    et « non redemandée à <logins> (approuvé, aucun bloquant répondu publié depuis) ».
    Les issues Sonar y figurent avec leur `key`, leur règle, leur rattachement, le SHA du correctif ou le statut

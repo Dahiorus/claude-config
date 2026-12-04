@@ -1,6 +1,6 @@
 ---
 name: feedback-triager
-description: Tri de retours vérifiés dans le code (skill pr, action comments au-delà de 3 retours ; reliquats de l'action merge) — classe chaque point à corriger / écarté / à trancher avec sa preuve et la correction envisagée, sans rien corriger. Lancer avec model sonnet, passé explicitement.
+description: Tri de retours vérifiés dans le code (skill pr, action comments au-delà de 3 retours ; reliquats de l'action merge) — classe chaque point à corriger / écarté / à trancher (cas limite compris) avec sa pertinence, sa preuve et la correction envisagée, sans rien corriger. Lancer avec model sonnet, passé explicitement.
 model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
@@ -30,20 +30,24 @@ Critères de la section « Tri des retours » de `~/.claude/skills/feature/SKILL
 
 | Mode | Classe | Quand |
 |---|---|---|
-| retours | **à corriger** | confirmé, sans effet sur le comportement ni la portée, une seule façon raisonnable |
-| retours | **écarté** | faux positif, imposé par le framework, hors grille |
-| retours | **à trancher** | change le comportement ou la portée, touche la spec, ou plusieurs options se valent |
-| reliquats | **faisable ici** | petit, dans le périmètre de la PR, une seule façon raisonnable, sans effet sur la spec |
+| retours | **à corriger** | case « corriger » du tri ou écart à la demande, défaut confirmé dans le code (« non vérifié » ne porte que sur la probabilité), sans effet sur le comportement voulu par la spec ni sur la portée, une seule façon raisonnable |
+| retours | **écarté** | faux positif, imposé par le framework, hors grille, ou cas limite (défini dans le § « Tri des retours ») |
+| retours | **à trancher** | « à trancher » du tri (case, « non vérifié » d'impact données, correctif qui change le comportement ou la portée, touche la spec, ou plusieurs options se valent) |
+| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri, petit, dans le périmètre de la PR, une seule façon raisonnable, sans effet sur la spec |
+| reliquats | **cas limite** | cas limite du tri : ni fait ni reporté |
 | reliquats | **reste à faire** | tout le reste |
+
+Chaque point, sauf faux positif, reçoit sa ligne de pertinence (grille et échelles du § « Tri des retours »), dans
+les deux modes.
 
 - Une correction vise la règle générale, pas le seul cas cité : nommer les autres occurrences (grep sur tout le dépôt).
 - Une raison « écarté » qui s'appuie sur une source (issue, schéma, `origin/main`, avis de `pr-risk`) la relit
   d'abord (`gh issue view <n>`, `git show origin/main:<fichier>`, `gh pr view <n°> --comments` pour le commentaire
   `<!-- pr-risk -->`) et cite ce qu'elle y a lu.
-- Dans le doute entre deux classes : à trancher (ou reste à faire).
+- Dans le doute entre deux classes : à trancher (ou reste à faire), sauf cas limite établi.
 
 ## Réponse
 
-| id | Classe | Preuve | Correction envisagée ou raison |
-|---|---|---|---|
-| … | … | `fichier:ligne` | à corriger : quoi, où (toutes les occurrences) ; écarté : raison et source citée ; à trancher : impact, options, recommandation |
+| id | Classe | Pertinence | Preuve | Correction envisagée ou raison |
+|---|---|---|---|---|
+| … | … | `Pertinence : …` | `fichier:ligne` | à corriger : quoi, où (toutes les occurrences) ; écarté : raison et source citée ; à trancher : options, recommandation |

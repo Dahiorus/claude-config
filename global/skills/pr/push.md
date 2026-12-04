@@ -32,9 +32,11 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    dans la description de la PR, puis alignement commité. Ensuite, vérification au vert dans cette session, sinon la
    lancer et lire la sortie. Rouge → on ne pousse pas.
 2. **Reste à faire** — le projet en a un (skill `todo`) : y rayer les points que la PR règle et ajouter ses « hors
-   périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`, avec leur
-   origine), puis le commiter avec la PR ; chaque point non retenu de `final-review.md` y reçoit la mention « reste à
-   faire ». Rien à changer → passer.
+   périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`
+   (définis dans `feature`, « Tri des retours »), avec leur origine et avec leur ligne de pertinence), puis le
+   commiter avec la PR ; chaque point reporté y reçoit, dans `final-review.md`, la mention « reste à faire ». Un
+   point non retenu de faible pertinence ne va ni au reste à faire ni en issue : il reste dans `final-review.md`
+   (faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »). Rien à changer → passer.
    **Issues** — dépôt aux issues activées (`gh repo view --json hasIssuesEnabled`) : chaque point ajouté qui est de
    la dette (§7 de la spec, `shortcut:`, review non retenue) ou un problème hors périmètre découvert pendant le
    développement devient une issue proposée, sauf deux cas. Dette locale à une méthode que la PR touche, au

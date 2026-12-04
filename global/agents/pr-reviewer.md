@@ -38,8 +38,11 @@ Tu relis une PR et rends des remarques. Tu ne publies rien : la session publie l
 
 Bugs et sécurité d'abord, puis lisibilité. Chaque remarque est vérifiée dans le code, pas supposée : version de la base
 (`git show origin/<base>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock, un nom ou la description ne
-prouvent rien ; sans preuve, pas de remarque. Pas de remarque
-de goût sans règle du projet derrière.
+prouvent rien ; sans preuve, pas de remarque
+(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
+Pas de remarque de goût sans règle du projet derrière.
+Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
+« Gravité des reviews » (à lire là-bas).
 
 ## Réponse
 
@@ -48,7 +51,9 @@ de goût sans règle du projet derrière.
    doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
    fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée ; `inDiff` : la ligne est dans un hunk du diff
    contre la base, de ce côté.
-   `texte` est en français, quelle que soit la langue du code ou du brief. L'auteur le passe souvent tel quel à sa
+   `texte` est en français, quelle que soit la langue du code ou du brief. `texte` commence par sa ligne de pertinence
+   (`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`, échelles du § « Tri des retours »
+   de `~/.claude/skills/feature/SKILL.md`), puis reste exhaustif. L'auteur le passe souvent tel quel à sa
    propre session Claude : il donne tout ce qu'il faut pour corriger sans relire la review. Le problème et sa preuve
    (`fichier:ligne`, cas qui échoue), et comment il a été établi : constaté (test lancé, sortie lue) ou déduit du
    code, dit tel quel. La correction complète (chaque fichier et ligne à changer, autres occurrences trouvées par

@@ -36,7 +36,8 @@ Obligatoire, avant toute remarque, même sur un diff qui semble simple :
 ## Grille
 
 Chaque point est vérifié dans le code, pas supposé : le template qui lit le signal, l'appelant du service, le test
-qui couvre ou non. Sans cas concret (une action de l'utilisateur, une donnée), pas de remarque. Pas de goût : un
+qui couvre ou non. Sans cas concret (une action de l'utilisateur, une donnée), pas de remarque
+(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »). Pas de goût : un
 choix que le projet fait déjà ailleurs (`window.confirm`, une librairie, un style) est sa convention, pas un écart.
 Une question ne sort que si le code ne peut pas y répondre : un CSS voisin, un appelant ou un test qui tranche se lit,
 et la remarque devient un écart ou disparaît.
@@ -65,6 +66,8 @@ Un défaut déjà présent avant la branche (`git show <base>:<fichier>`) n'est 
 **C** : perte de données ou faille (saisie perdue, `innerHTML` non sûr, route ouverte). **I** : comportement faux
 ou bloquant pour un utilisateur (clavier, lecteur d'écran, état jamais affiché, fuite de souscription sur un écran
 fréquent). **M** : le reste ; une question s'écrit en **M** rédigé en question.
+C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, « Gravité des reviews » (à lire
+là-bas) ; sinon **M**.
 
 ## Réponse
 
