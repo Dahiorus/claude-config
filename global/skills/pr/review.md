@@ -79,7 +79,8 @@ hors de la session, qui ne reçoit que les remarques.
    endroits à changer), test qui la prouve ou effet sur les tests existants.
 3. Criticité : skill `pr-risk` sur la PR, invoqué par la session (il tourne dans son propre agent ; depuis un sous-agent, son fork ne publie rien), qui publie (ou met à jour) son
    commentaire de risque : niveau, nombre de relectures humaines, dangers à vérifier. Son brief dit de publier sans
-   demander, comme dans `push.md` (étape 4).
+   demander, comme dans `push.md` (étape 4). Sautée dans la suite sans relecture humaine de `push.md`, qui l'a déjà
+   jouée sur ce SHA : le rapport reprend son verdict.
 4. Publier au plus une review, jamais `REQUEST_CHANGES`. Remarques nouvelles → une review `COMMENT` :
    `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <fichier>` avec `event: "COMMENT"`, un `body` de synthèse
    (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter), et un `comments` par remarque

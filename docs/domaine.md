@@ -86,12 +86,17 @@ d'un autre, son auteur la traite.
 ## Contexte : Livraison
 
 Responsabilité : merger une PR et garder ce qui servira aux sessions suivantes · Dans le code : `global/skills/pr/merge.md` · Dépend de : Profils (compte du profil pour pousser)
+Pousse aussi la branche et enchaîne la suite d'une PR sans relecture humaine : `global/skills/pr/push.md`.
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
 | Mémoire du projet | Notes que les sessions futures relisent, hors dépôt : pièges et décisions seulement | `~/.claude/projects/<projet>/memory/` | historique, journal |
 | Piège | Comportement inattendu d'un outil ou du dépôt, avec le contournement | ligne « Pièges » de la mémoire | leçon (celle-ci va dans `lecons.md`) |
 | Décision | Choix de l'utilisateur à ne pas reproposer, avec sa raison | ligne « Décisions » de la mémoire | préférence |
+| Niveau de criticité | Faible, Moyen ou Élevé : la « Criticité » (contexte Relecture) jugée sur un commit de la PR, qui fixe 0, 1 ou 2 relectures humaines | `<!-- pr-risk -->`, titre « Risque de la PR : <NIVEAU> · <n> relecture(s) humaine(s) » | gravité, pertinence |
+| PR sans relecture humaine | PR dont le niveau de criticité est Faible (0 relecture humaine) sur le commit en tête de la PR | — | PR sans risque, PR auto-mergeable |
+| Suite sans relecture humaine | Étapes que `/pr push` enchaîne seul sur une PR sans relecture humaine : CI, `review comments`, recette sur l'environnement déployé | `push.md`, étape après `pr-risk` | auto-merge, pilote automatique |
+| Prête à merger | Fin de la suite : rien n'attend l'utilisateur hors `/pr N merge` | rapport de `push.md` | mergée, validée |
 
 Invariants : la mémoire ne recopie pas ce que git ou GitHub savent déjà (n° de PR, SHA, date de merge, commits) ; ce qui reste à faire va dans le reste à faire versionné s'il existe ; sinon un bug ou un point hors périmètre devient une issue GitHub, proposée puis créée après accord, jamais la mémoire.
 

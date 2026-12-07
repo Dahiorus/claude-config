@@ -1,7 +1,8 @@
 # `push`
 
-L'invocation vaut demande explicite de pousser et d'ouvrir la PR. Jamais de squash ni de réécriture : une PR peut
-porter plusieurs commits ; un historique désordonné se signale au plus dans le rapport.
+L'invocation vaut demande explicite de pousser et d'ouvrir la PR ;
+le lancement par `feature` ou `bugfix` aux conditions du § « Push automatique » aussi. Jamais de squash ni de
+réécriture : une PR peut porter plusieurs commits ; un historique désordonné se signale au plus dans le rapport.
 
 **Draft** (`/pr push draft`, « pousse en draft ») : travail interrompu, branche avec la spec et le plan seuls ou
 un plan entamé. Les étapes changent ainsi :
@@ -12,7 +13,8 @@ un plan entamé. Les étapes changent ainsi :
 - étape 4 : `gh pr create --draft`, description = objectif tiré de la spec, puis une section « État » : tâches du
   plan faites (titre, SHA) et restantes, vérification (vert, rouge, sans code). Draft existant : mettre « État » à
   jour. Pas de `pr-risk`. La relecture contre le diff (étape 4) ne vise que « État » : l'objectif décrit la cible ;
-- étape 5 : rapport sans le rappel de recette, avec la commande de reprise (`/feature implémente @<chemin du plan>`)
+- étape 5 : sautée, pas de suite (pas de `pr-risk`) ; étape 6 : rapport sans le rappel de recette, avec la
+  commande de reprise (`/feature implémente @<chemin du plan>`)
   et le rappel que `/pr push` sans `draft` sortira la PR du draft.
 
 `/pr push draft` sur une PR déjà prête (`isDraft` faux) : ne rien pousser ni modifier, le dire et proposer
@@ -59,8 +61,58 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    points : avec deux points, un commit de main absent de la branche passe pour retiré par la PR) : chaque
    affirmation s'y retrouve, et chaque commande citée (le grep de l'étape 1 compris) applique les règles
    que la PR ajoute.
-   PR créée → skill `pr-risk` sur elle, invoqué par la session (depuis un sous-agent, son fork ne publie rien) ; son niveau et ses relectures humaines vont au rapport. Lancé en agent, son
-   brief dit : « publie ou mets à jour le commentaire sans demander, l'invocation de `/pr` par l'utilisateur vaut accord ».
-5. Rapport : commit(s), lien de la PR, grep de l'étape 1, ce qui reste (recette, review). Terminer par ce rappel, mot pour mot :
+   PR créée, ou existante non draft → skill `pr-risk` sur elle, invoqué par la session (depuis un sous-agent, son
+   fork ne publie rien) ; son niveau et ses relectures humaines vont au rapport. Lancé en agent, son brief dit :
+   « publie ou mets à jour le commentaire sans demander, l'invocation de `/pr` par l'utilisateur,
+   ou le push automatique, vaut accord ».
+5. **Suite** — § « Suite sans relecture humaine » ci-dessous.
+6. Rapport : commit(s), lien de la PR, grep de l'étape 1, ce qui reste (recette, review), étape atteinte par la
+   suite. Terminer par ce rappel, mot pour mot, sauf si la suite a joué la recette, ou atteint « prête à merger »
+   après un push automatique (recette locale conforme ou sans recette prévue) :
    « Recette : `/clear`, puis `/pr N recette` avec tous les retours en un message — liste numérotée écran + élément +
    observé + attendu + périmètre, règle générale plutôt que cas. »
+
+## Push automatique
+
+`feature` (fin de l'étape 7, tri rapporté) et `bugfix` (après le commit `🐛` de l'étape 9) lancent `/pr push`
+d'eux-mêmes, quel que soit le niveau de criticité (`pr-risk`), quand toutes ces conditions tiennent :
+- aucun « à trancher » en attente dans `final-review.md`, les `N…` d'une review « non lancée » compris ;
+- vérification au vert ; recette conforme, sans recette prévue, ou notée « à faire par l'utilisateur » (application
+  native : la PR s'ouvre, mais la suite ne part pas, un humain devant encore la jouer) ;
+- pas de PR en draft pour la branche : en sortir la rendrait visible de l'équipe.
+
+Une condition manque → arrêt, rapport avec `/pr push` prêt à copier. Après un « corrige … », correctifs faits et plus
+aucun « à trancher » → le push part sans redemander. Issues proposées à l'étape 2 : arrêt et accord attendu, comme
+pour un `/pr push` tapé, puis reprise à l'étape 3. `/pr push draft` n'est jamais automatique.
+
+## Suite sans relecture humaine
+
+Après `pr-risk` (étape 4). Ne part pas : invocation par `release` (son étape 3 merge après la CI), `push` simple
+d'une autre action (`comments`, `recette` : la suite en cours, s'il y en a une, garde la main),
+action nommée après `push` (`/pr push recette` : elle prend la place de la suite), recette notée
+« à faire par l'utilisateur ».
+Moyen, Élevé ou « non lancé » (vaut Moyen) → pas de suite : le rapport donne le nombre de relectures humaines.
+Faible (0 relecture humaine) sur le commit en tête → ces étapes dans l'ordre, arrêt à la première en échec :
+
+1. **Tests** — CI attendue comme à l'étape 4 de `merge.md` (critère, attente, délais) ; rouge, ou aucun check
+   après son délai → arrêt. Pas de CI : la vérification de l'étape 1 de `push.md` en tient lieu.
+2. **Review et comments** — `review comments` sur la PR, en boucle (étape 6 de `comments.md`, 3 tours au plus),
+   avec le rejeu ci-dessous entre deux tours ; `review` y saute son étape 3 (`pr-risk`), déjà joué sur ce SHA.
+   Arrêt : un « à trancher », une réponse ou un statut Sonar qui attend l'accord, une bloquante encore là après 3
+   tours, une non-bloquante laissée en attente par l'arrêt de la boucle, ou des issues Sonar non lues.
+3. **Recette** — dépôt qui déploie ses PR, su avant le déploiement : CLAUDE.md du projet, ou bloc d'environnement
+   dans la description d'une PR récente (`gh pr list --state all --limit 5 --json title,body`, étape 2 de `recette.md`).
+   Déploiement déclenché par le titre (`[DEPLOY_PR]`) : rien, dit au rapport. Sinon
+   attendre le lien de la PR, ~15 min au plus, puis jouer les scénarios du plan ou de `recette.md` du dossier de
+   suivi (action `recette`) ; aucun scénario prévu (plan, `recette.md`) : rien, dit au rapport. Lien absent après
+   le délai, déploiement en échec, ou écart trié « à trancher » → arrêt.
+   Dépôt qui ne déploie pas ses PR : rien, dit au rapport (la recette locale a joué le même code).
+4. **Fin** — « prête à merger » : rapport avec `/pr N merge` prêt à copier. La suite ne merge jamais.
+
+Chaque push de la suite (correctif de `comments` ou de `recette`) relance `pr-risk`, puis l'étape 1 de la suite
+(Tests), avant le tour ou l'étape suivante : le commentaire `pr-risk` ne note pas le SHA jugé.
+Correctif de `recette` poussé : un tour de `review comments` sur ce correctif (périmètre de l'étape 0 de
+`review.md`) avant la Fin, mêmes arrêts que l'étape 2.
+Niveau plus haut que Faible → arrêt. Tout arrêt : le rapport donne l'étape atteinte, la cause et
+la commande qui reprend (`/pr N review comments` après l'étape 1 (CI corrigée et verte) ou la 2,
+`/pr N recette` après la 3, `/pr N merge` après un arrêt de niveau, la relecture humaine faite).
