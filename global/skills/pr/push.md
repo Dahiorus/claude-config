@@ -110,7 +110,8 @@ Faible (0 relecture humaine) sur le commit en tête → ces étapes dans l'ordre
 4. **Fin** — « prête à merger » : rapport avec `/pr N merge` prêt à copier. La suite ne merge jamais.
 
 Chaque push de la suite (correctif de `comments` ou de `recette`) relance `pr-risk`, puis l'étape 1 de la suite
-(Tests), avant le tour ou l'étape suivante : le commentaire `pr-risk` ne note pas le SHA jugé.
+(Tests), avant le tour ou l'étape suivante : la suite ne compare pas encore le SHA jugé
+(`<!-- pr-risk-head: … -->`) à la tête de la PR.
 Correctif de `recette` poussé : un tour de `review comments` sur ce correctif (périmètre de l'étape 0 de
 `review.md`) avant la Fin, mêmes arrêts que l'étape 2.
 Niveau plus haut que Faible → arrêt. Tout arrêt : le rapport donne l'étape atteinte, la cause et
