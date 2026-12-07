@@ -131,9 +131,13 @@ Mis à jour le 2026-12-04.
     quitté) : le `cd` annulé vers un dépôt, d'un autre profil ou sans profil, laisse son jeton au retour
     (`shortcut:` de `cwd_changed`). Gardé aussi (décision de la PR #160) : un `cd` qui tient d'un dossier hors
     dépôt vers un autre, ajouté par `/add-dir`, vide le jeton, l'ancien dossier n'ayant pas de compte.
-13. **Divergences de `pr-risk` à reporter dans harnais** : la copie locale (softwarevidal/harnais@f2dc722) ajoute
-    `context: fork` et le compte gh du profil (`require-token` avant la recherche de son commentaire). Ce
+13. **Divergences de `pr-risk` à reporter dans harnais** : la copie locale (softwarevidal/harnais@36c6033) garde le
+    compte gh du profil (`require-token` avant la recherche de son commentaire), la vérification de chaque danger
+    dans le code (§ 5), le `rm -f` du fichier avant d'écrire le commentaire (§ 7) et un commentaire en français
+    publié par un bloc bash, sans les scripts `gh-pr-*.mjs`. Ce
     passage n'a pas été rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
+    Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
+    relecture humaine. (relecture de cette PR)
 14. **Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle », et
     `agents/bug-worker.md`) : repris tels quels d'un autre projet. À généraliser en « dossiers ignorés par git dont
     les tests ont besoin », et à vérifier que la copie depuis le dépôt principal n'est pas refusée dans le

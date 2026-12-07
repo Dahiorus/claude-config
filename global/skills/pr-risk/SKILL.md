@@ -1,12 +1,24 @@
 ---
 name: pr-risk
 description: Use when deciding how dangerous a pull request is and whether it needs human review — before merging, before opening one, or to triage how much attention a colleague's or agent's PR deserves. Not for code-quality review.
+argument-hint: "[PR number|URL|branch]"
 context: fork
+agent: general-purpose
 ---
 
 # PR risk
 
-<!-- Copie de softwarevidal/harnais@f2dc722 (plugins/harnais/skills/pr-risk) : les évolutions se font là-bas. Divergences locales, à garder à la recopie tant que harnais ne les a pas : `context: fork` ; compte gh du profil (§ 1). -->
+<!-- Copie de softwarevidal/harnais@36c6033 (plugins/harnais/skills/pr-risk) : les évolutions se font là-bas.
+Divergences locales, à garder à la recopie tant que harnais ne les a pas : compte gh du profil (§ 1) ;
+vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le commentaire (§ 7) ; commentaire en français,
+publié par le bloc bash du § 7 (pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de
+relecteurs de harnais). -->
+
+This skill runs in a forked subagent, so the diffs it reads stay out of the
+caller's conversation. You see nothing of that conversation: the target is
+the argument, or the current branch. Your last message is all the caller
+gets: make it the terminal verdict of step 7, complete, then the comment
+URL (no-PR mode: the comment body to paste).
 
 Judge what can go wrong once a PR is merged, how bad it is, and how many
 humans must review it. This is **not** a code review: never comment on style,
@@ -23,15 +35,29 @@ per sentence, active voice, common words.
   fails, report its output and stop. A `cd` changes the token only at the next
   Bash call. No profile account: use the active account.
 - Argument is a number, a PR URL or a branch:
-  `gh pr view <arg> --json number,title,body,baseRefName,headRefOid,url,state`.
+  `gh pr view <arg> --json number,title,body,baseRefName,baseRefOid,headRefOid,url,state`.
 - No argument: same command without `<arg>`, on the current branch.
-- Set `R=<owner>/<repo>` from the `url` field (`https://github.com/<owner>/<repo>/pull/<N>`).
-  Use `-R "$R"` and `repos/$R/...` in every later `gh` command. Never rely
-  on the current directory to find the repository: a PR URL can point to
-  another repository.
+- Take `<owner>/<repo>` from the `url` field (`https://github.com/<owner>/<repo>/pull/<N>`).
+  Write it literally in every later `gh` command: `-R <owner>/<repo>`,
+  `repos/<owner>/<repo>/...`. Shell variables do not survive between tool
+  calls, and an empty `-R` makes `gh` act on the current directory's repo. Never
+  rely on the current directory to find the repository: a PR URL can point
+  to another repository.
+- Check whether the current directory is a clone of that repository:
+  `gh repo view --json nameWithOwner --jq .nameWithOwner` must print
+  `<owner>/<repo>`. Steps 4 and 5 need the answer. In no-PR mode there is no
+  `url`: the current directory is the repository.
 - Files, with their size, from GitHub (paginated, no 100-file limit):
-  `gh api "repos/$R/pulls/<N>/files" --paginate --jq '.[] | "\(.status)\t+\(.additions)/-\(.deletions)\t\(.filename)"'`.
-- No PR exists (`gh pr view` fails): **no-PR mode**. Base is
+
+  ```bash
+  gh api "repos/<owner>/<repo>/pulls/<N>/files" --paginate \
+    --jq '.[] | "\(.status)\t+\(.additions)/-\(.deletions)\t\(.filename)"'
+  ```
+- The argument is a number or a URL and `gh pr view` fails: stop and print
+  its error. Never fall back to the current directory: it may hold another
+  change, and the caller would get a verdict on the wrong one.
+- No argument, or a branch, and no PR exists (`gh pr view` fails):
+  **no-PR mode**. Base is
   `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`. Head is
   the branch argument, or `HEAD` when there is none. Files come from
   `git fetch -q origin <base> && git diff --numstat origin/<base>...<head>`.
@@ -43,7 +69,11 @@ per sentence, active voice, common words.
 
 - The PR title and body, from step 1.
 - The repo's `CLAUDE.md`: read only a section named "Sensitive zones" if it
-  exists. Each entry is a path glob and a reason. No section: continue.
+  exists. Each entry is a path glob and a reason. No file or no section:
+  continue. PR mode: read it at the base, never at the PR head (a PR could
+  remove the zone it touches) nor from the current directory:
+  `gh api "repos/<owner>/<repo>/contents/CLAUDE.md?ref=<baseRefOid>" --jq .content | base64 -d`.
+  No-PR mode: `git show origin/<base>:CLAUDE.md`.
 
 ## 3. Sort the files
 
@@ -63,7 +93,7 @@ PR mode — the local checkout can be stale and the base branch can be gone,
 so read from GitHub:
 
 ```bash
-gh api "repos/$R/pulls/<N>/files" --paginate --jq '.[]
+gh api "repos/<owner>/<repo>/pulls/<N>/files" --paginate --jq '.[]
   | select(.filename | IN("<path 1>", "<path 2>"))
   | "### \(.filename)\n\(.patch // "(no patch: binary or too large)")"'
 ```
@@ -71,7 +101,7 @@ gh api "repos/$R/pulls/<N>/files" --paginate --jq '.[]
 A file with no patch is too large for the API: list it under "Not read".
 No-PR mode: `git diff origin/<base>...<head> -- <files>`.
 Never check out the PR. To read a whole file at the PR head, use
-`gh api "repos/$R/contents/<path>?ref=<headRefOid>" --jq .content | base64 -d`.
+`gh api "repos/<owner>/<repo>/contents/<path>?ref=<headRefOid>" --jq .content | base64 -d`.
 
 Budget: about 1500 changed lines, counted as the sum of `additions` and
 `deletions` of the Read group before you read. Over budget, read in this order: SQL and
@@ -82,13 +112,15 @@ production code is itself a risk: it can raise the tier, never lower it.
 **Blast radius** — only when a danger already points to Medium or High: find
 who uses the changed public symbols (methods, endpoints, config keys,
 columns, dependencies). Use codebase-memory `trace_path` if the repo is
-indexed, else `rg -l '<symbol>'`. Stop at two levels. For a dependency bump
+indexed, else `git grep -l '<symbol>'`. Stop at two levels. For a dependency bump
 that is already Medium (new dependency, major bump), find the code that uses
 the library and what happens when it throws. Never run a blast radius search
 to look for a reason to raise a Low. Never read upstream changelogs or
 release notes of a patch or minor bump.
-`rg` searches the local checkout. If it is not at the PR head, add "callers
-searched at <sha>, not at the PR head" to the "Not read" line.
+`git grep` searches the local checkout. If the current directory is not a clone of
+the PR's repository (step 1), do not search: add "callers not searched: the PR
+is in another repository" to the "Not read" line. If it is a clone but not at
+the PR head, add "callers searched at <sha>, not at the PR head".
 
 ## 5. Judge each danger
 
@@ -174,10 +206,16 @@ Not read: <files or "nothing">.
 ```
 
 No-PR mode: print the terminal verdict, then the comment body below without
-the marker, titled "Risque", for the user to paste into the PR description.
+its two marker lines, titled "Risque", for the user to paste into the PR description.
 Post nothing.
 
-PR mode: run `rm -f "${TMPDIR:-/tmp}/pr-risk-<N>.md"`, write the comment body to that file, then post it.
+PR mode: pick a literal absolute path for the comment body, in the session
+scratchpad when there is one, else `/tmp/pr-risk-<N>.md`. Run
+`rm -f "<path>"`, write the comment body to that file, then post it. Never
+a variable such as `$TMPDIR` in that path: the Write tool does not expand
+it. Put the path in double quotes in the command.
+Its second line is the full `headRefOid` read in step 1, the head you
+assessed: a verdict holds only while that commit is the PR's head.
 
 The comment is in French. Tiers: Low → Faible, Medium → Moyen, High → Élevé.
 Dangers: 1 Irréversible, 2 Rayon d'impact, 3 Échec silencieux, 4 Rupture de
@@ -186,6 +224,7 @@ contrat, 5 Sécurité, 6 Chaîne de build, 7 Trou de tests, 8 Écart d'intention
 
 ````
 <!-- pr-risk -->
+<!-- pr-risk-head: <sha complet de la tête> -->
 ## Risque de la PR : <NIVEAU> · <0|1|2> relecture(s) humaine(s)
 **Raison :** <une phrase>
 
@@ -226,15 +265,15 @@ active account, nothing matches, and a duplicate is posted):
 ```bash
 bash ~/.claude/profile.sh require-token || exit 1
 # humanizer: sans objet
-F="${TMPDIR:-/tmp}/pr-risk-<N>.md"
+F="<literal absolute path of the file>"
 [ -s "$F" ] || { echo "pr-risk: $F absent ou vide, Write échoué" >&2; exit 1; }
 ME=$(gh api user --jq .login)
-ID=$(gh api "repos/$R/issues/<N>/comments" --paginate \
+ID=$(gh api "repos/<owner>/<repo>/issues/<N>/comments" --paginate \
   --jq ".[] | select(.user.login == \"$ME\" and (.body | startswith(\"<!-- pr-risk -->\"))) | .id" | head -1)
 if [ -n "$ID" ]; then
-  gh api -X PATCH "repos/$R/issues/comments/$ID" -F body=@"$F" --jq .html_url
+  gh api -X PATCH "repos/<owner>/<repo>/issues/comments/$ID" -F body=@"$F" --jq .html_url
 else
-  gh pr comment <N> -R "$R" --body-file "$F"
+  gh pr comment <N> -R <owner>/<repo> --body-file "$F"
 fi
 ```
 The `# humanizer: sans objet` line tells `humanizer-hook.sh` this templated comment is not prose.
