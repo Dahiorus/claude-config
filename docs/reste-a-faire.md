@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-03.
+Mis à jour le 2026-12-04.
 
 ## Features
 
@@ -73,10 +73,14 @@ Mis à jour le 2026-12-03.
     en minuscules (`API_WRITE` ne lit que `POST|PUT`, à vérifier : `gh` accepte-t-il la casse ?) et
     `-X PUT …/reviews/<id>/dismissals -f message=…`, qui publie du texte sans contrôle (`API_PATH` ne connaît pas
     `/dismissals`). Chaque garde reçoit son test qui échoue avant le correctif. (Hors périmètre de #187, relecture)
-12. **Nettoyer les worktrees oubliés** (agent, skill ou plugin) : ceux de Herdr et des projets. Un worktree se
+12. ~~**Nettoyer les worktrees oubliés** (agent, skill ou plugin) : ceux de Herdr et des projets. Un worktree se
     supprime quand trois conditions sont réunies : aucun changement depuis 7 jours, contenu identique à la PR
     associée, PR mergée sur main. Aujourd'hui, seul `/pr merge` (`merge.md`, « Nettoyage des branches ») retire
-    les worktrees de la branche qu'il merge ; ceux d'une PR mergée ailleurs ou d'une session abandonnée restent.
+    les worktrees de la branche qu'il merge ; ceux d'une PR mergée ailleurs ou d'une session abandonnée
+    restent.~~ Fait : `global/skills/pr/worktrees.sh`, lancé par un hook `SessionStart` une fois par 24 heures et
+    par `/pr worktrees`. Hors périmètre (spec `2026-12-04-worktrees-oublies-design`) : branches locale et
+    distante d'un worktree retiré ; dossiers vides hors registre ; dépôts hors de `~/IdeaProjects` ; recherche
+    de la PR par SHA ; retrait au choix des worktrees gardés.
 13. ~~**Pertinence des retours de review** (`feature`, « Tri des retours », et `/pr review`) : les bugs et les points
     hors périmètre trouvés sont souvent des cas limites trop pointus. Les corriger mène à la surqualité, et les
     correctifs retardent les nouvelles features. Chaque retour doit porter une évaluation courte de sa pertinence
