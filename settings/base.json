@@ -79,6 +79,15 @@
             "command": "bash ~/.claude/dirty-skills-hook.sh"
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/skills/pr/worktrees.sh session-start"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
