@@ -8,7 +8,7 @@ argument-hint: "list | worktrees | <n°|branche> [action…] [consigne]"
 # PR
 
 Sans `/pr`, l'action vient de la demande : `squash`, `rebase`, `merge` et `review` seulement si l'utilisateur les
-nomme, jamais déduites.
+nomme, jamais déduites, hors la suite sans relecture humaine de `push.md` (elle lance `review` elle-même).
 
 `view` par défaut. Plusieurs actions à la suite (`/pr 81 squash update-desc`, `/pr push recette`) s'exécutent dans
 l'ordre, arrêt au premier échec ; chaque action attend la fin de la précédente, agents compris (`review comments` :
@@ -82,6 +82,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   switch        extrait la branche ici ; arbre pas propre → propose son worktree
   test          lance la vérification du projet dans l'arbre de la PR
   push          pousse les commits tels quels, crée la PR ou met à jour sa description ;
+                puis `pr-risk` et, en Faible, la suite sans relecture humaine (CI, review comments, recette) ;
                 « push draft » : travail interrompu, PR en draft avec l'état du plan
   squash        réécrit en un commit (un par pan fonctionnel si PR volumineuse), push forcé
   rebase        rebase sur la base de la PR, résout les conflits, push forcé
