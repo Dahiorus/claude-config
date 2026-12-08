@@ -227,3 +227,10 @@ Mis à jour le 2026-12-08.
     (`pr/review.md`) imposeraient un nouveau passage, qui peut réinverser le sens. Pertinence : rare, gêne (texte
     non relu publié), correctif moyen. (hors périmètre de la spec `2026-12-08-humanizer-fichier-passe-design.md`,
     `shortcut:`)
+31. **Hooks du plugin graphify non éprouvés** : leurs hooks `PreToolUse` (Bash, Grep, Read, Glob) lancent `uvx` à
+    chaque appel, jusqu'à 10 s. Mesuré (`uvx` en cache) : ~80 ms par appel, sans sortie hors d'un projet à graphe ;
+    dans un projet à graphe, Bash et Grep reçoivent un `additionalContext` qui ne réécrit pas la commande. Pas
+    vérifié : le premier appel d'une version de `graphifyy` (téléchargement), l'interaction en session avec le hook
+    rtk et avec la navigation LSP, ni ce que `/graphify` envoie au modèle pour les documents, PDF et images d'un
+    projet Vidal. Piste : désactiver les hooks ou borner le plugin au profil perso si l'un de ces points gêne.
+    (PR `chores/add-graphify`)

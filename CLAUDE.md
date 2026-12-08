@@ -34,6 +34,8 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
   adverses de la relecture, puis une mutation par garde, dans un `git worktree add` du scratchpad (le hook de
   `global/` reste actif pendant la mutation) : `assert` du motif avant d'écrire, échecs non nuls après
   (« 0 FAIL » veut dire que rien n'a été muté). Une garde sans test qui échoue reçoit le sien avant le push.
+- Recette d'un hook avant `install` : `claude -p --settings <json>` (hooks pris de `settings/base.json` par `jq`).
+  Chercher un processus par `pgrep -x`, jamais `-af` : la ligne de commande de l'appel Bash expose `GH_TOKEN`.
 - Test shell : une aide `jq` se lance sur une sortie vide et sur une ligne non objet (`select(type == "object" and …)`).
   Un test instable se mesure en boucle (`for i in $(seq 60)`).
 

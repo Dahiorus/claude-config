@@ -88,6 +88,15 @@
             "command": "bash ~/.claude/skills/pr/worktrees.sh session-start"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && [ -d graphify-out ] && { nohup uvx --from 'graphifyy==0.9.128' graphify update . >graphify-out/update.log 2>&1 & }; true"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -148,7 +157,8 @@
     "context7@claude-plugins-official": true,
     "humanizer@harnais": true,
     "jdtls-lsp@claude-plugins-official": true,
-    "profile@claude-config": true
+    "profile@claude-config": true,
+    "graphify@graphify": true
   },
   "extraKnownMarketplaces": {
     "plannotator": {
@@ -173,6 +183,12 @@
       "source": {
         "source": "github",
         "repo": "softwarevidal/harnais"
+      }
+    },
+    "graphify": {
+      "source": {
+        "source": "github",
+        "repo": "Graphify-Labs/graphify"
       }
     }
   },

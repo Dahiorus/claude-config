@@ -192,3 +192,47 @@ test_base_settings_bash_output_cap() {
   assert_eq "$(jq -r '.env.BASH_MAX_OUTPUT_LENGTH' "$b")" "12000" "plafond de sortie Bash"
   assert_eq "$(jq -r '.env | has("CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS")' "$b")" "false" "Read non plafonné"
 }
+
+graphify_hook_cmd() {
+  jq -r '.hooks.SessionStart[].hooks[].command | select(contains("graphify update"))' "$REPO/settings/base.json"
+}
+
+# Hook SessionStart de graphify : lancé dans <projet>, avec un faux uvx ; attend la fin du processus détaché.
+run_graphify_hook() {
+  local cmd err
+  cmd="$(graphify_hook_cmd)"
+  [[ -n "$cmd" ]] || fail "hook graphify absent"
+  make_stub uvx
+  err="$(CLAUDE_PROJECT_DIR="$1" PATH="$STUBS:/usr/bin:/bin" bash -c "$cmd" 2>&1 >/dev/null)" || fail "code de sortie $?"
+  assert_eq "$err" "" "stderr du hook"
+  [[ -d "$1/graphify-out" ]] || return 0  # rien de détaché à attendre
+  for _ in $(seq 50); do [[ -s "$CALLS_LOG" ]] && break; sleep 0.1; done
+}
+
+test_graphify_hook_skips_project_without_graph() {
+  mkdir -p "$SANDBOX/projet"
+  run_graphify_hook "$SANDBOX/projet"
+  assert_eq "$(calls_or_empty)" "" "appels"
+  [[ ! -e "$SANDBOX/projet/graphify-out" ]] || fail "graphify-out créé"
+}
+
+test_graphify_hook_updates_existing_graph() {
+  mkdir -p "$SANDBOX/projet avec espace/graphify-out"
+  run_graphify_hook "$SANDBOX/projet avec espace"
+  assert_eq "$(calls_or_empty)" "uvx --from graphifyy==0.9.128 graphify update ." "appel"
+  [[ -f "$SANDBOX/projet avec espace/graphify-out/update.log" ]] || fail "update.log absent"
+}
+
+# Sous bash, un & sur toute la liste garderait la sortie du hook ouverte jusqu'à la fin de uvx.
+test_graphify_hook_returns_before_update_ends() {
+  mkdir -p "$SANDBOX/projet/graphify-out" "$STUBS"
+  printf '#!/usr/bin/env bash\nsleep 3\n' > "$STUBS/uvx"
+  chmod +x "$STUBS/uvx"
+  local start=$SECONDS
+  CLAUDE_PROJECT_DIR="$SANDBOX/projet" PATH="$STUBS:/usr/bin:/bin" bash -c "$(graphify_hook_cmd)" | cat
+  (( SECONDS - start < 2 )) || fail "le hook garde sa sortie ouverte pendant la mise à jour"
+}
+
+calls_or_empty() {
+  cat "$CALLS_LOG" 2>/dev/null || true
+}
