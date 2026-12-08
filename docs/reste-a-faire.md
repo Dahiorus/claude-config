@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-04.
+Mis à jour le 2026-12-08.
 
 ## Features
 
@@ -206,10 +206,11 @@ Mis à jour le 2026-12-04.
     de compaction (à vérifier dans la doc de Claude Code), `pr/review.md` allégé (~4 k, cas rares à part), signal au
     deuxième compactage. Remesurer avec la même méthode pour chiffrer le gain de `humanizer-writer`. (hors périmètre
     de la spec `2026-11-30-humanizer-writer-design.md`, défaut ancien)
-27. **Hook humanizer : un passage noté couvre toute la session** (`global/humanizer-hook.sh`) : la marque est unique
+27. ~~**Hook humanizer : un passage noté couvre toute la session** (`global/humanizer-hook.sh`) : la marque est unique
     par session et sans lien avec le fichier réécrit. Un seul passage, de l'agent `humanizer-writer` ou du skill
     direct, laisse partir les textes publiés ensuite sans qu'ils soient passés. Piste : noter le chemin du fichier
-    réécrit et le comparer à `--body-file` ou `--input`. (#201, review non retenue de la PR `humanizer-writer`, R2)
+    réécrit et le comparer à `--body-file` ou `--input`. (#201, review non retenue de la PR `humanizer-writer`, R2)~~
+    Fait : fichier publié lié à son passage (#201).
 28. **Lignes courtes laissées par un repli à 120 colonnes** (`tests/test_rules.sh`) : un repli au milieu d'un
     paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
     Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
@@ -218,3 +219,11 @@ Mis à jour le 2026-12-04.
     worktree relie `~/.claude` à son `global/` ; une fois le worktree supprimé, un lien dont la source a aussi
     disparu du dépôt principal pointe hors du `REPO_ROOT` courant et n'est pas retiré. Le retrait reste borné à
     `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)
+30. **Hook humanizer : fichier réécrit à la main après son passage** (`global/humanizer-hook.sh`, `file_passed`) : le
+    passage est lié au chemin, pas au contenu ; un fichier modifié après son passage se publie encore. Une empreinte
+    du contenu casserait `pr/review.md`, qui ajoute un bloc `suggestion` après le passage. Piste : empreinte prise
+    hors des blocs `suggestion`, si un cas réel le demande. Annuler le passage sur Write ou Edit de la session,
+    essayé, est écarté : la correction d'un sens inversé après relecture et la réparation d'un JSON invalide
+    (`pr/review.md`) imposeraient un nouveau passage, qui peut réinverser le sens. Pertinence : rare, gêne (texte
+    non relu publié), correctif moyen. (hors périmètre de la spec `2026-12-08-humanizer-fichier-passe-design.md`,
+    `shortcut:`)

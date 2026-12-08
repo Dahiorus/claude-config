@@ -8,16 +8,16 @@ fin de ponytail (ce qui n'a pas été vérifié, les risques) reste, en une ou d
 
 # Navigation dans le code
 
-Pour trouver une définition, un appel ou la structure d'un fichier dans un langage couvert par un plugin LSP (PHP,
-TypeScript…), charger l'outil `LSP` (`ToolSearch select:LSP`) et l'utiliser avant `grep` ou `sed -n` : chaque
-lecture en Bash est un tour de plus sur tout le contexte.
+Pour trouver une définition, un appel ou la structure d'un fichier en PHP, TypeScript… (plugin LSP), charger `LSP`
+(`ToolSearch select:LSP`) avant `grep` ou `sed -n` : chaque lecture en Bash est un tour de plus sur tout le contexte.
 
 # Humanizer
 
-Before publishing a text you wrote (final commit(s) of a PR, squashed or merged as is; PR description; review
-comment; issue comment or body), write it to a file and run it through the `humanizer-writer` agent (model sonnet),
-then publish the rewritten file once it answers `Réécrit :`. Leave code, commands, identifiers and quoted output as
-is. If the agent is missing or answers `Non réécrit`, run the text through the `humanizer:humanizer` skill instead.
+Before publishing a text you wrote (final commit(s) of a PR, squashed or merged as is; PR description; review or issue
+comment; issue body), write it to a file and run it through the `humanizer-writer` agent (model sonnet). If it is
+missing or answers `Non réécrit`, run the text through the `humanizer:humanizer` skill instead, in file mode,
+with the file's absolute path as the skill's args. Read each rewritten sentence against the original (the agent has
+already reversed a meaning), then publish the rewritten file. Keep code, commands, identifiers, quoted output as is.
 
 # Skills globaux
 

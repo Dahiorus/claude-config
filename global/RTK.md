@@ -27,5 +27,5 @@ patches (`git diff | git apply`). RTK compacts headers and may drop lines.
 ## Write commands: write `rtk` yourself
 
 Outside auto mode, a write command the hook rewrote can still be refused. For `gh` commands
-that write (`gh issue close --comment …`, `gh pr edit`) and for `git push`, type the `rtk` prefix yourself so
+that write (`gh issue comment --body-file …`, `gh pr edit`) and for `git push`, type the `rtk` prefix yourself so
 the hook has nothing to change. Inside a worktree session, keep plain `git …` (see Pipes).
