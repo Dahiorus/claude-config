@@ -38,8 +38,9 @@ sa section « État » s'il y en a, et proposer `/pr push` (qui la sort du draft
 4. **Merge** — fichier de `src/` supprimé ou déplacé alors que le déploiement ne supprime pas (rsync sans
    `--delete`) → le signaler avant de merger. Issues réglées entièrement par la PR (spec, commits, branche) absentes de
    `gh pr view --json closingIssuesReferences` → ajouter leur `Closes #n` à la description avant de merger, relue contre le diff comme à l'étape 4 de `push.md` ; après le merge,
-   vérifier que chacune est `CLOSED` (`gh issue view <n> --json state`), sinon la fermer avec un commentaire qui cite la
-   PR et le SHA de merge, passé par l'agent `humanizer-writer`.
+   vérifier que chacune est `CLOSED` (`gh issue view <n> --json state`), sinon la commenter, le commentaire citant la
+   PR et le SHA de merge, passé par l'agent `humanizer-writer` (`gh issue comment <n> --body-file <fichier>`), puis
+   `gh issue close <n>` (`--comment` écrit le texte dans la commande : refusé par la garde).
    PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <headRefName> --state open` non vide) :
    merger de bas en haut. `gh pr merge` et l'API synchrone refusent une PR de pile (« part of a stack ») :
    `gh api -X PUT repos/<owner/repo>/pulls/<n°>/merge-async -f merge_method=rebase -f merge_action=direct_merge

@@ -31,7 +31,8 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
   quand un cas réel la demande, avec une ligne dans « Limites » de la PR). bash-rewrite garde sa lecture maison : une
   syntaxe que Claude n'écrit pas s'y classe « à trancher », par défaut un `shortcut:`.
 - Hook ajouté ou corrigé : il est actif dans toutes les sessions dès la branche extraite. Rejouer les scripts
-  adverses de la relecture, puis une mutation par garde : `assert` du motif avant d'écrire, échecs non nuls après
+  adverses de la relecture, puis une mutation par garde, dans un `git worktree add` du scratchpad (le hook de
+  `global/` reste actif pendant la mutation) : `assert` du motif avant d'écrire, échecs non nuls après
   (« 0 FAIL » veut dire que rien n'a été muté). Une garde sans test qui échoue reçoit le sien avant le push.
 - Test shell : une aide `jq` se lance sur une sortie vide et sur une ligne non objet (`select(type == "object" and …)`).
   Un test instable se mesure en boucle (`for i in $(seq 60)`).

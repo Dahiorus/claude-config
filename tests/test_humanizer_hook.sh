@@ -15,8 +15,8 @@ transcript() { printf '%s\n' "$@" >"$SANDBOX/t.jsonl"; }
 # run_humanizer <commande> : sortie du hook, transcript du bac à sable, session s1.
 run_humanizer() {
   local json
-  json="$(jq -nc --arg c "$1" --arg t "$SANDBOX/t.jsonl" \
-    '{session_id:"s1",tool_name:"Bash",transcript_path:$t,tool_input:{command:$c}}')"
+  json="$(jq -nc --arg c "$1" --arg t "$SANDBOX/t.jsonl" --arg d "${HOOK_CWD:-/}" \
+    '{session_id:"s1",tool_name:"Bash",transcript_path:$t,cwd:$d,tool_input:{command:$c}}')"
   XDG_RUNTIME_DIR="$SANDBOX" bash "$REPO/global/humanizer-hook.sh" <<<"$json"
 }
 
@@ -53,7 +53,7 @@ test_humanizer_denies_pr_create_without_passage() {
 
 test_humanizer_allows_after_passage() {
   transcript "$(t_prompt '/pr push')" "$(t_humanizer)"
-  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "silence" "create"
+  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "deny" "passage du transcript, fichier jamais passé"
   assert_eq "$(decision 'git push --force-with-lease=b:abc origin b')" "silence" "squash"
 }
 
@@ -78,12 +78,12 @@ test_humanizer_deny_names_cause() {
 test_humanizer_non_prompt_entries_are_not_a_bound() {
   transcript "$(t_prompt a)" "$(t_tool_result)" "$(t_meta)" "$(t_humanizer)" "$(t_tool_result)" "$(t_meta)" \
     "$(t_notification)" "$(t_compact)"
-  assert_eq "$(decision 'gh pr create --body-file f')" "silence" "seul un message tapé borne"
+  assert_eq "$(decision 'git push --force-with-lease=b:s origin b')" "silence" "seul un message tapé borne"
 }
 
 test_humanizer_sidechain_passage_ignored() {
   transcript "$(t_prompt a)" "$(t_humanizer | jq -c '.isSidechain = true')"
-  assert_eq "$(decision 'gh pr create --body-file f')" "deny" "passage d'un sous-agent"
+  assert_eq "$(decision 'git push --force-with-lease=b:s origin b')" "deny" "passage d'un sous-agent"
 }
 
 test_humanizer_pr_edit_body_or_title_only() {
@@ -221,13 +221,13 @@ test_humanizer_marker_inside_script() {
 
 test_humanizer_skill_call_noted_before_transcript() {
   transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
-  assert_eq "$(decision 'gh pr review 12 --approve --body "x"')" "deny" "rien de noté"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "rien de noté"
   assert_eq "$(run_skill humanizer:humanizer)" "" "Skill laissé passer"
-  assert_eq "$(decision 'gh pr review 12 --approve --body "x"')" "silence" "passage noté, transcript en retard"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "silence" "passage noté, transcript en retard"
   transcript "$(t_prompt_at 2999-01-01T00:00:00.000Z b)"
-  assert_eq "$(decision 'gh pr review 12 --approve --body "x"')" "deny" "message tapé après le passage noté"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "message tapé après le passage noté"
   transcript "$(t_prompt b)"
-  assert_eq "$(decision 'gh pr review 12 --approve --body "x"')" "deny" "message sans horodatage"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "message sans horodatage"
 }
 
 test_humanizer_skill_call_not_noted() {
@@ -235,17 +235,21 @@ test_humanizer_skill_call_not_noted() {
   run_skill superpowers:brainstorming >/dev/null
   run_skill humanizer:humanizer '| .agent_id = "a1"' >/dev/null
   run_skill humanizer:humanizer '| .session_id = "../x"' >/dev/null
-  assert_eq "$(decision 'gh pr review 12 --approve --body "x"')" "deny" "autre skill, sous-agent, session invalide"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "autre skill, sous-agent, session invalide"
   assert_eq "$(find "$SANDBOX" -name x | wc -l)" "0" "rien écrit hors du dossier"
 }
 
 test_humanizer_writer_skill_call_noted() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
   transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
-  assert_eq "$(run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "humanizer-writer"')" "" \
-    "Skill laissé passer"
-  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "silence" "passage de l'agent noté"
+  assert_eq "$(run_skill humanizer:humanizer "| .agent_id = \"a1\" | .agent_type = \"humanizer-writer\"
+    | .tool_input.args = \"$d/f.md\"")" "" "Skill laissé passer"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "silence" "passage de l'agent noté"
   transcript "$(t_prompt_at 2999-01-01T00:00:00.000Z b)"
-  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "deny" "message tapé après le passage de l'agent"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "message tapé après le passage de l'agent"
+  rm -rf "$d"
 }
 
 test_humanizer_writer_other_calls_not_noted() {
@@ -256,9 +260,53 @@ test_humanizer_writer_other_calls_not_noted() {
   run_skill superpowers:brainstorming '| .agent_id = "a1" | .agent_type = "humanizer-writer"' >/dev/null
   run_skill humanizer:humanizer '| .agent_id = "a1" | .agent_type = "humanizer-writer" | .session_id = "../x"' \
     >/dev/null
-  assert_eq "$(decision 'gh pr create --body-file /tmp/b.md')" "deny" \
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" \
     "autre agent, nom approchant, sans agent_type, autre skill, session invalide"
   assert_eq "$(find "$SANDBOX" -name x | wc -l)" "0" "rien écrit hors du dossier"
+}
+
+# nospace_dir : dossier jetable sans espace (la garde ne lit pas un chemin avec espace, spec R1).
+nospace_dir() { mktemp -d "${TMPDIR:-/tmp}/humanizer-test.XXXXXX"; }
+
+# mark_lines : lignes de la marque de la session s1.
+mark_lines() { cat "$SANDBOX/claude-humanizer/s1"; }
+
+test_humanizer_mark_lists_passed_files() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md" "$d/g.md" "$HOME/h.md"
+  run_skill humanizer:humanizer "| .tool_input.args = \"$d/f.md et $d/g.md\"" >/dev/null
+  run_skill humanizer:humanizer "| .tool_input.args = \"réécris $d/f.md. puis\\n$d/g.md\`: ~/h.md)\"" >/dev/null
+  run_skill humanizer:humanizer "| .tool_input.args = \"\`$d/f.md\` (\\\"$d/g.md\\\") '~/h.md' fichier=$d/f.md\"" \
+    >/dev/null
+  run_skill humanizer:humanizer '| .tool_input.args = "texte en ligne /nulle/part.md"' >/dev/null
+  run_skill humanizer:humanizer >/dev/null
+  local ts='[0-9-]+T[0-9:.]+Z'
+  assert_eq "$(mark_lines | head -n 9 | sed -E "s/^$ts //")" "$d/f.md
+$d/g.md
+$d/f.md
+$d/g.md
+$HOME/h.md
+$d/f.md
+$d/g.md
+$HOME/h.md
+$d/f.md" "un chemin par ligne, ponctuation de début et de fin et clé= retirées, ~/ développé"
+  assert_eq "$(mark_lines | tail -n +10 | grep -cE "^$ts$")" "2" "sans fichier : horodatage seul"
+  assert_eq "$(mark_lines | wc -l)" "11" "une ligne par fichier ou par passage sans fichier"
+  rm -rf "$d"
+}
+
+test_humanizer_mark_appends_last_line_counts() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  mkdir -p "$SANDBOX/claude-humanizer"
+  printf '2026-12-01T09:00:00.000Z %s\n2026-12-01T11:00:00.000Z\n' "$d/f.md" >"$SANDBOX/claude-humanizer/s1"
+  transcript "$(t_prompt_at 2026-12-01T10:00:00.000Z a)"
+  assert_eq "$(decision 'git push --force-with-lease=b:s origin b')" "silence" "dernière ligne postérieure"
+  run_skill humanizer:humanizer "| .tool_input.args = \"$d/f.md\"" >/dev/null
+  assert_eq "$(mark_lines | wc -l)" "3" "la marque s'ajoute"
+  rm -rf "$d"
 }
 
 test_humanizer_fail_open() {
@@ -275,7 +323,7 @@ test_humanizer_fail_open() {
   rm -f "$SANDBOX/t.jsonl"
   assert_eq "$(decision 'gh pr create --body-file f')" "silence" "transcript absent"
   transcript "$(t_prompt a)" 'ligne {cassée' "$(t_humanizer)"
-  assert_eq "$(decision 'gh pr create --body-file f')" "silence" "ligne invalide sautée"
+  assert_eq "$(decision 'git push --force-with-lease=b:s origin b')" "silence" "ligne invalide sautée"
   transcript "$(t_prompt a)" '123' '"x"'
   assert_eq "$(decision 'gh pr create --body-file f')" "deny" "ligne non objet sautée, jugement tenu"
 }
@@ -289,4 +337,127 @@ test_humanizer_writer_agent_header() {
   # repli du CLAUDE.md global : le passage est déjà noté quand l'agent répond Non réécrit
   assert_contains "$(cat "$REPO/global/CLAUDE.md")" \
     "answers \`Non réécrit\`, run the text through the \`humanizer:humanizer\` skill instead"
+  assert_contains "$(sed -n 's/^description: //p' "$f")" "le ou les fichiers donnés"
+  assert_contains "$(cat "$f")" "chemin absolu de chaque fichier dans les args"
+  assert_contains "$(cat "$REPO/global/CLAUDE.md")" "with the file's absolute path as the skill's args"
+}
+
+# run_skill_on <fichier…> : passage de humanizer-writer qui cite ces fichiers dans ses args.
+run_skill_on() {
+  run_skill humanizer:humanizer "| .agent_id = \"a1\" | .agent_type = \"humanizer-writer\"
+    | .tool_input.args = \"$*\"" >/dev/null
+}
+
+test_humanizer_file_needs_its_passage() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md" "$d/g.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill_on "$d/f.md"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "silence" "fichier passé"
+  assert_eq "$(decision "gh issue comment 3 --body-file $d/g.md")" "deny" "autre fichier (#201)"
+  assert_contains "$(reason "gh issue comment 3 --body-file $d/g.md")" "$d/g.md"
+  assert_contains "$(reason "gh issue comment 3 --body-file $d/g.md")" "propre passage"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md && gh pr comment 1 --body-file $d/g.md")" "deny" \
+    "deux fichiers publiés, un seul passé"
+  run_skill_on "$d/g.md"
+  assert_eq "$(decision "gh pr comment 1 --body-file $d/f.md && gh pr comment 1 --body-file $d/g.md")" \
+    "silence" "deux passages, deux publications"
+  # Le hook lit la commande avant le shell : chemin fait d'une variable refusé, la raison demande le chemin clair.
+  local cmd="S=$d; gh pr create --body-file \"\$S/f.md\""
+  assert_eq "$(decision "$cmd")" "deny" "chemin fait d'une variable"
+  assert_contains "$(reason "$cmd")" ": \$S/f.md (" # tel qu'écrit, sans le cwd devant
+  assert_contains "$(reason "$cmd")" "chemin absolu en clair"
+  assert_not_contains "$(reason "$cmd")" "propre passage"
+  rm -rf "$d"
+}
+
+test_humanizer_inline_body_denied() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill_on "$d/f.md"
+  local c
+  for c in 'gh pr comment 1 --body "y"' 'gh issue create -t x -b "y"' 'gh pr close 1 -c "x"' \
+    'gh issue close 1 --comment "x"' 'gh api repos/o/r/issues/1/comments -f body=x' \
+    "gh api repos/o/r/issues/1/comments -F 'body=texte'" 'gh pr comment 1 --body-file -' \
+    'gh api repos/o/r/pulls/1/reviews --input -' 'gh api repos/o/r/issues/1/comments -F body=@-' \
+    'gh pr create --title "x" --body "y"' 'gh pr comment 1 -b"x"'; do
+    assert_eq "$(decision "$c")" "deny" "$c"
+  done
+  assert_eq "$(decision "gh pr create --title \"Fix -verbose flag\" --body-file $d/f.md")" "silence" \
+    "titre qui cite une option en b"
+  assert_eq "$(decision "gh pr create --title 'a --body b' --body-file $d/f.md")" "silence" \
+    "titre qui cite --body"
+  assert_contains "$(reason 'gh pr comment 1 --body "y"')" "écrit dans la commande"
+  assert_eq "$(decision 'gh pr comment 1 --body "y" # humanizer: déjà relu')" "silence" "déjà relu"
+  assert_eq "$(decision 'gh api -X PUT repos/o/r/pulls/1/merge-async -f merge_method=rebase')" "silence" \
+    "merge-async (R3)"
+  assert_eq "$(decision "gh pr review 1 --comment --body-file $d/f.md")" "silence" "--comment de review"
+  rm -f "$SANDBOX/t.jsonl"
+  assert_eq "$(decision 'gh pr comment 1 --body "y"')" "deny" "transcript illisible"
+  rm -rf "$d"
+}
+
+test_humanizer_published_file_forms() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill_on "$d/f.md"
+  assert_eq "$(decision "gh pr create --title \"x\" --body-file \"$d/f.md\"")" "silence" "titre, guillemets"
+  assert_eq "$(decision "gh pr edit 1 --body-file=$d/f.md")" "silence" "--body-file="
+  assert_eq "$(decision "gh issue create -t x -F $d/f.md")" "silence" "-F de gh issue"
+  assert_eq "$(decision "gh api repos/o/r/pulls/1/reviews --input $d/f.md -F event=COMMENT")" "silence" \
+    "--input, -F champ sans @"
+  assert_eq "$(decision "gh api repos/o/r/issues/1/comments -F body=@$d/f.md")" "silence" "-F body=@"
+  assert_eq "$(decision "gh api repos/o/r/issues/1/comments --field body=@$d/f.md")" "silence" "--field body=@"
+  assert_eq "$(HOOK_CWD="$d" decision 'gh pr comment 1 --body-file f.md')" "silence" "relatif au cwd"
+  assert_eq "$(HOOK_CWD=/ decision 'gh pr comment 1 --body-file f.md')" "deny" "relatif, autre cwd"
+  touch "$d/g.md"
+  local cmd
+  for cmd in "gh api repos/o/r/pulls/1/reviews --input $d/g.md" "gh issue create -t x -F $d/g.md" \
+    "gh pr edit 1 --body-file=$d/g.md" "gh api repos/o/r/issues/1/comments -F body=@$d/g.md"; do
+    assert_eq "$(decision "$cmd")" "deny" "non passé : $cmd"
+    assert_contains "$(reason "$cmd")" "$d/g.md"
+  done
+  rm -rf "$d"
+}
+
+test_humanizer_file_passage_before_prompt_denied() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill_on "$d/f.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)" "$(t_humanizer)" "$(t_prompt_at 2999-01-01T00:00:00.000Z b)" \
+    "$(t_humanizer)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "passage du fichier antérieur au message"
+  transcript "$(t_prompt b)" "$(t_humanizer)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "message sans horodatage"
+  rm -rf "$d"
+}
+
+test_humanizer_fileless_passage_not_for_file() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill humanizer:humanizer '| .tool_input.args = "texte en ligne"' >/dev/null
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "passage sans fichier"
+  assert_eq "$(decision 'git push --force-with-lease=b:s origin b')" "silence" "push forcé (R3)"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "silence" "merge sans fichier (R3)"
+  rm -rf "$d"
+}
+
+test_humanizer_old_mark_format() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md"
+  transcript "$(t_prompt_at 2026-12-01T10:00:00.000Z a)"
+  mkdir -p "$SANDBOX/claude-humanizer" && echo 2026-12-01T11:00:00.000Z >"$SANDBOX/claude-humanizer/s1"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "silence" "ancienne marque : passage sans fichier"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "ancienne marque : aucun fichier"
+  rm -rf "$d"
 }

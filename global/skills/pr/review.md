@@ -98,15 +98,17 @@ hors de la session, qui ne reçoit que les remarques.
      le prend (« Commit suggestion ») ou non. Remarque reportée dans le `body` : ni bloc `suggestion` ni
      `start_line`, le code de la correction va dans son texte en bloc de code.
 
-   Ligne hors des hunks du diff (`git diff <base>...HEAD | grep ^@@` : plages `+c,d` pour `RIGHT`, `-a,b` pour
-   `LEFT` ; une seule suffit pour que GitHub refuse toute la review, 422) → dans le `body`, avec `fichier:ligne` et
-   le même préfixe.
+   Ligne hors des hunks du diff publié (`gh pr diff <n°> | grep ^@@`, pas le HEAD local, qui peut avoir un commit
+   non poussé : plages `+c,d` pour `RIGHT`, `-a,b` pour `LEFT` ; une seule suffit pour que GitHub refuse toute la
+   review, 422) → dans le `body`, avec `fichier:ligne` et le même préfixe.
    Aucune remarque nouvelle → `APPROVE` seulement si la PR est d'un autre, que soi est relecteur demandé
    (`gh pr view <n°> --json reviewRequests` : son login, ou une équipe dont il est membre,
    `gh api orgs/<org>/teams/<slug>/memberships/<soi>` qui répond `active`) et qu'aucune remarque bloquante de soi
    (préfixe `**[bloquant]**`) n'est ouverte (fil non résolu, point hors fil qu'aucune réponse d'un autre ne cite).
-   Corps court, passé par l'agent `humanizer-writer`. Commande de demande en échec (portée `read:org` manquante) : rien
-   n'est publié, le rapport cite l'erreur. Sinon rien n'est publié : sa propre PR, pas de demande en cours (GitHub la retire à
+   Corps court dans un fichier, passé par l'agent `humanizer-writer`, publié par
+   `gh pr review <n°> --approve --body-file <fichier>`.
+   Commande de demande en échec (portée `read:org` manquante) : rien n'est publié, le rapport cite l'erreur.
+   Sinon rien n'est publié : sa propre PR, pas de demande en cours (GitHub la retire à
    chaque review de soi, l'auteur la redemande), ou bloquantes ouvertes,
    listées dans le rapport, chacune marquée « corrigée, fil à résoudre » ou « toujours là ».
 5. Rapport : verdict de `pr-risk` (niveau, relectures, dangers), lien de la review, remarques par gravité ; aussi le

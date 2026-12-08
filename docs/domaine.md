@@ -174,19 +174,23 @@ Responsabilité : refuser, avant qu'il ne parte vers GitHub, un texte publié qu
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
-| Texte publié | Prose écrite par Claude que la consigne cite : description et titre de PR, commit final, remarque ou réponse de relecture, commentaire de conversation de la PR, commentaire d'issue (`gh issue comment`, `gh issue close --comment`), corps d'issue (`gh issue create`, `gh issue edit` avec `--body`/`--body-file`) | `--body-file`, `--title`, `-F body=@`, `--input`, `-c`/`--comment` | message, sortie |
+| Texte publié | Prose écrite par Claude que la consigne cite : description et titre de PR, commit final, remarque ou réponse de relecture, commentaire de conversation de la PR, commentaire d'issue (`gh issue comment` ; `gh issue close --comment` est détecté mais refusé comme corps en ligne), corps d'issue (`gh issue create`, `gh issue edit` avec `--body`/`--body-file`) | `--body-file`, `--title`, `-F body=@`, `--input`, `-c`/`--comment` | message, sortie |
 | Commit final | Commit qui reste sur main après le merge : celui d'un squash, ou le commit unique d'une PR mergée tel quel | push forcé de `squash.md`, `gh pr merge` de `merge.md` | commit de squash (un cas seulement) |
 | Point de publication | Appel Bash qui envoie un texte publié (liste fermée : spec `2026-11-20-rappel-humanizer-design.md`, R1) | — | commande d'écriture (plus large) |
 | Passage humanizer | Réécriture d'un texte publié par le skill `humanizer:humanizer` avant de l'envoyer, code, commandes, identifiants et citations gardés tels quels | skill `humanizer:humanizer` | relecture, correction |
-| Rédacteur humanizer | Sous-agent qui fait le passage humanizer hors de la session principale, pour que le skill (environ 12k tokens) ne s'ajoute pas à son contexte ; il réécrit en place le fichier qu'on lui confie, sans rien publier | `global/agents/humanizer-writer.md` | relecteur, correcteur |
-| Passage récent | Appel de l'outil `Skill` à `humanizer:humanizer` postérieur au dernier message tapé par l'utilisateur (retours d'outil, messages méta, notifications, messages d'un plugin et résumé de compaction exclus). Claude Code écrit le transcript en différé : le hook note l'heure de chaque appel du skill par la session principale ou par le rédacteur humanizer dans `$XDG_RUNTIME_DIR/claude-humanizer/<session_id>`, et ce passage noté compte aussi | transcript, `mark_file` | — |
-| Refus | Réponse `deny` du hook à un point de publication sans passage récent ni marqueur ; sa raison cite la consigne | `permissionDecision` | rappel, blocage |
-| Marqueur | Commentaire présent n'importe où dans l'appel qui dispense du passage récent : texte qui n'est pas de la prose, ou déjà relu | `# humanizer: …` | contournement |
+| Rédacteur humanizer | Sous-agent qui fait le passage humanizer hors de la session principale, pour que le skill (environ 12k tokens) ne s'ajoute pas à son contexte ; il réécrit en place le ou les fichiers qu'on lui confie, sans rien publier | `global/agents/humanizer-writer.md` | relecteur, correcteur |
+| Passage récent | Appel de l'outil `Skill` à `humanizer:humanizer` postérieur au dernier message tapé par l'utilisateur (retours d'outil, messages méta, notifications, messages d'un plugin et résumé de compaction exclus). Claude Code écrit le transcript en différé : le hook note l'heure de chaque appel du skill par la session principale ou par le rédacteur humanizer dans `$XDG_RUNTIME_DIR/claude-humanizer/<session_id>`, et ce passage noté compte aussi ; il y inscrit l'heure et le chemin réel de chaque fichier passé | transcript, `mark_file` | — |
+| Passage sans fichier | Passage dont les `args` ne citent aucun fichier existant : il couvre un point de publication sans fichier (push forcé, merge), jamais un fichier publié | ligne de marque réduite à l'horodatage | — |
+| Fichier passé | Fichier qu'un passage humanizer a réécrit en place, connu par le chemin absolu cité dans les `args` de l'appel `Skill` (mode fichier) ; un passage sans fichier (texte passé dans les `args`) n'en a pas | `args` de l'appel `Skill` | fichier relu, fichier humanisé |
+| Corps en ligne | Texte publié écrit dans la commande elle-même : `--body`/`-b`, `--comment`/`-c` de `gh issue close`, champ `body=…` de `gh api` sans `@`, entrée standard (`--body-file -`, `--input -`, `body=@-`) ; le titre (`--title`) et le `--comment` de `gh pr review` n'en sont pas ; refusé même si le transcript est illisible | — | texte en ligne, corps inline |
+| Fichier publié | Fichier qu'un point de publication envoie : valeur de `--body-file` ou `-F` d'une commande `gh pr\|issue`, de `--input`, ou d'un champ `<clé>=@<fichier>` de `gh api` ; `-` (entrée standard) n'en est pas un ; il doit avoir une ligne de marque postérieure au dernier message tapé | — | pièce jointe |
+| Refus | Réponse `deny` du hook à un point de publication sans passage récent ni marqueur, dont un fichier publié n'a pas eu son passage, ou dont le corps est en ligne ; sa raison cite la consigne | `permissionDecision` | rappel, blocage |
+| Marqueur | Commentaire présent n'importe où dans l'appel qui dispense de tout contrôle (passage récent, fichier publié, corps en ligne) : texte qui n'est pas de la prose, ou déjà relu | `# humanizer: …` | contournement |
 
 Invariants : le hook ne réécrit jamais la commande (le mode auto refuse un appel d'écriture modifié par un hook,
 règle de `bash-rewrite`) ; un appel qui n'envoie pas de texte publié (`gh pr edit --add-reviewer`, `gh pr view`,
 lecture `gh api`, commit WIP d'un agent, push simple) passe sans jugement ; entrée ou transcript illisibles → l'appel
-passe.
+passe, sauf un corps en ligne, qui se juge sur la seule commande.
 
 ## Contexte : Conception de feature
 
