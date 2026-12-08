@@ -59,6 +59,7 @@ test_deps_nothing_to_install() {
   make_stub rtk
   make_stub build-brief
   make_stub plannotator
+  make_stub uvx
   fake_angular_skill
   stub_claude '[]' '[]'
   local out
@@ -67,6 +68,7 @@ test_deps_nothing_to_install() {
   assert_has_line "$out" ok rtk
   assert_has_line "$out" ok build-brief
   assert_has_line "$out" ok plannotator
+  assert_has_line "$out" ok uv
   assert_has_line "$out" ok "skill angular-developer"
   assert_not_contains "$(calls)" "install"
   assert_not_contains "$(calls)" "add"
@@ -138,6 +140,19 @@ test_deps_plannotator_via_script() {
   out="$(run_install)"
   assert_contains "$(calls)" "curl -fsSL https://plannotator.ai/install.sh"
   assert_has_line "$out" installed plannotator
+}
+
+test_deps_uv_via_script() {
+  empty_settings
+  make_stub rtk
+  make_stub plannotator
+  make_stub curl
+  fake_angular_skill
+  stub_claude '[]' '[]'
+  local out
+  out="$(run_install)"
+  assert_contains "$(calls)" "curl -fsSL https://astral.sh/uv/install.sh"
+  assert_has_line "$out" installed uv
 }
 
 test_deps_angular_developer_via_npx() {

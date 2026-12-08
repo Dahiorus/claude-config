@@ -8,6 +8,7 @@
 RTK_INSTALL_URL="https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh"
 BUILD_BRIEF_FORMULA="static-var/tap/build-brief"
 PLANNOTATOR_INSTALL_URL="https://plannotator.ai/install.sh"
+UV_INSTALL_URL="https://astral.sh/uv/install.sh"
 SHFMT_VERSION="v3.14.1"
 # Durée maximale (en secondes) d'un installeur ; au-delà il est abandonné avec un « warn ».
 DEPS_TIMEOUT="${DEPS_TIMEOUT:-600}"
@@ -105,6 +106,17 @@ ensure_shfmt() {
   fi
 }
 
+# uvx lance le serveur MCP et les hooks du plugin graphify.
+ensure_uv() {
+  if command -v uvx >/dev/null 2>&1; then
+    log ok uv
+  elif curl -fsSL "$UV_INSTALL_URL" "${CURL_OPTS[@]}" | bounded sh; then
+    log installed uv
+  else
+    log warn "échec de l'installation de uv"
+  fi
+}
+
 ensure_angular_developer() {
   if [[ -e "$CLAUDE_HOME/skills/angular-developer" ]]; then
     log ok "skill angular-developer"
@@ -165,6 +177,7 @@ ensure_all() {
   ensure_rtk
   ensure_build_brief
   ensure_plannotator
+  ensure_uv
   ensure_shfmt
   ensure_angular_developer
   ensure_plugins
