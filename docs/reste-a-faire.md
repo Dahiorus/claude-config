@@ -234,3 +234,8 @@ Mis à jour le 2026-12-08.
     rtk et avec la navigation LSP, ni ce que `/graphify` envoie au modèle pour les documents, PDF et images d'un
     projet Vidal. Piste : désactiver les hooks ou borner le plugin au profil perso si l'un de ces points gêne.
     (PR `chores/add-graphify`)
+32. **Recette contre la maquette jamais jouée en vrai** (`global/skills/pr/recette.md` étapes 1 et 3,
+    `global/agents/recette-runner.md`) : la capture de chaque état et la planche lue avec Read ne sont vérifiées que
+    par une recette à blanc. Piste : rejouer `/pr recette` à la prochaine PR frontend dont la spec renvoie à une
+    planche, et vérifier que le runner ouvre la planche et capture chaque état. Pertinence : utile, ne bloque rien,
+    un runner qui n'ouvre pas la planche se verrait au premier usage. (PR `chore/regles-rouge-maquette`, recette)

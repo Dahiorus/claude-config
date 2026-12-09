@@ -26,7 +26,9 @@ dit pas ne s'invente pas.
 ## Cycle
 
 1. **Rouge** — écrire les tests de la tâche, les lancer, les voir échouer pour la bonne raison. Garder la preuve :
-   la sortie, ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur. Un échec de compilation
+   la sortie, ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur, pour un test existant
+   dont l'attendu change comme pour un test ajouté (le rouge se prend avant le code, sur le test modifié). Un test
+   modifié sans changement d'attendu reste vert : le dire dans le rapport, avec sa raison. Un échec de compilation
    prévu par le plan (« rouge attendu : échec de compilation ») vaut rouge. Un test aux seules assertions négatives
    que le brief déclare prouvé par mutation (« rouge attendu : par mutation ») n'a pas de rouge avant le code : il
    se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de `node --test` (ni `grep`, ni
@@ -67,7 +69,8 @@ parallélisable, pas de fichier, le rapport est dans la réponse seulement. La r
 
 - **Statut** : `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED`
 - **Commit** : SHA, fichiers touchés
-- **Preuve du rouge** : sortie ou résumé (test → assertion ou erreur)
+- **Preuve du rouge** : sortie ou résumé (test → assertion ou erreur) ; test modifié resté vert : « sans objet »,
+  raison dans « Écarts et doutes »
 - **Vert** : commande, nombre de tests, résultat
 - **Écarts et doutes** : écarts au brief signalés, tests existants modifiés et pourquoi
 
