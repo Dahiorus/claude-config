@@ -186,7 +186,7 @@ noted_skill_call() {
     and ((.agent_id // "") == "" or .agent_type == "humanizer-writer")' <<<"$1" >/dev/null 2>&1
 }
 
-# deny <cause> [fichier] : 1 aucun passage, 3 passage antérieur au dernier message tapé, 4 fichier sans passage
+# deny <cause> [fichier(s)] : 1 aucun passage, 3 passage antérieur au dernier message tapé, 4 fichier sans passage
 # (chemin fait d'une variable ou d'une substitution : cause dédiée), 5 corps écrit dans la commande.
 deny() {
   local cause="Texte publié vers GitHub sans aucun passage par le skill humanizer:humanizer dans cette session (consigne « Humanizer » du CLAUDE.md global) : le hook ne voit aucun lancement du skill, ni par la session ni par l'agent humanizer-writer (marque absente ou effacée) ; un humanizer-writer qui juge le texte bon sans lancer le skill ne compte pas. Relance l'agent humanizer-writer en exigeant le passage par le skill, ou à défaut lance le skill humanizer:humanizer toi-même, reprends le texte réécrit, puis relance l'appel."
@@ -194,6 +194,9 @@ deny() {
   [[ "$1" == 4 ]] && cause="Texte publié vers GitHub depuis un fichier qui n'a pas eu son propre passage humanizer depuis le dernier message de l'utilisateur : $2 (consigne « Humanizer » du CLAUDE.md global). Un passage sur un autre fichier, ou un passage sans fichier, ne le couvre pas. Confie ce fichier à l'agent humanizer-writer, ou à défaut lance le skill humanizer:humanizer avec son chemin absolu en args, puis relance l'appel."
   [[ "$1" == 4 && "$2" == *[\$\`]* ]] && cause="Texte publié vers GitHub depuis un chemin fait d'une variable ou d'une substitution du shell : $2 (consigne « Humanizer » du CLAUDE.md global). Le hook lit la commande avant le shell et ne sait pas quel fichier part. Écris le chemin absolu en clair, celui que humanizer a réécrit, puis relance l'appel."
   [[ "$1" == 5 ]] && cause="Texte publié vers GitHub écrit dans la commande elle-même (--body, -b, --comment, body=…, entrée standard) : la garde ne peut pas savoir s'il est passé par humanizer (consigne « Humanizer » du CLAUDE.md global). Écris-le dans un fichier, confie ce fichier à l'agent humanizer-writer, puis publie-le par --body-file, --input ou -F body=@<fichier>."
+  # 1 et 3 : fichiers publiés nommés, le JSON d'une review plutôt que les .md qui le composent ; un chemin fait
+  # d'une variable reçoit d'abord sa cause dédiée (4), humanizer-writer ne saurait pas le résoudre
+  [[ "$1" != 4 && -n "${2:-}" ]] && cause+=" Fichier publié à confier à l'agent humanizer-writer : $2."
   local reason="$cause Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
   jq -n --arg r "$reason" \
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
@@ -226,7 +229,12 @@ transcript="$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)" || exi
 recent_passage "$transcript" "$session"
 rc=$?
 case $rc in
-  1 | 3) deny "$rc" ;;
+  1 | 3)
+    files="$(while IFS= read -r line; do published_files "$line"; done <<<"$pubs")"
+    var="$(grep -m 1 '[$`]' <<<"$files")"
+    [[ -n "$var" ]] && deny 4 "$var" && exit 0
+    deny "$rc" "$(paste -sd ' ' <<<"$files")"
+    ;;
   0)
     while IFS= read -r line; do
       while IFS= read -r f; do

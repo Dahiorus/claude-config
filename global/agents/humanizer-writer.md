@@ -18,7 +18,8 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
 ## Marche à suivre
 
 1. Appeler l'outil `Skill` `humanizer:humanizer` une seule fois pour tous les fichiers, en mode fichier, avec le
-   chemin absolu de chaque fichier dans les args (la garde ne reconnaît un fichier publié que par ce chemin). Un
+   chemin absolu de chaque fichier dans les args (la garde ne reconnaît un fichier publié que par ce chemin), même
+   si le texte paraît déjà propre : la garde note le passage à cet appel, pas à l'écriture du fichier. Un
    fichier peut contenir plusieurs textes. Fichier JSON : la prose à réécrire est dans les valeurs `body`
    (et `comments[].body`) ; les clés et les autres valeurs (`path`, `line`, `side`, `event`, `commit_id`) restent
    telles quelles.
