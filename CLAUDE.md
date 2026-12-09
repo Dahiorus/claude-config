@@ -53,6 +53,9 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
   skill dans chaque état, entrée et sortie comprises.
 - Skill modifié : avant la review, recette à blanc par un agent neuf (ce qu'il ferait dans chaque situation de la
   spec, sans rien pousser).
+- Skill ou agent neuf, pas encore installé : recette réelle par `claude -p "/<skill>"` dans un dépôt jetable où
+  `.claude/skills/<skill>` et `.claude/agents/<agent>.md` lient la branche (`.claude/` dans `.git/info/exclude`),
+  sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`.
 - Texte français ou Markdown, édition en masse par script : `assert` du motif, puis `git diff --stat`.
 - Markdown : morceau de phrase retiré, relire la phrase entière (les 120 colonnes, c'est `test_branch_respects_rules`).
 

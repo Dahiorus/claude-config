@@ -218,8 +218,8 @@ Plannotator (en aval : « à trancher » → blocs `:::question`)
 | Cas limite | Point de faible pertinence, écarté même au correctif facile ; jamais un impact données ni un écart de fidélité. Définition unique : § « Tri des retours » de `feature` | écarté « cas limite » | edge case |
 | Surqualité | Correction d'un cas limite, ou correctif lourd hors des cases « corriger » de la grille, dont le coût (code, review, délai des features suivantes) dépasse ce qu'il évite | — | robustesse, sur-ingénierie |
 | Point non retenu | « À trancher » que l'utilisateur n'a pas retenu, point hors périmètre ou reliquat, reporté au reste à faire avec sa pertinence, sauf s'il est de faible pertinence (il reste dans `final-review.md`) ; jamais un écarté | « points non retenus » de `final-review.md` | reliquat (plus large) |
-| Contrôle non lancé | Contrôle (validation fonctionnelle, contrôle de tâche, convergence, review finale, review de `bugfix`) qui n'a rendu aucun verdict deux fois de suite (erreur, délai, réponse vide ou coupée, ou sans la ligne de verdict que son agent ou son skill définit) : on ne sait rien du document ou du code relu | « non lancé » dans le rapport du contrôleur | aucun défaut, aucun point, rien à signaler, conforme, convergé (ce sont des verdicts) |
-| Verdict | Mot qui conclut un contrôle rendu, défini par son agent ou son skill : « rien à signaler » ou le décompte à corriger / à trancher / écartés (`ddd revue`, `spec-yagni-checker`), `OK`, `KO` ou `BLOQUÉ` (`sdd-task-reviewer`), « convergé » ou « N écarts » (`convergence-checker`), « conforme » ou le décompte C/I/M (`sdd-final-reviewer`, `frontend-reviewer`), « Ship » ou ses points (`ponytail-review`), niveau Faible, Moyen ou Élevé (`pr-risk`) | ligne `Verdict :` finale (`ddd revue`, `spec-yagni-checker`, `sdd-final-reviewer`, `frontend-reviewer`, `sdd-task-reviewer`, `convergence-checker`), `Verdict:` ou `Looks good. Ship.` (`ponytail-review`), niveau de la première ligne, réponse close par `Not read:` (`pr-risk`) | — |
+| Contrôle non lancé | Contrôle (validation fonctionnelle, contrôle de tâche, convergence, review finale, review de `bugfix`, contrôle d'un document de référence (`derive-checker`)) qui n'a rendu aucun verdict deux fois de suite (erreur, délai, réponse vide ou coupée, ou sans la ligne de verdict que son agent ou son skill définit) : on ne sait rien du document ou du code relu | « non lancé » dans le rapport du contrôleur | aucun défaut, aucun point, rien à signaler, conforme, convergé (ce sont des verdicts) |
+| Verdict | Mot qui conclut un contrôle rendu, défini par son agent ou son skill : « rien à signaler » ou le décompte à corriger / à trancher / écartés (`ddd revue`, `spec-yagni-checker`), `OK`, `KO` ou `BLOQUÉ` (`sdd-task-reviewer`), « convergé » ou « N écarts » (`convergence-checker`), « conforme » ou le décompte C/I/M (`sdd-final-reviewer`, `frontend-reviewer`), « Ship » ou ses points (`ponytail-review`), niveau Faible, Moyen ou Élevé (`pr-risk`), « aucune dérive » ou « N dérive(s) » (`derive-checker`) | ligne `Verdict :` finale (`ddd revue`, `spec-yagni-checker`, `sdd-final-reviewer`, `frontend-reviewer`, `sdd-task-reviewer`, `convergence-checker`, `derive-checker`), `Verdict:` ou `Looks good. Ship.` (`ponytail-review`), niveau de la première ligne, réponse close par `Not read:` (`pr-risk`) | — |
 
 Invariants : la validation fonctionnelle ne reçoit pas l'avis de l'auteur et ne modifie pas le document ; un
 élément cité dans la demande initiale n'est jamais une option spéculative ; ses « à trancher » deviennent des blocs
@@ -272,3 +272,26 @@ worktrees (en amont, connus seulement par leur emplacement et leur branche)
 Invariants : le dépôt principal n'est jamais retiré ; un worktree non propre (modification ou fichier non suivi) n'est
 jamais retiré, il est dit ; une PR fermée sans merge ne rend pas son worktree oublié ; seuls les oubliés sont retirés,
 sans `--force` ; la branche locale d'un worktree retiré est gardée ; la perte des fichiers ignorés est acceptée.
+
+## Contexte : Dérive doc/code
+
+Responsabilité : dire, à la demande, où les documents de référence d'un projet ne décrivent plus son code, sans rien
+corriger · Dans le code : `global/skills/derive/`, `global/agents/derive-checker.md` · Dépend de : documents de
+référence et code du projet (en amont, lus seulement), reste à faire (en aval : une dérive retenue par l'utilisateur y
+devient un point, via `todo add`)
+
+| Terme | Définition métier | Dans le code | À ne pas dire |
+|---|---|---|---|
+| Document de référence | Document versionné du projet qui décrit son code pour les agents et les humains : `CLAUDE.md` du projet, `AGENTS.md`, glossaire (`docs/domaine.md` ou celui que désigne le skill `ddd`) ; ni la mémoire, ni le `CLAUDE.md` global de l'utilisateur hors dépôt, ni un gabarit destiné à d'autres projets | skill `derive` | doc (seule), spec (c'est celle d'une feature) |
+| Dérive | Différence prouvée entre les documents de référence et le code : ce qu'un document dit et que le code ne fait pas ou plus, ou ce que le code fait et qu'aucun document ne dit | réponse de `derive-checker` | écart (c'est celui de la validation fonctionnelle), drift, bug |
+| Fonction absente | Dérive : comportement que le document décrit et que le code n'implémente pas | réponse de `derive-checker` | — |
+| Modèle incomplet | Dérive : champ, attribut ou état que le document prête à une notion et que le code n'a pas | réponse de `derive-checker` | — |
+| Valeur codée en dur | Dérive : valeur que le document dit configurable ou calculée et que le code fixe | réponse de `derive-checker` | raccourci (c'est un `shortcut:` déclaré, pas une dérive) |
+| Divergence d'architecture | Dérive : le nom que le document cite existe, mais le code passe par une autre bibliothèque ou un autre outil que celui qu'il prévoit | réponse de `derive-checker` | — |
+| Nom introuvable | Dérive : fichier, dossier, symbole, commande ou route que le document cite et que le dépôt ne contient pas, même si son équivalent existe ailleurs | réponse de `derive-checker` | lien cassé |
+| Logique non documentée | Dérive : point d'entrée (route, commande, skill, hook, script exécutable) d'un dossier qu'un document cite, et qu'aucun document de référence ne mentionne | réponse de `derive-checker` | dette |
+| Rapport de dérive | Réponse unique, une section par document de référence qui dérive ou dont le contrôle n'a pas été lancé, chaque dérive avec sa catégorie et sa preuve ; « Aucune dérive » pour les autres | skill `derive` | audit, revue |
+
+Invariants : le rapport ne liste que des dérives, jamais ce qui concorde ; chaque dérive porte la ligne du document et
+la ligne du code, ou la recherche vide qui prouve l'absence ; un nom de la colonne « À ne pas dire » du glossaire n'est
+jamais un nom introuvable ; le rapport ne modifie ni les documents ni le code.

@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-08.
+Mis à jour le 2026-12-09.
 
 ## Features
 
@@ -21,9 +21,12 @@ Mis à jour le 2026-12-08.
    à reporter dans `bugfix`.~~ Fait : paragraphe « non lancé » dans « Exécution » de `feature`, renvoi dans
    `bugfix`. Hors périmètre (spec `2026-11-24-relecteur-non-lance-design`) : les autres agents (`pr-reviewer` de
    `/pr review`, `recette-runner`, `feedback-triager`, `lessons-extractor`, `todo-verifier`, `bug-worker`).
-4. **Rapport de dérive doc/code** (EGM, `skills/egm-drift-report`) : confronter `CLAUDE.md`, `docs/domaine.md` et les
+4. ~~**Rapport de dérive doc/code** (EGM, `skills/egm-drift-report`) : confronter `CLAUDE.md`, `docs/domaine.md` et les
    `AGENTS.md` au code, et ne lister que les écarts (champ absent, valeur codée en dur, autre bibliothèque que
-   prévu). Un mode de `todo` ou un petit skill, lancé à la demande.
+   prévu). Un mode de `todo` ou un petit skill, lancé à la demande.~~ Fait : skill `derive` et agent `derive-checker`.
+   Hors périmètre (spec `2026-12-09-derive-doc-code-design`) : la logique non documentée hors des points d'entrée des
+   dossiers cités, un rapport écrit dans un fichier, le lancement automatique (hook, `/pr push`), la correction des
+   documents ou du code, d'autres documents (`README.md`, specs).
 5. ~~**Hook qui rappelle `humanizer`** : la consigne du `CLAUDE.md` global (commits finaux d'une PR, description de
    PR, réponse de review) s'oublie. Un hook ajouterait un rappel au contexte, sans réécrire la commande, avant
    `gh pr create`, `gh pr edit` et le commit d'un squash. (mémoire du projet)~~ Fait : `humanizer-hook.sh` refuse
@@ -246,3 +249,11 @@ Mis à jour le 2026-12-08.
     main-guard pour ne lire que les commandes exécutées, avec un test qui échoue avant le correctif (heredoc qui
     cite `gh pr comment --body-file` entre backticks → silence) et un autre qui garde le refus d'un vrai
     `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)
+34. **Garde : toute phrase de garde annoncée figée par un plan a son `assert_contains`** (`tests/test_skills.sh`,
+    `tests/test_rules.sh`) : trois PR de suite, une phrase que le plan disait figée n'avait pas d'assert (mutation :
+    0 FAIL), vue seulement en review Opus. Les plans notent « Figé en Task N » sans citer la phrase : un test ne
+    peut pas la retrouver. Piste : la règle de `feature` fait écrire `Figé : « <fragment> » (Task N)`, et un test
+    vérifie que chaque fragment cité par les plans de la branche apparaît dans un `assert_contains` de `tests/`
+    (anciens plans exclus). Une fois la garde en place, retirer de `global/skills/feature/SKILL.md` la phrase « Une
+    phrase de consigne dont dépend la sûreté d'une garde (repli, refus) reçoit son `assert_contains` dans le plan »
+    et la reporter dans `bugfix`. Pertinence : utile, gêne (un tour de review), correctif moyen. (PR 231, leçons)
