@@ -54,8 +54,7 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
 - Skill modifié : avant la review, recette à blanc par un agent neuf (ce qu'il ferait dans chaque situation de la
   spec, sans rien pousser).
 - Texte français ou Markdown, édition en masse par script : `assert` du motif, puis `git diff --stat`.
-- Markdown : la prose ajoutée tient en 120 colonnes (`test_branch_respects_rules`, qui dit quoi faire d'une ligne déjà
-  longue). Morceau de phrase retiré : relire la phrase entière.
+- Markdown : morceau de phrase retiré, relire la phrase entière (les 120 colonnes, c'est `test_branch_respects_rules`).
 
 ## Installation et réglages
 

@@ -14,12 +14,14 @@ l'application : la session s'en charge.
 
 - L'URL de l'environnement (déployé ou local).
 - Les scénarios numérotés, chacun avec ses étapes, son attendu et les données qui le rendent jouable.
+- Scénario confronté à une maquette : le chemin de la planche (image, lue avec Read).
 
 ## Jouer
 
 - Un seul agent pour tous les scénarios, joués l'un après l'autre : ils partagent le navigateur et l'application.
 - **Interface web** : un scénario = un seul appel `browser_run_code_unsafe` de Playwright, qui enchaîne ses étapes et
-  renvoie l'observé de chacune. Snapshot et capture seulement sur un écart.
+  renvoie l'observé de chacune. Snapshot et capture seulement sur un écart, sauf scénario confronté à une maquette :
+  capture de chaque état, comparée à la planche du brief.
 - **Données** : avant un scénario, vérifier que ses données existent (objet, mode, volume). Absentes → scénario
   « non joué, données absentes », jamais conforme. Ne pas les créer sans que le brief le dise.
 - Environnement injoignable ou port qui répond une autre application → s'arrêter et le dire, ne pas recetter
@@ -37,7 +39,7 @@ le même tableau pour eux seuls.
 Environnement : <URL>
 | # | Scénario | Résultat | Observé | Attendu | Capture |
 |---|---|---|---|---|---|
-| 1 | … | conforme / non conforme / non joué | … | … | chemin absolu, sur écart |
+| 1 | … | conforme / non conforme / non joué | … | … | chemin absolu, sur écart ; maquette : chaque état |
 ```
 
 Puis, pour chaque écart : les étapes jusqu'à l'écart, l'observé exact (texte, statut HTTP, erreur de console).
