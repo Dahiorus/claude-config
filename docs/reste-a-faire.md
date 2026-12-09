@@ -239,3 +239,10 @@ Mis à jour le 2026-12-08.
     par une recette à blanc. Piste : rejouer `/pr recette` à la prochaine PR frontend dont la spec renvoie à une
     planche, et vérifier que le runner ouvre la planche et capture chaque état. Pertinence : utile, ne bloque rien,
     un runner qui n'ouvre pas la planche se verrait au premier usage. (PR `chore/regles-rouge-maquette`, recette)
+33. **Hook humanizer : faux refus d'un Bash local qui cite un point de publication** (`global/humanizer-hook.sh`) :
+    un heredoc vers le scratchpad ou le dossier de suivi qui contient `gh pr comment … --body-file` avec un chemin
+    en backticks est lu comme une publication et refusé. Contournement : Write, ou `# humanizer: sans objet` en fin
+    d'appel. Limite déjà notée en `shortcut:` en tête du hook, sans test. Piste : passer à l'arbre `shfmt` de
+    main-guard pour ne lire que les commandes exécutées, avec un test qui échoue avant le correctif (heredoc qui
+    cite `gh pr comment --body-file` entre backticks → silence) et un autre qui garde le refus d'un vrai
+    `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)

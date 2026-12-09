@@ -75,6 +75,28 @@ test_humanizer_deny_names_cause() {
   assert_contains "$(reason 'gh pr create --body-file f')" "précède le dernier message"
 }
 
+test_humanizer_deny_without_passage_names_published_file() {   # le JSON publié, pas les .md qui le composent
+  transcript "$(t_prompt a)"
+  assert_contains "$(reason 'gh api repos/o/r/pulls/1/reviews --input /tmp/review.json')" \
+    "Fichier publié à confier à l'agent humanizer-writer : /tmp/review.json"
+  transcript "$(t_prompt a)" "$(t_humanizer)" "$(t_prompt b)"
+  assert_contains "$(reason 'gh pr comment 1 --body-file /tmp/a.md && gh pr comment 1 --body-file /tmp/b.md')" \
+    "humanizer-writer : /tmp/a.md /tmp/b.md"
+  assert_not_contains "$(reason 'git push --force-with-lease=b:abc origin b')" "Fichier publié"
+  # chemin fait d'une variable : humanizer-writer ne le résout pas, la cause dédiée vient d'abord
+  local r
+  # shellcheck disable=SC2016 # $D reste littéral : c'est la commande que lit le hook
+  r="$(reason 'gh api repos/o/r/pulls/1/reviews -F body=@$D/x.md')"
+  assert_contains "$r" "chemin fait d'une variable"
+  assert_not_contains "$r" "Fichier publié à confier"
+  transcript "$(t_prompt a)"
+  # shellcheck disable=SC2016 # backticks littéraux : c'est la commande que lit le hook
+  r="$(reason 'gh pr comment 1 --body-file `mktemp`')"
+  assert_contains "$r" "chemin fait d'une variable"
+  assert_not_contains "$r" "Fichier publié à confier"
+  assert_contains "$(cat "$REPO/global/agents/humanizer-writer.md")" "si le texte paraît déjà propre"
+}
+
 test_humanizer_non_prompt_entries_are_not_a_bound() {
   transcript "$(t_prompt a)" "$(t_tool_result)" "$(t_meta)" "$(t_humanizer)" "$(t_tool_result)" "$(t_meta)" \
     "$(t_notification)" "$(t_compact)"
