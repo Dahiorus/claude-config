@@ -50,12 +50,16 @@ install_links() {
   remove_orphan_links
 }
 
-# Retire les symlinks morts de $CLAUDE_HOME (niveau 1, skills/*, agents/*) qui pointent dans global/ :
-# leur source a été supprimée du dépôt. Un lien vers ailleurs ou un fichier réel reste.
+# Retire les symlinks morts de $CLAUDE_HOME (niveau 1, skills/*, agents/*) qui pointent dans global/, ou dans le
+# global/ d'un worktree (<racine>.worktrees/*, <racine>/.claude/worktrees/*) installé puis supprimé : leur source a
+# disparu. Un lien vers ailleurs ou un fichier réel reste.
 remove_orphan_links() {
-  local dest
+  local dest target
   for dest in "$CLAUDE_HOME"/* "$CLAUDE_HOME"/skills/* "$CLAUDE_HOME"/agents/*; do
-    [[ -L "$dest" && ! -e "$dest" && "$(readlink "$dest")" == "$REPO_ROOT/global/"* ]] || continue
+    [[ -L "$dest" && ! -e "$dest" ]] || continue
+    target="$(readlink "$dest")"
+    [[ "$target" == "$REPO_ROOT/global/"* || "$target" == "$REPO_ROOT.worktrees/"*/global/* ||
+      "$target" == "$REPO_ROOT/.claude/worktrees/"*/global/* ]] || continue
     if [[ "$DRY_RUN" -eq 0 ]]; then
       rm "$dest"
     fi

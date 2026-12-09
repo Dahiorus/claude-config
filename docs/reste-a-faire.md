@@ -218,10 +218,11 @@ Mis à jour le 2026-12-09.
     paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
     Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
     code), branché dans `test_branch_respects_rules`. (leçons des PR `grille-qualite` et `humanizer-writer`)
-29. **Liens orphelins vers un worktree supprimé** (`lib/links.sh`, `remove_orphan_links`) : `install` lancé dans un
+29. ~~**Liens orphelins vers un worktree supprimé** (`lib/links.sh`, `remove_orphan_links`) : `install` lancé dans un
     worktree relie `~/.claude` à son `global/` ; une fois le worktree supprimé, un lien dont la source a aussi
     disparu du dépôt principal pointe hors du `REPO_ROOT` courant et n'est pas retiré. Le retrait reste borné à
-    `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)
+    `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)~~ Fait :
+    cibles sous `<racine>.worktrees/*/global/` et `<racine>/.claude/worktrees/*/global/` reconnues.
 30. **Hook humanizer : fichier réécrit à la main après son passage** (`global/humanizer-hook.sh`, `file_passed`) : le
     passage est lié au chemin, pas au contenu ; un fichier modifié après son passage se publie encore. Une empreinte
     du contenu casserait `pr/review.md`, qui ajoute un bloc `suggestion` après le passage. Piste : empreinte prise

@@ -103,6 +103,21 @@ test_install_removes_orphan_links_into_repo() {
   assert_eq "$(cat "$CLAUDE_HOME/agents/real.md")" "x" "fichier réel"
 }
 
+test_install_removes_orphan_links_into_deleted_worktree() {
+  mkdir -p "$CLAUDE_HOME/skills" "$CLAUDE_HOME/agents"
+  ln -s "$REPO.worktrees/x/global/skills/gone" "$CLAUDE_HOME/skills/gone"
+  ln -s "$REPO/.claude/worktrees/y/global/agents/gone.md" "$CLAUDE_HOME/agents/gone.md"
+  ln -s "$REPO-bis.worktrees/x/global/skills/foreign" "$CLAUDE_HOME/skills/foreign"
+  ln -s "$REPO.worktrees/x/autre/skills/hors-global" "$CLAUDE_HOME/skills/hors-global"
+  local out
+  out="$("$CLI" install --no-deps)"
+  assert_has_line "$out" removed skills/gone
+  assert_has_line "$out" removed agents/gone.md
+  [[ ! -L "$CLAUDE_HOME/skills/gone" && ! -L "$CLAUDE_HOME/agents/gone.md" ]] || fail "lien orphelin resté"
+  [[ -L "$CLAUDE_HOME/skills/foreign" ]] || fail "lien mort vers le worktree d'un autre dépôt retiré"
+  [[ -L "$CLAUDE_HOME/skills/hors-global" ]] || fail "lien mort hors global/ retiré"
+}
+
 test_install_via_symlinked_cli() {
   mkdir -p "$SANDBOX/bin"
   ln -s "$CLI" "$SANDBOX/bin/claude-config"
