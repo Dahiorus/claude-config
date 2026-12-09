@@ -12,7 +12,9 @@ printf 'claude %s\n' "$*" >> "$CALLS_LOG"
 case "$*" in
   "plugin marketplace list --json") cat "$STUB_DIR/marketplaces.json" ;;
   "plugin list --json") cat "$STUB_DIR/plugins.json" ;;
+  "plugin marketplace add "*) printf 'claude-stub jeton marketplace %s=%s\n' "${4}" "${GH_TOKEN:-aucun}" >> "$CALLS_LOG" ;;
   "plugin install "*)   # comme le vrai CLI, une dépendance installée s'active en portée user
+    printf 'claude-stub jeton %s=%s\n' "${3}" "${GH_TOKEN:-aucun}" >> "$CALLS_LOG"
     if [[ -n "${STUB_DEP:-}" ]]; then
       jq --arg d "$STUB_DEP" '.enabledPlugins[$d] = true' "$CLAUDE_HOME/settings.json" > "$STUB_DIR/s.json" &&
         mv "$STUB_DIR/s.json" "$CLAUDE_HOME/settings.json" &&
@@ -310,6 +312,53 @@ test_deps_install_rewrites_settings_after_plugins() {   # PR 206 : dépendance d
   assert_contains "$(calls)" "claude-stub dep activée dep@m"   # sinon le stub n'a rien activé et le test passe à vide
   assert_contains "$(calls)" "claude plugin install s@m --scope user"
   assert_eq "$(jq -c .enabledPlugins "$CLAUDE_HOME/settings.json")" '{"s@m":false}' "settings.json après install"
+}
+
+# Faux gh : « gh auth token --user <compte> » rend « jeton-<compte> ».
+stub_gh_tokens() {
+  mkdir -p "$STUBS"
+  # shellcheck disable=SC2016 # code du stub, développé à son exécution
+  printf '%s\n' '#!/usr/bin/env bash' '[[ "$1 $2 $3" == "auth token --user" && "$4" != absent ]] && echo "jeton-$4"' > "$STUBS/gh"
+  chmod +x "$STUBS/gh"
+}
+
+test_deps_installs_profile_plugins_with_profile_token() {   # dépôts privés du profil vidal
+  stub_shfmt
+  printf '%s\n' '{"enabledPlugins":{"a@m":true}}' > "$REPO/settings/base.json"
+  printf '%s\n' '{"vidal":{"owners":[],"account":"x","enabledPlugins":{"s@m":true,"o@m":false},"skillOverrides":{}},
+    "perso":{"owners":[],"account":"y","enabledPlugins":{"o@m":true},"skillOverrides":{}}}' \
+    > "$REPO/global/profiles.json"
+  make_stub rtk; make_stub plannotator; fake_angular_skill; stub_gh_tokens
+  stub_claude '[]' '[]'
+  GH_TOKEN='' run_install >/dev/null
+  local c; c="$(calls)"
+  assert_contains "$c" "claude-stub jeton s@m=jeton-x"
+  assert_contains "$c" "claude-stub jeton o@m=jeton-y"
+  assert_contains "$c" "claude-stub jeton a@m=aucun"
+}
+
+test_deps_adds_profile_marketplace_with_profile_token() {   # marketplace privée du profil vidal
+  stub_shfmt
+  printf '%s\n' '{"extraKnownMarketplaces":{"m":{"source":{"source":"github","repo":"o/m"}}},
+    "enabledPlugins":{}}' > "$REPO/settings/base.json"
+  printf '%s\n' '{"vidal":{"owners":[],"account":"x","enabledPlugins":{"s@m":true},"skillOverrides":{}}}' \
+    > "$REPO/global/profiles.json"
+  make_stub rtk; make_stub plannotator; fake_angular_skill; stub_gh_tokens
+  stub_claude '[]' '[]'
+  GH_TOKEN='' run_install >/dev/null
+  assert_contains "$(calls)" "claude-stub jeton marketplace o/m=jeton-x"
+}
+
+test_deps_warns_when_profile_account_has_no_token() {   # compte du profil absent de gh
+  stub_shfmt
+  printf '%s\n' '{"enabledPlugins":{}}' > "$REPO/settings/base.json"
+  printf '%s\n' '{"vidal":{"owners":[],"account":"absent","enabledPlugins":{"s@m":true},"skillOverrides":{}}}' \
+    > "$REPO/global/profiles.json"
+  make_stub rtk; make_stub plannotator; fake_angular_skill; stub_gh_tokens
+  stub_claude '[]' '[]'
+  local out; out="$(GH_TOKEN='' run_install 2>&1)"
+  assert_contains "$out" "compte gh absent non connecté"
+  assert_contains "$(calls)" "claude-stub jeton s@m=aucun"
 }
 
 # Faux brew : journalise l'appel ; « brew install shfmt » pose un shfmt récent dans les stubs.

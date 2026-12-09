@@ -139,10 +139,24 @@ enabled_plugin_ids() {
   } | sort -u
 }
 
+# Jeton gh du compte du premier profil qui active le plugin $1 (a@m), ou un plugin de la marketplace $1 (@m) :
+# les dépôts privés d'un profil (softwarevidal pour vidal) ne se clonent qu'avec son compte. Vide si aucun profil.
+profile_token() {
+  local profiles="$REPO_ROOT/global/profiles.json" account
+  [[ -f "$profiles" ]] || return 0
+  account="$(jq -r --arg id "$1" '[.[] | select(.enabledPlugins | to_entries | any(.value == true
+    and (.key == $id or (($id | startswith("@")) and (.key | endswith($id))))))
+    | .account // empty][0] // empty' "$profiles")"
+  [[ -n "$account" ]] || return 0
+  # Repli sur le jeton de session : un plugin public du profil s'installe quand même.
+  gh auth token --user "$account" 2>/dev/null ||
+    log warn "compte gh $account non connecté (gh auth login) : $1 s'installe avec le jeton de la session" >&2
+}
+
 # Ajoute les marketplaces de extraKnownMarketplaces, puis installe les plugins
-# activés (enabledPlugins à true) qui ne le sont pas encore.
+# activés (enabledPlugins à true) qui ne le sont pas encore, avec le jeton de leur profil.
 ensure_plugins() {
-  local settings="$CLAUDE_HOME/settings.json" known installed name src id
+  local settings="$CLAUDE_HOME/settings.json" known installed name src id token
   if ! command -v claude >/dev/null 2>&1; then
     log warn "claude absent : plugins non installés"
     return 0
@@ -153,7 +167,8 @@ ensure_plugins() {
       log ok "marketplace $name"
     elif [[ -z "$src" ]]; then
       log warn "marketplace $name : source non gérée"
-    elif bounded claude plugin marketplace add "$src" </dev/null; then
+    elif token="$(profile_token "@$name")" &&
+      GH_TOKEN="${token:-${GH_TOKEN:-}}" bounded claude plugin marketplace add "$src" </dev/null; then
       log installed "marketplace $name"
     else
       log warn "échec de l'ajout de la marketplace $name"
@@ -165,7 +180,8 @@ ensure_plugins() {
   while IFS= read -r id; do
     if grep -qxF -- "$id" <<<"$installed"; then
       log ok "plugin $id"
-    elif bounded claude plugin install "$id" --scope user </dev/null; then
+    elif token="$(profile_token "$id")" &&
+      GH_TOKEN="${token:-${GH_TOKEN:-}}" bounded claude plugin install "$id" --scope user </dev/null; then
       log installed "plugin $id"
     else
       log warn "échec de l'installation du plugin $id"

@@ -153,7 +153,6 @@
     "caveman-mode-short-answers@anthropic-plugin-directory": true,
     "claude-md-management@anthropic-plugin-directory": false,
     "claude-md-management@claude-plugins-official": true,
-    "jk@harnais": true,
     "context7@claude-plugins-official": true,
     "humanizer@harnais": true,
     "jdtls-lsp@claude-plugins-official": true,
