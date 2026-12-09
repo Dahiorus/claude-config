@@ -33,14 +33,8 @@ Mis à jour le 2026-12-09.
    l'envoi sans passage récent. Hors périmètre (spec `2026-11-20-rappel-humanizer`) : texte publié par le MCP GitHub,
    commande cachée (variable, alias, `eval`), message de commit poussé sans force, option d'écriture après un `|`,
    `;` ou `&` entre guillemets (lecture par motif : passer à l'arbre shfmt de main-guard).
-6. **`/pr list toutes` limité à 30 PR** : `gh pr list` s'arrête à 30 par défaut ; passer `-L 100` pour
-   `--state all` et `--state closed` (`global/skills/pr/SKILL.md`). (mémoire du projet)
-7. **Jamais `git stash` pour voir un test rouge** : le brief de `sdd-implementer` et de `bug-worker`, et le rôle de
-   contrôleur de `feature` et `bugfix`, disent d'utiliser `git checkout <rév> -- <fichiers>` (puis remettre) ou un
-   worktree sur `main`, comme l'`AGENTS.md` du projet s'il le demande. `git stash` échoue sur les fichiers en
-   intention d'ajout et met de côté un test déjà suivi. (leçon d'une session d'un autre projet, revenue sur
-   plusieurs de ses PR)
-   Le rouge par mutation de `bugfix` (issue de couverture) restaure déjà le code par `git checkout`, sans `git stash`.
+7. ~~**Jamais `git stash` pour voir un test rouge**~~ Fait : `sdd-implementer` (mutation, ni `git checkout` ni
+   `git stash`), contrôleur de `feature`, `bugfix` étape 4 (que suit `bug-worker`).
 8. ~~**Collecte des leçons sans règle qui grossit** (audit de `lecons.md` et du `CLAUDE.md`, 2026-11-21) : sur ~135
    leçons, ~35 % sont ponctuelles, ~20 % déjà couvertes, et 8 groupes de frictions sur 10 sont revenus malgré leur
    règle. À faire avec `/feature` (touche `merge.md` étape 2, `lessons-extractor`, `tests/`) : étiquette `méca`,
@@ -72,10 +66,6 @@ Mis à jour le 2026-12-09.
     par un essai GitHub (`merge-async` accepte-t-il ce cas ?). Il ajoute un garde (toujours sur `<headRefName>` une
     minute après `MERGED` : ne pas supprimer la branche, signaler la PR suivante) ou restreint la condition, avec
     l'item corrigé.
-11. **Hook humanizer : deux écritures d'API de relecture non vues** (`global/humanizer-hook.sh`) : `gh api -X put`
-    en minuscules (`API_WRITE` ne lit que `POST|PUT`, à vérifier : `gh` accepte-t-il la casse ?) et
-    `-X PUT …/reviews/<id>/dismissals -f message=…`, qui publie du texte sans contrôle (`API_PATH` ne connaît pas
-    `/dismissals`). Chaque garde reçoit son test qui échoue avant le correctif. (Hors périmètre de #187, relecture)
 12. ~~**Nettoyer les worktrees oubliés** (agent, skill ou plugin) : ceux de Herdr et des projets. Un worktree se
     supprime quand trois conditions sont réunies : aucun changement depuis 7 jours, contenu identique à la PR
     associée, PR mergée sur main. Aujourd'hui, seul `/pr merge` (`merge.md`, « Nettoyage des branches ») retire
@@ -127,13 +117,6 @@ Mis à jour le 2026-12-09.
     du shell passe le test des skills ; fermer en comparant `gh api user --jq .login` au compte. (spec
     2026-11-18-jeton-session-skills, R7)~~ Fait : `profile.sh require-token` (spec 2026-11-18-jeton-session-skills,
     R8).
-12. **Jeton d'un `cd` annulé** : un `cd` hors des répertoires de travail est annulé par Claude Code, mais
-    `cwd_changed` (`profile.sh`) a déjà posé le jeton du dossier cible ; `gh` hors skills part avec le mauvais
-    compte. Les skills sont gardés par `require-token`. (recette de feat/jeton-session, R-1) Reste après le
-    correctif de `fix/profile-cwd-reset` (un dossier hors dépôt, `/tmp` ou scratchpad, garde le compte du dossier
-    quitté) : le `cd` annulé vers un dépôt, d'un autre profil ou sans profil, laisse son jeton au retour
-    (`shortcut:` de `cwd_changed`). Gardé aussi (décision de la PR #160) : un `cd` qui tient d'un dossier hors
-    dépôt vers un autre, ajouté par `/add-dir`, vide le jeton, l'ancien dossier n'ayant pas de compte.
 13. **Divergences de `pr-risk` à reporter dans harnais** : la copie locale (softwarevidal/harnais@36c6033) garde le
     compte gh du profil (`require-token` avant la recherche de son commentaire), la vérification de chaque danger
     dans le code (§ 5), le `rm -f` du fichier avant d'écrire le commentaire (§ 7) et un commentaire en français
@@ -141,10 +124,10 @@ Mis à jour le 2026-12-09.
     passage n'a pas été rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
     Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
     relecture humaine. (relecture de cette PR)
-14. **Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle », et
-    `agents/bug-worker.md`) : repris tels quels d'un autre projet. À généraliser en « dossiers ignorés par git dont
-    les tests ont besoin », et à vérifier que la copie depuis le dépôt principal n'est pas refusée dans le
-    worktree. (reliquat de cette PR)
+14. **Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle »,
+    `agents/bug-worker.md` et `agents/sdd-implementer.md`) : repris tels quels d'un autre projet. À généraliser en
+    « dossiers ignorés par git dont les tests ont besoin », et à vérifier que la copie depuis le dépôt principal
+    n'est pas refusée dans le worktree. (reliquat de cette PR)
 15. **Règle `pr-risk` de `feature` (« Dosage des reviews »), reçue d'un autre projet par `/notify`** : appliquée telle
     quelle, avec trois écarts à la grille. ~~Vocabulaire d'un projet PHP/SQL (« docblock », « alias », « schéma
     SQL ») à généraliser~~ : c'est celui de `pr-reviewer`, `sdd-final-reviewer` et `pr/review.md`, gardé ; « le dire
@@ -171,13 +154,6 @@ Mis à jour le 2026-12-09.
     `Not read:`) : à revérifier à chaque montée de version du plugin, sinon faux « non lancé ». (reliquat de #188)~~
     Fait : `test_external_controls_keep_end_markers` lit le skill `pr-risk` et le cache de ponytail, vérifié au
     lancement des tests. (#190)
-20. **Issues Sonar : suites hors périmètre** de `/pr comments` : security hotspots ;
-    SonarQube Server (autre que Cloud) ; compteur de la statusline. (hors périmètre de la spec
-    `2026-11-24-pr-comments-sonar-design.md`)
-21. **Recette réelle des issues Sonar : correctif poussé sans réponse, statut `accept` posé dans Sonar.** Jouée en
-    partie sur renoshield PR 324 (lecture des issues, doublon review/comments trouvé et corrigé) ; ces deux étapes
-    n'ont pas été confirmées. À rejouer au premier `/pr <n°> comments` sur une PR de soi analysée par Sonar. (recette
-    de la PR des issues Sonar)
 22. **`Recommended:` désigné par sa lettre dans les `:::question`** : Plannotator ne reconnaît que le libellé entier
     du choix (skill `plannotator`, « Asking the reviewer questions ») ; « Recommended: A. » s'affiche comme une
     option de plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter
@@ -194,55 +170,20 @@ Mis à jour le 2026-12-09.
     le transcript prend alors le relais.~~ (PR du passage noté à l'appel du skill)
     Fait : `agent_id` et `agent_type` présents dans l'entrée d'un appel `Skill` de sous-agent (sondage du 30/11,
     spec `2026-11-30-humanizer-writer-design.md`).
-25. **Sorties Bash : 43 % de la croissance de contexte** (analyse du 30/11, sessions du 25 au 30/11) : `cat`, `grep`,
-    `sed -n`, `gh pr view` et `git diff` pèsent 4,35 M tokens sur 10,2 M. Pistes : `Read` avec plage, `LSP` ou agent
-    `Explore` à la place de `cat` et `sed -n` ; `gh … --json` avec `--jq` ; `git diff --stat` d'abord ; hook
-    PreToolUse qui avertit, sans refuser, sur un `cat` ou un `sed -n` de plus de 300 lignes. (hors périmètre de la
-    spec `2026-11-30-humanizer-writer-design.md`, défaut ancien)
-    En cours : plafond `BASH_MAX_OUTPUT_LENGTH` à 12 000 (spec `2026-12-01-sorties-bash-read-design.md`), gain net à
-    mesurer une semaine après le merge (`mesure2.py`, dans le dossier de suivi non versionné
-    `.superpowers/sdd/2026-12-01-sorties-bash-read/`) avant de rayer ce point. Fichier de skill lu par un agent qui
-    dépasse 12 000 caractères (`pr/comments.md` en est à 11 226) : écrire « avec `Read` » dans ces agents
-    (`pr-reviewer`, `sdd-final-reviewer`, `frontend-reviewer`). (review non retenue de la PR du plafond, M3 option b)
-26. **Relectures après compaction : 9 % de la croissance de contexte** : une même spec relue 16 fois (185 k tokens),
-    `pr/review.md` 11 fois. Pistes : résumé court de la spec relu après compaction (comme `progress.md`), consignes
-    de compaction (à vérifier dans la doc de Claude Code), `pr/review.md` allégé (~4 k, cas rares à part), signal au
-    deuxième compactage. Remesurer avec la même méthode pour chiffrer le gain de `humanizer-writer`. (hors périmètre
-    de la spec `2026-11-30-humanizer-writer-design.md`, défaut ancien)
+25. **Sorties Bash : 43 % de la croissance de contexte** (analyse du 30/11) : plafond `BASH_MAX_OUTPUT_LENGTH` à
+    12 000 posé (#202). Reste : mesurer le gain net (`mesure2.py`, dossier de suivi non versionné
+    `.superpowers/sdd/2026-12-01-sorties-bash-read/`), dû depuis le 2026-12-09, puis rayer ce point. Retiré : « avec
+    `Read` » dans les agents de review, aucun ne lit un fichier de skill de plus de 12 000 caractères.
 27. ~~**Hook humanizer : un passage noté couvre toute la session** (`global/humanizer-hook.sh`) : la marque est unique
     par session et sans lien avec le fichier réécrit. Un seul passage, de l'agent `humanizer-writer` ou du skill
     direct, laisse partir les textes publiés ensuite sans qu'ils soient passés. Piste : noter le chemin du fichier
     réécrit et le comparer à `--body-file` ou `--input`. (#201, review non retenue de la PR `humanizer-writer`, R2)~~
     Fait : fichier publié lié à son passage (#201).
-28. **Lignes courtes laissées par un repli à 120 colonnes** (`tests/test_rules.sh`) : un repli au milieu d'un
-    paragraphe laisse une ligne de moins de 40 colonnes suivie d'une ligne de la même phrase, sans effet au rendu.
-    Piste : un `md_short_lines` sur les lignes ajoutées, comme `md_long_lines` (hors listes, tableaux, blocs de
-    code), branché dans `test_branch_respects_rules`. (leçons des PR `grille-qualite` et `humanizer-writer`)
 29. ~~**Liens orphelins vers un worktree supprimé** (`lib/links.sh`, `remove_orphan_links`) : `install` lancé dans un
     worktree relie `~/.claude` à son `global/` ; une fois le worktree supprimé, un lien dont la source a aussi
     disparu du dépôt principal pointe hors du `REPO_ROOT` courant et n'est pas retiré. Le retrait reste borné à
     `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)~~ Fait :
     cibles sous `<racine>.worktrees/*/global/` et `<racine>/.claude/worktrees/*/global/` reconnues.
-30. **Hook humanizer : fichier réécrit à la main après son passage** (`global/humanizer-hook.sh`, `file_passed`) : le
-    passage est lié au chemin, pas au contenu ; un fichier modifié après son passage se publie encore. Une empreinte
-    du contenu casserait `pr/review.md`, qui ajoute un bloc `suggestion` après le passage. Piste : empreinte prise
-    hors des blocs `suggestion`, si un cas réel le demande. Annuler le passage sur Write ou Edit de la session,
-    essayé, est écarté : la correction d'un sens inversé après relecture et la réparation d'un JSON invalide
-    (`pr/review.md`) imposeraient un nouveau passage, qui peut réinverser le sens. Pertinence : rare, gêne (texte
-    non relu publié), correctif moyen. (hors périmètre de la spec `2026-12-08-humanizer-fichier-passe-design.md`,
-    `shortcut:`)
-31. **Hooks du plugin graphify non éprouvés** : leurs hooks `PreToolUse` (Bash, Grep, Read, Glob) lancent `uvx` à
-    chaque appel, jusqu'à 10 s. Mesuré (`uvx` en cache) : ~80 ms par appel, sans sortie hors d'un projet à graphe ;
-    dans un projet à graphe, Bash et Grep reçoivent un `additionalContext` qui ne réécrit pas la commande. Pas
-    vérifié : le premier appel d'une version de `graphifyy` (téléchargement), l'interaction en session avec le hook
-    rtk et avec la navigation LSP, ni ce que `/graphify` envoie au modèle pour les documents, PDF et images d'un
-    projet Vidal. Piste : désactiver les hooks ou borner le plugin au profil perso si l'un de ces points gêne.
-    (PR `chores/add-graphify`)
-32. **Recette contre la maquette jamais jouée en vrai** (`global/skills/pr/recette.md` étapes 1 et 3,
-    `global/agents/recette-runner.md`) : la capture de chaque état et la planche lue avec Read ne sont vérifiées que
-    par une recette à blanc. Piste : rejouer `/pr recette` à la prochaine PR frontend dont la spec renvoie à une
-    planche, et vérifier que le runner ouvre la planche et capture chaque état. Pertinence : utile, ne bloque rien,
-    un runner qui n'ouvre pas la planche se verrait au premier usage. (PR `chore/regles-rouge-maquette`, recette)
 33. **Hook humanizer : faux refus d'un Bash local qui cite un point de publication** (`global/humanizer-hook.sh`) :
     un heredoc vers le scratchpad ou le dossier de suivi qui contient `gh pr comment … --body-file` avec un chemin
     en backticks est lu comme une publication et refusé. Contournement : Write, ou `# humanizer: sans objet` en fin
@@ -250,11 +191,3 @@ Mis à jour le 2026-12-09.
     main-guard pour ne lire que les commandes exécutées, avec un test qui échoue avant le correctif (heredoc qui
     cite `gh pr comment --body-file` entre backticks → silence) et un autre qui garde le refus d'un vrai
     `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)
-34. **Garde : toute phrase de garde annoncée figée par un plan a son `assert_contains`** (`tests/test_skills.sh`,
-    `tests/test_rules.sh`) : trois PR de suite, une phrase que le plan disait figée n'avait pas d'assert (mutation :
-    0 FAIL), vue seulement en review Opus. Les plans notent « Figé en Task N » sans citer la phrase : un test ne
-    peut pas la retrouver. Piste : la règle de `feature` fait écrire `Figé : « <fragment> » (Task N)`, et un test
-    vérifie que chaque fragment cité par les plans de la branche apparaît dans un `assert_contains` de `tests/`
-    (anciens plans exclus). Une fois la garde en place, retirer de `global/skills/feature/SKILL.md` la phrase « Une
-    phrase de consigne dont dépend la sûreté d'une garde (repli, refus) reçoit son `assert_contains` dans le plan »
-    et la reporter dans `bugfix`. Pertinence : utile, gêne (un tour de review), correctif moyen. (PR 231, leçons)
