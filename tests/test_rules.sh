@@ -138,7 +138,7 @@ test_controls_define_final_verdict_line() {
   local f
   for f in global/agents/sdd-final-reviewer.md global/agents/frontend-reviewer.md \
     global/agents/spec-yagni-checker.md global/agents/sdd-task-reviewer.md \
-    global/agents/convergence-checker.md global/skills/ddd/SKILL.md; do
+    global/agents/convergence-checker.md global/agents/derive-checker.md global/skills/ddd/SKILL.md; do
     { grep -qi 'dernière ligne' "$REPO_SRC/$f" && grep -q '`Verdict : ' "$REPO_SRC/$f"; } ||
       fail "$f : pas de ligne Verdict finale"
   done
@@ -216,4 +216,34 @@ test_pipes_to_script_reports_each_form() {
   printf '%s\n' "jq x $p bash h.sh" "jq x \\" "  $p PATH=y \"\$BASH\" h.sh" "jq x $p" "  python3 h.py" \
     "x $p$p bash h.sh" > "$f"
   assert_eq "$(pipes_to_script "$f")" "$(printf '%s\n' "$f:1" "$f:2" "$f:4")" "pipes vers un script"
+}
+
+# Gardes du rapport de dérive : ce que l'agent ne compte pas comme dérive (spec 2026-12-09-derive-doc-code, R2-R4).
+test_derive_checker_states_its_rules() {
+  local f="$REPO_SRC/global/agents/derive-checker.md" t
+  [[ -f "$f" ]] || fail "derive-checker.md absent"
+  t="$(cat "$f")"
+  assert_contains "$t" 'model: sonnet'
+  assert_contains "$t" 'disallowedTools: Edit, Write, NotebookEdit'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$t" 'git -C <racine> grep -n --untracked'
+  assert_contains "$t" 'Une consigne de comportement'
+  assert_contains "$t" "n'est jamais un nom introuvable"
+  assert_contains "$t" "Un chemin hors du dépôt"
+  assert_contains "$t" "Sans preuve, ce n'est pas une dérive"
+  assert_contains "$t" 'même si son équivalent existe ailleurs'
+  assert_contains "$t" 'Dans un glossaire, une cellule « Dans le code » vide'
+  assert_contains "$t" 'dans tous les documents de la liste'
+  # shellcheck disable=SC2016
+  assert_contains "$t" 'Relis chaque `fichier:ligne` cité avant de le rendre'
+  # shellcheck disable=SC2016
+  assert_contains "$t" '`<catégorie> | <document>:<ligne> |'
+  assert_contains "$t" "Un point d'entrée hors des dossiers cités n'est pas lu"
+  local c
+  for c in 'fonction absente' 'modèle incomplet' 'valeur codée en dur' "divergence d'architecture" \
+    'nom introuvable' 'logique non documentée'; do
+    assert_contains "${t,,}" "$c"
+  done
+  # shellcheck disable=SC2016
+  assert_contains "$t" '`Verdict : aucune dérive`'
 }

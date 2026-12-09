@@ -210,3 +210,22 @@ test_review_remarks_carry_relevance() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/agents/humanizer-writer.md")" 'Une ligne `Pertinence : …` reste aussi telle quelle.'
 }
+
+# Gardes du skill derive (spec 2026-12-09-derive-doc-code, R1, R6-R9).
+test_derive_skill_states_its_guards() {
+  local f="$REPO_SRC/global/skills/derive/SKILL.md" t p
+  [[ -f "$f" ]] || fail "derive/SKILL.md absent"
+  t="$(cat "$f")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  for p in 'name: derive' 'templates/' 'glossaire que désigne le skill `ddd`' \
+    'Hors dépôt git, ou aucun document' '`CLAUDE.md` « global » versionné' 'arbre modifié' \
+    'derive-checker' 'modèle **Sonnet**' 'Plus de 10 documents' 'sans accord, rien ne part' \
+    'relancée une fois' 'jamais « aucune dérive »' "Rien de ce qui concorde n'apparaît" \
+    "ne compte qu'une fois" 'sans proposition' '« Corrections »' 'doc ou code à aligner' \
+    "Sans réponse, rien n'est écrit" 'tous lancés dans un même message' \
+    "L'agent du projet de même nom prime" 'Brief, rien de la conversation' 'Aucune dérive : ' \
+    'lesquelles ? D1, D3' "Le code lu est l'arbre de travail" 'rapport de dérive du <date>' \
+    "dans l'ordre de \`git ls-files\`"; do
+    assert_contains "$t" "$p"
+  done
+}
