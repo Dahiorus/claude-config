@@ -75,6 +75,27 @@ test_humanizer_deny_names_cause() {
   assert_contains "$(reason 'gh pr create --body-file f')" "précède le dernier message"
 }
 
+# Le corps d'un heredoc est du texte : un point de publication qu'il cite ne publie rien. La ligne qui ouvre le heredoc
+# et celles qui suivent sa fin restent lues.
+test_humanizer_heredoc_body_not_read_as_command() {
+  transcript "$(t_prompt a)"
+  local cite=$'- le hook refuse un `gh api repos/o/r/pulls/1/comments --input $F`\n- et `gh pr create --body-file f`'
+  assert_eq "$(decision "cat >>/tmp/lecons.md <<'EOF'"$'\n'"$cite"$'\nEOF')" "silence" "heredoc entre apostrophes"
+  assert_eq "$(decision "cat >/tmp/x.md <<EOF"$'\n'"$cite"$'\nEOF\necho fin')" "silence" "heredoc nu, ligne après"
+  assert_eq "$(decision $'cat >/tmp/x.md <<-"EOF"\n\tgh pr create --body-file f\n\tEOF')" "silence" "<<- et tabulations"
+  assert_eq "$(decision $'cat >/tmp/x.md <<-EOF\n\tx\n\tEOF\ngh pr create --body-file f')" "deny" \
+    "publication après la fin d'un <<-"
+  assert_eq "$(decision $'gh api repos/o/r/issues/1/comments --input - <<\'EOF\'\n{"body":"x"}\nEOF')" "deny" \
+    "la ligne qui ouvre le heredoc publie"
+  assert_eq "$(decision $'cat >/tmp/x.md <<EOF\nx\nEOF\ngh pr create --body-file /tmp/x.md')" "deny" \
+    "publication après la fin du heredoc"
+  assert_eq "$(decision $'cat <<<"x"\ngh pr create --body-file f')" "deny" "<<< n'ouvre pas de heredoc"
+  assert_eq "$(decision $'grep -n \'<<EOF\' x.sh\ngh pr create --body-file f')" "deny" \
+    "<<EOF cité sans heredoc : la suite reste lue"
+  assert_eq "$(decision $'cat <<END-OF >f\nx\nEND-OF\ngh pr create --body-file f')" "deny" \
+    "délimiteur avec tiret : la suite reste lue"
+}
+
 test_humanizer_deny_without_passage_names_published_file() {   # le JSON publié, pas les .md qui le composent
   transcript "$(t_prompt a)"
   assert_contains "$(reason 'gh api repos/o/r/pulls/1/reviews --input /tmp/review.json')" \
