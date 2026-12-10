@@ -27,6 +27,8 @@ plugins_without_bump() {  # <dépôt> <base>
 
 # Fichiers de consignes au-delà de leur budget de lignes. Le budget ne se relève pas pour faire passer une règle :
 # une règle ajoutée en retire ou en déplace une autre. Il se baisse à la main quand le fichier rétrécit.
+# Exception : global/CLAUDE.md compte les 4 lignes de la section « # graphify » que `graphify install` écrit et
+# réécrit ; le budget redescend de 4 si graphify est désinstallé.
 line_budget_overruns() {  # <dépôt>
   local f budget lines
   while read -r f budget; do
@@ -34,7 +36,7 @@ line_budget_overruns() {  # <dépôt>
     lines="$(wc -l <"$1/$f")"
     (( lines <= budget )) || echo "$f : $lines lignes, budget $budget"
   done <<<"CLAUDE.md 71
-global/CLAUDE.md 26"
+global/CLAUDE.md 30"
 }
 
 rules_repo() {
@@ -103,15 +105,15 @@ test_line_budget_overruns_names_each_file() {
   local repo="$SANDBOX/budget"
   mkdir -p "$repo/global"
   seq 71 >"$repo/CLAUDE.md"
-  seq 26 >"$repo/global/CLAUDE.md"
+  seq 30 >"$repo/global/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" "" "fichiers au budget"
   seq 72 >"$repo/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" "CLAUDE.md : 72 lignes, budget 71" "CLAUDE.md au-delà"
-  seq 27 >"$repo/global/CLAUDE.md"
+  seq 31 >"$repo/global/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" \
-    "$(printf 'CLAUDE.md : 72 lignes, budget 71\nglobal/CLAUDE.md : 27 lignes, budget 26')" "les deux au-delà"
+    "$(printf 'CLAUDE.md : 72 lignes, budget 71\nglobal/CLAUDE.md : 31 lignes, budget 30')" "les deux au-delà"
   seq 71 >"$repo/CLAUDE.md"
-  assert_eq "$(line_budget_overruns "$repo")" "global/CLAUDE.md : 27 lignes, budget 26" "global/CLAUDE.md au-delà"
+  assert_eq "$(line_budget_overruns "$repo")" "global/CLAUDE.md : 31 lignes, budget 30" "global/CLAUDE.md au-delà"
   rm "$repo/CLAUDE.md"
   assert_contains "$(line_budget_overruns "$repo")" "CLAUDE.md : absent" "fichier absent"
 }

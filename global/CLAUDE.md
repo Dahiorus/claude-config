@@ -24,3 +24,7 @@ already reversed a meaning), then publish the rewritten file. Keep code, command
 Les skills de `~/.claude/skills` et la grille `~/.claude/grille-qualite.md` viennent du dépôt `claude-config`. Depuis un
 autre projet, ne pas les modifier : envoyer le diff proposé par `/notify claude-config`, la session `claude-config`
 l'applique dans sa PR. Modification déjà faite : `/notify claude-config` au minimum, avec les fichiers et le diff.
+
+# graphify
+- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
