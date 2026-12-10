@@ -74,14 +74,21 @@ hors de la session, qui ne reçoit que les remarques.
    doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
    fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée), plus en option `startLine` et `suggestion`,
    la correction proposée (code qui remplace les lignes `startLine` à `line`, côté `RIGHT`, dans un hunk, et qui
-   suffit seul). `texte` est exhaustif, car l'auteur le passe souvent à sa propre session Claude : ligne de pertinence,
+   suffit seul ; `startLine` obligatoire avec `suggestion`, `startLine` < `line`, bords ancrés : le bloc commence et
+   finit par les lignes `startLine` et `line` du fichier, inchangées). `texte` est exhaustif, car l'auteur le passe
+   souvent à sa propre session Claude : ligne de pertinence,
    problème et preuve (constatée ou déduite du code, dit tel quel), correction complète avec son code (tous les
    endroits à changer), test qui la prouve ou effet sur les tests existants.
 3. Criticité : skill `pr-risk` sur la PR, invoqué par la session (il tourne dans son propre agent ; depuis un sous-agent, son fork ne publie rien), qui publie (ou met à jour) son
    commentaire de risque : niveau, nombre de relectures humaines, dangers à vérifier. Son brief dit de publier sans
    demander, comme dans `push.md` (étape 4). Sautée dans la suite sans relecture humaine de `push.md`, qui l'a déjà
    jouée sur ce SHA : le rapport reprend son verdict.
-4. Publier au plus une review, jamais `REQUEST_CHANGES`. Remarques nouvelles → une review `COMMENT` :
+4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session écrit la
+   liste de l'agent dans un fichier du scratchpad et lance
+   `bash ~/.claude/skills/pr/suggestions.sh <fichier> <headRefOid>` dans l'arbre de la PR (SHA absent de l'arbre :
+   `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas et
+   écrit `<path>:<line> : <raison>` sur stderr. Elle publie à partir de sa sortie ; code non nul → s'arrêter et
+   rapporter. Remarques nouvelles → une review `COMMENT` :
    `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <fichier>` avec `event: "COMMENT"`, un `body` de synthèse
    (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter), et un `comments` par remarque
    (`path`, `line` et `side` de la remarque), en français, préfixé du gitmoji de sa nature (🐛 bug,
@@ -93,14 +100,17 @@ hors de la session, qui ne reçoit que les remarques.
    contenu. Fichier rendu par l'agent : `jq empty <fichier>` avant `gh api` ; JSON invalide → réparer l'échappement
    ou le guillemet cassé, sans nouveau passage.
    - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion `, mis après le passage par
-     l'agent et jamais réécrit (clôture de quatre accents graves si le code en contient trois) ; avec
-     `startLine`, ajouter `start_line` et `start_side: "RIGHT"`. La relecture ne l'applique pas : l'auteur de la PR
-     le prend (« Commit suggestion ») ou non. Remarque reportée dans le `body` : ni bloc `suggestion` ni
-     `start_line`, le code de la correction va dans son texte en bloc de code.
+     l'agent et jamais réécrit (clôture de quatre accents graves si le code en contient trois) ; pour
+     toute remarque qui garde `startLine` et reste en commentaire en ligne, bloc ou non,
+     ajouter `start_line` et `start_side: "RIGHT"`.
+     La relecture ne l'applique pas : l'auteur de la PR le prend (« Commit suggestion »)
+     ou non. Remarque reportée dans le `body` : ni bloc `suggestion` ni `start_line`,
+     le code de la correction va dans son texte en bloc de code.
 
    Ligne hors des hunks du diff publié (`gh pr diff <n°> | grep ^@@`, pas le HEAD local, qui peut avoir un commit
    non poussé : plages `+c,d` pour `RIGHT`, `-a,b` pour `LEFT` ; une seule suffit pour que GitHub refuse toute la
-   review, 422) → dans le `body`, avec `fichier:ligne` et le même préfixe.
+   review, 422) → dans le `body`, avec `fichier:ligne` et le même préfixe. `startLine` hors du hunk de `line` :
+   remarque reportée dans le `body`, comme une `line` hors hunk.
    Aucune remarque nouvelle → `APPROVE` seulement si la PR est d'un autre, que soi est relecteur demandé
    (`gh pr view <n°> --json reviewRequests` : son login, ou une équipe dont il est membre,
    `gh api orgs/<org>/teams/<slug>/memberships/<soi>` qui répond `active`) et qu'aucune remarque bloquante de soi
@@ -113,7 +123,8 @@ hors de la session, qui ne reçoit que les remarques.
    listées dans le rapport, chacune marquée « corrigée, fil à résoudre » ou « toujours là ».
 5. Rapport : verdict de `pr-risk` (niveau, relectures, dangers), lien de la review, remarques par gravité ; aussi le
    périmètre relu (depuis `<sha court>` ou complet), le ticket lu ou non (avec la raison), les exigences non
-   vérifiables, le nombre de remarques écartées comme déjà faites, et ce qui a
+   vérifiables, le nombre de remarques écartées comme déjà faites, les
+   corrections proposées retirées (`path:line`, raison), et ce qui a
    été publié (review, approbation ou rien, avec la raison). Toujours, même avec des remarques nouvelles : les
    bloquantes de soi encore ouvertes, chacune avec son lien (`url` du fil ; hors fil, celui de la review) et marquée
    « corrigée, fil à résoudre » ou « toujours là » ; aucune → « aucun fil à résoudre ». La relecture ne résout

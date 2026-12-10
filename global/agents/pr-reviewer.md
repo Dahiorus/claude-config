@@ -59,9 +59,12 @@ Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/s
    code, dit tel quel. La correction complète (chaque fichier et ligne à changer, autres occurrences trouvées par
    grep, code à écrire en bloc de code avec son langage), puis le test qui la prouve, ou son effet sur les tests
    existants (« le test X reste vert »). Remarque `question` : la question et ce qui permettrait de trancher.
-   En option, `suggestion` : le code qui remplace les lignes `startLine` (absent : `line`) à `line` du nouveau
-   fichier, indentation comprise, lignes inchangées de la plage recopiées telles quelles. Seulement si `side`
-   vaut `RIGHT`, `inDiff` est vrai, toutes ces lignes sont dans un même hunk, et le remplacement suffit seul
+   En option, `suggestion` : le code qui remplace les lignes `startLine` à `line` du nouveau fichier, indentation
+   comprise, seulement avec `startLine` < `line`. Bords ancrés : la première et la dernière ligne du bloc
+   recopient telles quelles les lignes `startLine` et `line` du fichier, inchangées ; la plage s'étend donc d'une
+   ligne inchangée de chaque côté de ce qui change, et sans ancre dans le hunk, pas de `suggestion`. La session
+   vérifie la plage par `suggestions.sh` (`review.md`, étape 4) et retire le bloc qui ne tient pas. Seulement si
+   `side` vaut `RIGHT`, `inDiff` est vrai, toutes ces lignes sont dans un même hunk, et le remplacement suffit seul
    (aucun autre fichier ni ligne à changer). Il respecte les limites du projet relu (colonnes max du CLAUDE.md
    ou de l'AGENTS.md du dépôt) : appliqué, il est commité tel quel. Le `texte` garde le code de la correction
    même avec une `suggestion`. L'auteur de la PR choisit de l'appliquer ou non.

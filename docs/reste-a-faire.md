@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-09.
+Mis à jour le 2026-12-10.
 
 ## Features
 
@@ -196,3 +196,13 @@ Mis à jour le 2026-12-09.
     repointer une PR du dessus d'une branche supprimée ailleurs que par `/pr merge` ; rebaser d'office la PR
     repointée ; PR du dessus dans un fork ; branches des PR intégrées puis fermées que `delete_branch_on_merge` ne
     supprime pas (défaut ancien, la branche reste). Pertinence : rare, gêne, correctif moyen. (PR 234, revues)
+35. ~~**Plage des suggestions multi-lignes de `/pr review` non vérifiée** (`global/skills/pr/review.md` l. 75-76 et
+    95-99, `global/agents/pr-reviewer.md` l. 62) : un bloc `suggestion` de `start_line` à `line` a été publié sans la
+    première ligne de sa plage ; appliqué, il supprimait une ligne de spec. Deuxième récidive malgré les deux phrases.
+    Garde attendue (script ou étape de `review.md`, avant `gh api`) : comparer la première et la dernière ligne de la
+    suggestion à `sed -n '<start>,<line>p'` du fichier de la PR, et refuser la suggestion en cas d'écart (la passer
+    dans le texte). Une fois la garde en place, réduire la phrase de `pr-reviewer.md` à un renvoi. Pertinence :
+    utile, risque de perte de ligne chez l'auteur, correctif petit. (MtgCollection PR 200, `/notify`)~~
+    Fait : bords ancrés et `global/skills/pr/suggestions.sh`, appelé à l'étape 4 de `review.md`. Hors périmètre (spec
+    `2026-12-10-plage-suggestions-design.md` § 6) : réparer la plage d'office, correction côté `LEFT`, autres outils
+    qui publient des lignes (`comments.md`, Sonar).
