@@ -185,13 +185,14 @@ Mis à jour le 2026-12-10.
     disparu du dépôt principal pointe hors du `REPO_ROOT` courant et n'est pas retiré. Le retrait reste borné à
     `$REPO_ROOT/global/` pour ne pas toucher aux liens d'autres dépôts. (#214 ; #197, review ponytail M2)~~ Fait :
     cibles sous `<racine>.worktrees/*/global/` et `<racine>/.claude/worktrees/*/global/` reconnues.
-33. **Hook humanizer : faux refus d'un Bash local qui cite un point de publication** (`global/humanizer-hook.sh`) :
+33. ~~**Hook humanizer : faux refus d'un Bash local qui cite un point de publication** (`global/humanizer-hook.sh`) :
     un heredoc vers le scratchpad ou le dossier de suivi qui contient `gh pr comment … --body-file` avec un chemin
     en backticks est lu comme une publication et refusé. Contournement : Write, ou `# humanizer: sans objet` en fin
     d'appel. Limite déjà notée en `shortcut:` en tête du hook, sans test. Piste : passer à l'arbre `shfmt` de
     main-guard pour ne lire que les commandes exécutées, avec un test qui échoue avant le correctif (heredoc qui
     cite `gh pr comment --body-file` entre backticks → silence) et un autre qui garde le refus d'un vrai
-    `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)
+    `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)~~
+    Fait : le corps d'un heredoc n'est plus lu, sa ligne d'ouverture et les lignes après sa fin le restent.
 34. **PR du dessus hors de `/pr merge`** (hors périmètre de la spec `2026-12-09-repointer-pr-suivante-design`) :
     repointer une PR du dessus d'une branche supprimée ailleurs que par `/pr merge` ; rebaser d'office la PR
     repointée ; PR du dessus dans un fork ; branches des PR intégrées puis fermées que `delete_branch_on_merge` ne

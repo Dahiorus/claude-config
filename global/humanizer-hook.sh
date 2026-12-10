@@ -4,8 +4,8 @@
 # si le skill humanizer:humanizer n'est pas passé (par la session ou l'agent humanizer-writer) depuis le dernier
 # message tapé par l'utilisateur, et si un fichier publié n'a pas eu son propre passage.
 # shortcut: lecture par motif du texte de l'appel ; une commande cachée (variable, alias, eval) n'est pas vue,
-#   un corps de texte qui cite un point de publication fait un faux refus. Passer à l'arbre shfmt de main-guard si
-#   un cas réel le demande.
+#   un texte hors heredoc (echo "…") qui cite un point de publication fait un faux refus. Passer à l'arbre shfmt de
+#   main-guard si un cas réel le demande.
 #   Un | ; & entre guillemets coupe la commande (option d'écriture après un --jq '…|…' non vue).
 # shortcut: un fichier réécrit à la main après son passage passe encore (même chemin) ; une empreinte casserait
 #   review.md, qui ajoute un bloc suggestion après le passage.
@@ -63,9 +63,34 @@ line_is_publication() {
   return 1
 }
 
+# without_heredoc_bodies <commande> : la commande sans le corps de ses heredocs, du texte qui ne publie rien ; la ligne
+# qui ouvre le heredoc reste (gh api --input - <<EOF).
+# shortcut: un seul heredoc par ligne est suivi, et un heredoc donné à un shell (bash <<EOF) n'est plus lu ; Claude
+#   n'écrit pas ces formes pour publier. Un <<MOT hors heredoc (grep '<<EOF') suivi plus loin d'une ligne MOT cache
+#   les lignes entre les deux.
+without_heredoc_bodies() {
+  local line l delim="" tabs="" body="" re="<<(-?)[[:space:]]*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?"
+  while IFS= read -r line; do
+    if [[ -n "$delim" ]]; then
+      l="$line"
+      [[ -n "$tabs" ]] && l="${line#"${line%%[!$'\t']*}"}"  # <<- : tabulations de tête ignorées
+      if [[ "$l" == "$delim" ]]; then delim="" body=""; else body+="$line"$'\n'; fi
+      continue
+    fi
+    printf '%s\n' "$line"
+    # <<< (chaîne) n'ouvre pas de heredoc : retiré avant la recherche
+    [[ "${line//<<</}" =~ $re ]] && delim="${BASH_REMATCH[2]}" tabs="${BASH_REMATCH[1]}"
+  done <<<"$1"
+  # jamais fermé : le <<MOT n'ouvrait pas de heredoc (chaîne citée, commentaire, (( a << b ))) ; tout reste lu
+  [[ -n "$delim" ]] && printf '%s' "$body"
+  return 0
+}
+
 # publication_lines <commande> : les lignes (continuations jointes) qui sont des points de publication.
 publication_lines() {
-  local joined="${1//$'\\\n'/ }" line
+  local body joined line
+  body="$(without_heredoc_bodies "$1")"
+  joined="${body//$'\\\n'/ }"
   while IFS= read -r line; do
     line_is_publication "$line" && printf '%s\n' "$line"
   done <<<"${joined//[|;&]/$'\n'}"  # une commande par ligne : cut -f ou grep -F d'un pipeline ne comptent pas
