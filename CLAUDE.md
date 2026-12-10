@@ -57,7 +57,6 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
   `.claude/skills/<skill>` et `.claude/agents/<agent>.md` lient la branche (`.claude/` dans `.git/info/exclude`),
   sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`.
 - Texte français ou Markdown, édition en masse par script : `assert` du motif, puis `git diff --stat`.
-- Markdown : morceau de phrase retiré, relire la phrase entière (les 120 colonnes, c'est `test_branch_respects_rules`).
 
 ## Installation et réglages
 

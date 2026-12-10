@@ -86,7 +86,8 @@ s'ajoute ni ne se perd en route.
    utilisateur livrable, testable et démontrable seule, P1 étant le plus petit incrément utile. Chacune dit
    ce que voit l'utilisateur tant que la suivante n'est pas livrée (écran visible, masqué, désactivé). Une seule story
    suffit quand la demande ne se découpe pas. Pour chacune : cas nominaux, refus, et **cas combinés** (deux champs en erreur ensemble, deux règles
-   qui se croisent, statut × état des données).
+   qui se croisent, statut × état des données). Étape de skill décrite en puces de cas : lister d'abord chaque
+   combinaison des états qu'elle croise (PR fermée ou non × dépôt qui supprime ou non…), puis écrire les puces.
 5. **Filet sur l'existant** : pour chaque fichier modifié dont le comportement actuel n'est couvert par aucun test,
    les tests de caractérisation à écrire **avant** de le modifier (comportement actuel figé, vert sur `main`), pour
    qu'une régression sur ce qui ne devait pas changer se voie. Le plan en fait sa première tâche.
@@ -240,8 +241,9 @@ Le code est généré : la relecture est l'étape où la dépense vaut le plus. 
   Une PR existe et `git rev-list --count @{u}..HEAD` donne plus de 0, ou échoue (pas d'amont) : il jugerait la PR
   poussée, pas ces commits, et publierait à côté. Ne pas l'invoquer : `pr-risk` est « non lancé » (commits non
   poussés), donc niveau Moyen et dangers inconnus, comme plus haut ; la session ne juge pas le risque elle-même.
-  Recette faite : en citer le verdict dans le brief de `pr-risk` et de `code-review` (ils ne lisent pas
-  `recette.md`), sinon ils rapportent comme dangers ce qu'elle a déjà réfuté.
+  Recette faite : en citer le verdict et ses trous, tels quels, dans le brief de `pr-risk`, de `code-review` et
+  des autres reviews (ils ne lisent pas `recette.md`), sinon ils rapportent comme dangers ce qu'elle a déjà
+  réfuté et redécouvrent ses trous.
   Diff de tests seuls (aucun correctif de prod commité) : le dire dans son brief, sinon il suppose un correctif
   manquant. Chaque danger qu'il rapporte est vérifié dans le code (appelants, `git show origin/main:<fichier>`,
   schéma SQL) avant d'être relayé dans la description ou `final-review.md` : il déduit parfois d'un docblock
