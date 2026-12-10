@@ -56,7 +56,7 @@ Mis à jour le 2026-12-09.
    publié. Hors périmètre (spec `2026-11-23-recidive-entre-projets-design`) : dédoublonner deux
    `notify` reçus pour la même règle, normaliser le chemin du format de citation, lire les `final-review.md` des
    autres projets.
-10. **Repointer une PR posée sur une branche sans être une pile GitHub** (une pile, GitHub la repointe au
+10. ~~**Repointer une PR posée sur une branche sans être une pile GitHub** (une pile, GitHub la repointe au
     merge-async, `merge.md` étape 4) : `/pr merge` (étape 5, `merge.md`) supprime la branche
     distante sans toucher aux PR ouvertes qui la visent ; `gh pr edit --base main` reste à la main. `rebase.md`
     (étape 2) sait déjà rebaser une PR repointée. Plusieurs façons (repointer avant la suppression, ou seulement
@@ -65,7 +65,8 @@ Mis à jour le 2026-12-09.
     merge-async une PR visée hors pile GitHub, et le nettoyage attendrait un repointage qui n'arrive pas. À trancher
     par un essai GitHub (`merge-async` accepte-t-il ce cas ?). Il ajoute un garde (toujours sur `<headRefName>` une
     minute après `MERGED` : ne pas supprimer la branche, signaler la PR suivante) ou restreint la condition, avec
-    l'item corrigé.
+    l'item corrigé.~~ Fait : `merge-async` réservé à la pile GitHub (`.stack`), PR du dessus repointée ou
+    signalée au nettoyage (spec `2026-12-09-repointer-pr-suivante-design`).
 12. ~~**Nettoyer les worktrees oubliés** (agent, skill ou plugin) : ceux de Herdr et des projets. Un worktree se
     supprime quand trois conditions sont réunies : aucun changement depuis 7 jours, contenu identique à la PR
     associée, PR mergée sur main. Aujourd'hui, seul `/pr merge` (`merge.md`, « Nettoyage des branches ») retire
@@ -191,3 +192,7 @@ Mis à jour le 2026-12-09.
     main-guard pour ne lire que les commandes exécutées, avec un test qui échoue avant le correctif (heredoc qui
     cite `gh pr comment --body-file` entre backticks → silence) et un autre qui garde le refus d'un vrai
     `gh pr comment --body-file f`. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR 229, leçons)
+34. **PR du dessus hors de `/pr merge`** (hors périmètre de la spec `2026-12-09-repointer-pr-suivante-design`) :
+    repointer une PR du dessus d'une branche supprimée ailleurs que par `/pr merge` ; rebaser d'office la PR
+    repointée ; PR du dessus dans un fork ; branches des PR intégrées puis fermées que `delete_branch_on_merge` ne
+    supprime pas (défaut ancien, la branche reste). Pertinence : rare, gêne, correctif moyen. (PR 234, revues)

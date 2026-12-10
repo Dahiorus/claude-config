@@ -97,8 +97,17 @@ Pousse aussi la branche et enchaîne la suite d'une PR sans relecture humaine : 
 | PR sans relecture humaine | PR dont le niveau de criticité est Faible (0 relecture humaine) sur le commit en tête de la PR | — | PR sans risque, PR auto-mergeable |
 | Suite sans relecture humaine | Étapes que `/pr push` enchaîne seul sur une PR sans relecture humaine : CI, `review comments`, recette sur l'environnement déployé | `push.md`, étape après `pr-risk` | auto-merge, pilote automatique |
 | Prête à merger | Fin de la suite : rien n'attend l'utilisateur hors `/pr N merge` | rapport de `push.md` | mergée, validée |
+| PR du dessus | PR ouverte dont la base est la branche de la PR qu'on merge | `gh pr list --base <headRefName> --state open` | PR fille, PR dépendante, PR suivante (déjà prise : la prochaine PR dans le temps) |
+| PR empilée | PR dont la base n'est pas main, ou qui a une PR du dessus | `merge.md`, étape 4 | — |
+| Pile GitHub | PR empilées qu'une personne a mises dans une pile GitHub (événement `added_to_stack`) : GitHub refuse de les merger hors `merge-async` (« part of a stack ») et repointe lui-même la PR du dessus | `.stack` non nul (`gh api repos/<owner/repo>/pulls/<n°>`), `merge-async` | chaîne de PR |
+| PR posée sur une branche | PR du dessus que GitHub ne compte dans aucune pile (`.stack` nul) : GitHub la repointe quand il supprime lui-même la branche au merge (`delete_branch_on_merge`) ; après un `git push origin --delete`, non vérifié | — | PR empilée (le terme couvre aussi la pile GitHub) |
+| Repointer | Changer la base d'une PR ouverte, sans toucher à ses commits | `gh pr edit <n°> --base <branche>`, `baseRefName` | rebaser (réécrit les commits : `rebase.md`) |
 
-Invariants : la mémoire ne recopie pas ce que git ou GitHub savent déjà (n° de PR, SHA, date de merge, commits) ; ce qui reste à faire va dans le reste à faire versionné s'il existe ; sinon un bug ou un point hors périmètre devient une issue GitHub, proposée puis créée après accord, jamais la mémoire.
+Invariants : la mémoire ne recopie pas ce que git ou GitHub savent déjà (n° de PR, SHA, date de merge, commits) ;
+ce qui reste à faire va dans le reste à faire versionné s'il existe ; sinon un bug ou un point hors périmètre devient
+une issue GitHub, proposée puis créée après accord, jamais la mémoire ; des PR empilées se mergent de bas en haut, et
+le nettoyage d'une PR de pile GitHub attend que sa PR du dessus soit repointée ; une PR ouverte ne perd jamais sa
+base sans être repointée ou signalée.
 
 ## Contexte : Leçons
 

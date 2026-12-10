@@ -229,3 +229,96 @@ test_derive_skill_states_its_guards() {
     assert_contains "$t" "$p"
   done
 }
+
+# Chemin de la pile GitHub de merge.md, figé avant refacto (spec 2026-12-09-repointer-pr-suivante, § 5).
+test_merge_stack_path_kept() {
+  local t p
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  for p in 'merger de bas en haut' '« part of a stack »' '-f merge_method=rebase -f merge_action=direct_merge' \
+    'GitHub rebase et repointe lui-même la' 'suivante repointée sur main (`gh pr view <suivante> --json baseRefName`)'; do
+    assert_contains "$t" "$p"
+  done
+}
+
+# Le cas de la pile vit dans sa section (spec 2026-12-09-repointer-pr-suivante, § 7).
+test_merge_stack_section_extracted() {
+  local t
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  assert_contains "$t" '## PR empilées'
+  assert_contains "$t" 'merger de bas en haut, section « PR empilées » ci-dessous'
+}
+
+# merge-async seulement pour une pile GitHub (spec R1).
+test_merge_async_only_for_github_stack() {
+  local t p
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  for p in 'Pile GitHub : `gh api repos/<owner/repo>/pulls/<n°> --jq .stack` non nul.' \
+    'Seule une PR de pile GitHub passe par `merge-async`' \
+    "même si sa base n'est pas main ou qu'une PR ouverte la vise" \
+    'merge-async tant qu'"'"'elle est dans une pile' \
+    '--state open --json number,author` non vide, liste gardée pour le rapport'; do
+    assert_contains "$t" "$p"
+  done
+  assert_not_contains "$t" "merge-async tant qu'une PR ouverte la vise"
+  assert_not_contains "$t" "liste gardée pour le nettoyage et le rapport"
+}
+
+# PR du dessus repointée ou signalée au nettoyage, citée au rapport (spec R2, R3).
+test_merge_cleanup_repoints_upper_prs() {
+  local t p
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  for p in 'relire `gh pr list --base <branche> --state open`' \
+    '`git ls-remote --exit-code origin <branche>` en échec, revérifié toutes les 10 s pendant 1 min au plus' \
+    'Toujours là après 1 min : PR du dessus signalées avec leur commande, branche laissée.' \
+    'signalée avec `gh pr edit <n°> --base <base>` prête' \
+    'quel que soit son auteur, est d'"'"'abord repointée sur la base de la PR dont la branche est supprimée' \
+    'Repointage refusé : branche gardée, PR signalée avec la commande.' \
+    '(`<base>` : `baseRefName` de la PR mergée)' \
+    "relue ici (jamais la liste de l'étape 4)" 'main pour la PR du bas' \
+    'le « sauf si » ci-dessous garde cette autre branche, aucune PR repointée' \
+    'fermée sans merge au contenu déjà dans main' 'supprime pas, hors puce suivante :' \
+    'la question cite les PR ouvertes qui la visent, jamais repointées' \
+    'Chaque PR du dessus listée à l'"'"'étape 4, repointée ou signalée au nettoyage a sa ligne' \
+    'base avant et après, repointée par GitHub, par le skill, ou signalée' \
+    'proposer `/pr <n°> rebase`, sans le lancer' \
+    'se relit par `gh pr view <n°> --json state,baseRefName` pour chaque PR de la ligne ; une PR fermée y est dite fermée'; do
+    assert_contains "$t" "$p"
+  done
+}
+
+# La branche d'une PR fermée sans merge, contenu absent de main, ne fait repointer aucune PR (spec R2, critère 6).
+test_merge_closed_unmerged_never_repointed() {
+  local t
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  assert_contains "$t" "PR fermée sans merge, contenu absent de main : aucune PR du dessus repointée, même après accord de suppression."
+  assert_not_contains "$t" "Branche d'une PR fermée sans merge : aucune PR du dessus repointée"
+  assert_contains "$t" "Elle dit aussi qu'une fois la suppression acceptée, GitHub les ferme ; le rapport les cite fermées."
+}
+
+# PR laissée sur une base déjà mergée : repointée avant son merge (spec R1, critère 9).
+test_merge_repoints_merged_base_before_merge() {
+  local t p
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  for p in 'Base ≠ main dont la PR est déjà mergée (`gh pr list --head <base> --state merged --json baseRefName,mergedAt`,' \
+    "la plus récente) et qu'aucune PR ouverte n'a pour tête (\`gh pr list --head <base> --state open\` vide) :" \
+    "repointer d'abord sur la base de cette PR (\`gh pr edit <n°> --base <sa base>\`), avant le squash (étape 3)," \
+    'PR posée sur une base déjà mergée (section « PR empilées ») : la repointer d'"'"'abord, le squash rebase' \
+    "repointage refusé → s'arrêter et le dire." \
+    'Base protégée (`gh api repos/<owner/repo>/branches/<base> --jq .protected` vrai, branche longue comme `develop`) :' \
+    "demander avant de repointer, refus → s'arrêter."; do
+    assert_contains "$t" "$p"
+  done
+  assert_not_contains "$t" 'Base dont la PR est déjà mergée'
+}
+
+# Base de repointage dans le lot supprimé : première base de la chaîne gardée (spec R2, critère 10).
+test_merge_repoint_base_outside_deleted_batch() {
+  local t
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$t" 'Base elle-même dans le lot supprimé : remonter sa chaîne `baseRefName` jusqu'"'"'à une branche gardée, main au bout.'
+}
