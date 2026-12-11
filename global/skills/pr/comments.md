@@ -63,7 +63,10 @@ L'invocation vaut demande de corriger, pousser et répondre.
    passée par l'agent `humanizer-writer` avant d'être montrée, dans le rapport et dans `final-review.md`,
    publiée après accord.
    Chaque réponse de l'étape (fils corrigés ou non, points hors fil, raisons Sonar) s'écrit dans son propre fichier
-   (Write) ; tous les fichiers de l'étape sont confiés une fois à l'agent `humanizer-writer`. Chaque appel `gh api`
+   (Write) ; tous les fichiers de l'étape sont confiés une fois à l'agent `humanizer-writer`. Règle « GitHub
+   signature » du harnais dans le contexte (profil vidal) : chaque réponse publiée sur GitHub (pas les raisons Sonar)
+   finit par une ligne vide puis la signature, ajoutée après le passage.
+   Chaque appel `gh api`
    ou `gh pr comment` publie le fichier passé, sans copie : une copie n'a pas eu de passage, la garde la refuse.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui
    cite chaque point (`> …`, mot pour mot) avec ce qui a changé, le SHA et le sujet du commit, passé par l'agent

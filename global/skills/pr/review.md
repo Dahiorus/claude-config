@@ -102,8 +102,13 @@ hors de la session, qui ne reçoit que les remarques.
    Il garde aussi chaque élément de la correction (endroits à changer, code, test) : il en retire le style, pas le
    contenu. Fichier rendu par l'agent : `jq empty <fichier>` avant `gh api` ; JSON invalide → réparer l'échappement
    ou le guillemet cassé, sans nouveau passage.
-   - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion `, mis après le passage par
-     l'agent et jamais réécrit (clôture de quatre accents graves si le code en contient trois) ; pour
+   Règle « GitHub signature » du harnais dans le contexte (profil vidal) : après le passage par l'agent et les blocs
+   `suggestion`, le `body` et chaque `comments[].body` finissent par une ligne vide puis la signature de la règle :
+   `jq --arg s '<signature>' '.body += "\n\n" + $s | .comments[].body += "\n\n" + $s'`. La garde du harnais ne lit
+   pas `--input` : avant `gh api`, `jq -e --arg s '<signature>' '[.body, .comments[].body] | all(endswith($s))'`.
+   - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion ` (puis la signature,
+     ci-dessus), mis après le passage par l'agent et jamais réécrit
+     (clôture de quatre accents graves si le code en contient trois) ; pour
      toute remarque qui garde `startLine` et reste en commentaire en ligne, bloc ou non,
      ajouter `start_line` et `start_side: "RIGHT"`.
      La relecture ne l'applique pas : l'auteur de la PR le prend (« Commit suggestion »)
@@ -119,7 +124,7 @@ hors de la session, qui ne reçoit que les remarques.
    `gh api orgs/<org>/teams/<slug>/memberships/<soi>` qui répond `active`) et qu'aucune remarque bloquante de soi
    (préfixe `**[bloquant]**`) n'est ouverte (fil non résolu, point hors fil qu'aucune réponse d'un autre ne cite).
    Corps court dans un fichier, passé par l'agent `humanizer-writer`, publié par
-   `gh pr review <n°> --approve --body-file <fichier>`.
+   `gh pr review <n°> --approve --body-file <fichier>`, signé comme la review `COMMENT`.
    Commande de demande en échec (portée `read:org` manquante) : rien n'est publié, le rapport cite l'erreur.
    Sinon rien n'est publié : sa propre PR, pas de demande en cours (GitHub la retire à
    chaque review de soi, l'auteur la redemande), ou bloquantes ouvertes,
