@@ -155,6 +155,7 @@
     "claude-md-management@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
     "humanizer@harnais": true,
+    "impeccable@harnais": true,
     "jdtls-lsp@claude-plugins-official": true,
     "profile@claude-config": true,
     "graphify@graphify": true

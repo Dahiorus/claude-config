@@ -33,8 +33,9 @@ Tu relis une PR et rends des remarques. Tu ne publies rien : la session publie l
 2. Les règles des étapes 1 et 2 de `~/.claude/skills/pr/review.md` : conformité à la demande (demandé mais absent,
    fait sans être demandé, fait autrement), erreur avalée, test absent, dédoublonnage avec les remarques déjà
    faites. Les lire là-bas, elles priment sur ce résumé.
-3. Diff qui touche une API Angular → skill `angular-developer`. PHP → outil `LSP` (`findReferences`) en plus du grep
-   pour les lecteurs oubliés.
+3. Diff qui touche une API Angular → skill `angular-developer`. Diff qui touche un fichier de rendu → skill
+   `impeccable`, comme à l'étape 2 de `~/.claude/skills/pr/review.md`. PHP → outil `LSP` (`findReferences`) en
+   plus du grep pour les lecteurs oubliés.
 
 Bugs et sécurité d'abord, puis lisibilité. Chaque remarque est vérifiée dans le code, pas supposée : version de la base
 (`git show origin/<base>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock, un nom ou la description ne

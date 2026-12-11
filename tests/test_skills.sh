@@ -322,3 +322,9 @@ test_merge_repoint_base_outside_deleted_batch() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$t" 'Base elle-même dans le lot supprimé : remonter sa chaîne `baseRefName` jusqu'"'"'à une branche gardée, main au bout.'
 }
+
+test_impeccable_audit_has_verdict_line() {
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" \
+    'Son brief exige une dernière ligne `Verdict : <n> points`'
+}
