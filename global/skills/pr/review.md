@@ -40,7 +40,10 @@ hors de la session, qui ne reçoit que les remarques.
 2. Grille, lue par l'agent (le brief cite la grille du projet si elle existe) : celle du projet (WORKFLOW.md, CONTRIBUTING.md, ou un AGENTS.md qui en tient
    une complète), sinon `~/.claude/grille-qualite.md`, amendée par les
    conventions de l'`AGENTS.md` du projet. Diff qui touche une API Angular → skill `angular-developer` aussi, comme
-   dans `feature`. Bugs et sécurité d'abord, puis lisibilité ; chaque remarque est vérifiée dans le code, pas supposée :
+   dans `feature`. Diff qui touche un fichier de rendu → skill `impeccable`, référence `audit` (`audit.native` pour
+   une app mobile ou native), sans rien écrire (ni « Save the Report », ni `.impeccable/`, ni `shot`) ; ses P0 et P1
+   sont bloquants s'ils passent le plafond, non-bloquants sinon, P2 et P3 non-bloquants.
+   Bugs et sécurité d'abord, puis lisibilité ; chaque remarque est vérifiée dans le code, pas supposée :
    version de la base (`git show origin/<baseRefName>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock,
    un nom ou la description ne prouvent rien ; sans preuve, pas de remarque
    (sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
