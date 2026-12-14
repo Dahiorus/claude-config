@@ -190,3 +190,7 @@ pas de ligne « Lu ».
 
 Nettoyage d'une branche, après un merge ou une PR fermée sans merge : section « Nettoyage des branches » de
 `merge.md`, lue avant la première commande, avec sa ligne « Lu ».
+
+Fichiers de cas, hors table : `push-draft.md`, `push-suite.md`, `merge-pile.md`,
+`merge-deploiement.md`, `comments-sonar.md`. Chacun se lit seulement quand la condition écrite dans le fichier
+qui le cite se présente, avec sa ligne « Lu » (renvoi, règle ci-dessus).

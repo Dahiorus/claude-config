@@ -1,11 +1,14 @@
 # shellcheck shell=bash
 # Livraison automatique (spec 2026-12-07-livraison-auto) : phrases de garde de push.md, feature et bugfix.
 
-LIVRAISON_PUSH="$REPO_SRC/global/skills/pr/push.md"
+# push.md et ses fichiers de cas (push-draft.md, push-suite.md)
+LIVRAISON_PUSH="$REPO_SRC/global/skills/pr"
+# Gardes qui doivent rester dans push.md : un fichier de cas ne se lit que si elles laissent passer.
+LIVRAISON_PUSH_MAIN="$LIVRAISON_PUSH/push.md"
 
 test_livraison_auto_push_conditions() {
   local t
-  t="$(cat "$LIVRAISON_PUSH")"
+  t="$(cat "$LIVRAISON_PUSH_MAIN")"
   assert_contains "$t" "## Push automatique"
   assert_contains "$t" "quel que soit le niveau de criticité (\`pr-risk\`)"
   assert_contains "$t" "Une condition manque → arrêt, rapport avec \`/pr push\` prêt à copier"
@@ -21,32 +24,39 @@ test_livraison_auto_push_conditions() {
 
 test_livraison_auto_pr_risk_on_existing_pr() {
   local t
-  t="$(cat "$LIVRAISON_PUSH")"
+  t="$(cat "$LIVRAISON_PUSH_MAIN")"
   assert_contains "$t" "PR créée, ou existante non draft → skill \`pr-risk\`"
   assert_contains "$t" "ou le push automatique, vaut accord"
 }
 
 test_livraison_auto_suite_steps() {
   local t
-  t="$(cat "$LIVRAISON_PUSH")"
+  t="$(cat "$LIVRAISON_PUSH"/push*.md)"
   assert_contains "$t" "## Suite sans relecture humaine"
   assert_contains "$t" "CI attendue comme à l'étape 4 de \`merge.md\` (critère, attente, délais)"
-  assert_contains "$t" "avec le rejeu ci-dessous entre deux tours"
-  assert_contains "$t" "une non-bloquante laissée en attente par l'arrêt de la boucle, ou des issues Sonar non lues"
-  assert_contains "$t" "une bloquante encore là après 3"
+  assert_contains "$t" "avec le « Rejeu » ci-dessous entre deux tours"
+  # Les arrêts de la suite renvoient à ceux de la boucle de comments.md, où la liste doit exister.
+  assert_contains "$t" "tout ce que l'étape 6 de \`comments.md\` (« Arrêt ») rapporte comme resté ouvert, un statut Sonar qui"
+  assert_contains "$t" "attend l'accord, ou des issues Sonar non lues"
+  local c
+  c="$(cat "$REPO_SRC/global/skills/pr/comments.md")"
+  assert_contains "$c" "« à trancher » en attente"
+  assert_contains "$c" "réponses en attente d'accord"
+  assert_contains "$c" "bloquantes que la review dit « toujours là »"
+  assert_contains "$c" "non-bloquantes de la review qui arrête la boucle restent en attente"
+  assert_contains "$c" "ou 3 tours, le premier compris"
   assert_contains "$t" "ou écart trié « à trancher »"
   assert_contains "$t" "Dépôt qui ne déploie pas ses PR : rien, dit au rapport"
   assert_contains "$t" "\`/pr N recette\` après la 3"
   assert_contains "$t" "\`/pr N merge\` après un arrêt de niveau"
   assert_contains "$t" "\`review comments\` sur la PR, en boucle"
-  assert_contains "$t" "une réponse ou un statut Sonar qui attend l'accord"
   assert_contains "$t" "attendre le lien de la PR, ~15 min au plus"
   assert_contains "$t" "La suite ne merge jamais"
   assert_contains "$t" "relance \`pr-risk\`, puis l'étape 1"
   assert_contains "$t" "avant le tour ou l'étape suivante"
   assert_contains "$t" "sauf si la suite a joué la recette"
   assert_contains "$t" "arrêt à la première en échec"
-  assert_contains "$t" "Niveau plus haut que Faible → arrêt"
+  assert_contains "$t" "Niveau plus haut que Faible (étape 5 de \`push.md\`) → arrêt"
   assert_contains "$t" "puis l'étape 1 de la suite"
   assert_contains "$t" "dans la description d'une PR récente"
   assert_contains "$t" "Déploiement déclenché par le titre (\`[DEPLOY_PR]\`) : rien, dit au rapport"
@@ -59,12 +69,13 @@ test_livraison_auto_suite_steps() {
 }
 
 test_livraison_auto_suite_skips() {
-  local t
-  t="$(cat "$LIVRAISON_PUSH")"
-  assert_contains "$t" "invocation par \`release\`"
-  assert_contains "$t" "action nommée après \`push\`"
-  assert_contains "$t" "d'une autre action (\`comments\`, \`recette\`"
-  assert_contains "$t" "Moyen, Élevé ou « non lancé » (vaut Moyen) → pas de suite"
+  local t m
+  m="$(cat "$LIVRAISON_PUSH_MAIN")"
+  t="$(cat "$LIVRAISON_PUSH"/push*.md)"
+  assert_contains "$m" "invocation par \`release\`"
+  assert_contains "$m" "action nommée après \`push\`"
+  assert_contains "$m" "d'une autre action (\`comments\`, \`recette\`"
+  assert_contains "$m" "Moyen, Élevé ou « non lancé » (vaut Moyen) → pas de suite"
   assert_contains "$t" "la commande qui reprend"
   assert_contains "$t" "\`/pr N review comments\` après l'étape 1 (CI corrigée et verte) ou la 2"
   assert_contains "$t" "étape 5 : sautée, pas de suite"
