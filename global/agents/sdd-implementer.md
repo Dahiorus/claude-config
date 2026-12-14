@@ -34,7 +34,9 @@ dit pas ne s'invente pas.
    se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de `node --test` (ni `grep`, ni
    `--test-name-pattern` sur les snapshots). Un filtre fait perdre les assertions qui prouvent l'échec, et
    `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées du `.snapshot`. Colle la sortie
-   complète du test visé.
+   complète du test visé. L'écrire tout de suite dans la section « Preuve du rouge » du rapport (fichier de
+   sortie ; en lot parallélisable, sans fichier, la garder pour la réponse) : sans elle, `sdd-task-reviewer`
+   répond `KO`.
    Cas de test insérés dans un fichier existant : relire le diff pour vérifier qu'aucun commentaire n'est coupé de
    son code ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni `sdd-task-reviewer` ne
    le voient).

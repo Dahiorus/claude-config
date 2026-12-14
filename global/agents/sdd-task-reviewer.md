@@ -30,6 +30,10 @@ Tu vérifies qu'une tâche est faite, pas qu'elle est bien faite. La qualité, c
 | 3 | Tests nommés présents | Chaque test nommé dans le brief existe au SHA contrôlé (`git show --stat <sha>`, `git grep -n '<nom>' <sha>`) ; un cas porté par un fournisseur de données se cherche par la méthode et les clés que donne le brief |
 | 4 | Preuve du rouge | Le rapport contient la sortie du test en échec, ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur. Le résumé vaut pour les tests ajoutés comme pour les tests existants dont l'attendu change ; un test modifié sans changement d'attendu, signalé vert avec sa raison, n'en demande pas. Un échec de compilation prévu par le plan vaut rouge : ne pas le refuser. Un test aux seules assertions négatives, que le brief déclare prouvé par mutation (« rouge attendu : par mutation »), vaut rouge si le rapport nomme la mutation et le test qui a échoué |
 
+Le contrôle 4 se fait en premier, sur le seul rapport, exemptions comprises (test modifié resté vert, rouge par
+mutation, échec de compilation prévu) : preuve manquante pour un test → `KO`, sans compiler ni lancer les tests ;
+lignes 1 et 2 de la réponse : « non lancé (preuve du rouge manquante) ».
+
 Hors contrôle : nommage, style, structure, longueur, architecture, choix de conception. Ne rien en dire.
 
 ## Interdits
