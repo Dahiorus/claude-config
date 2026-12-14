@@ -52,7 +52,11 @@ hors de la session, qui ne reçoit que les remarques.
    une complète), sinon `~/.claude/grille-qualite.md`, amendée par les
    conventions de l'`AGENTS.md` du projet. Diff qui touche une API Angular → skill `angular-developer` aussi, comme
    dans `feature`. Diff qui touche un fichier de rendu → skill `impeccable`, référence `audit` (`audit.native` pour
-   une app mobile ou native), sans rien écrire (ni « Save the Report », ni `.impeccable/`, ni `shot`) ; ses P0 et P1
+   une app mobile ou native), sans rien écrire (ni « Save the Report », ni `.impeccable/`, ni `shot`) ;
+   `impeccable context` se lance, ses directives init ou doctor s'ignorent ; sur les fichiers de rendu web touchés
+   (Electron et WebView compris), `impeccable detect --json` aussi (il n'écrit rien ; code 0 = rien, 2 = constats,
+   chacun vérifié dans le code et classé P0 à P3 comme ceux de l'audit, 1 = cible non lue, à citer dans le rapport).
+   Ses P0 et P1
    sont bloquants s'ils passent le plafond, non-bloquants sinon, P2 et P3 non-bloquants.
    Bugs et sécurité d'abord, puis lisibilité ; chaque remarque est vérifiée dans le code, pas supposée :
    version de la base (`git show origin/<baseRefName>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock,

@@ -38,7 +38,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
    rattachement et son texte.
    Tri :
    - « à corriger » (« à corriger » du tri de `feature`) → corrigé (règle générale plutôt que cas, comme pour
-     l'action `recette` (`recette.md` du skill `pr`)).
+     l'action `recette` (`recette.md` du skill `pr`)). Fichier de rendu dans un projet qui a `PRODUCT.md`,
+     `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).
    - « écarté » (faux ou hors règle du projet) → raison, qui relit d'abord la source qu'elle invoque (issue, schéma,
      `origin/main`, avis de `pr-risk` ; `gh issue view <n>`, `git show origin/main:<fichier>`,
      `gh pr view <n°> --comments` pour le commentaire `<!-- pr-risk -->`) et cite ce qu'elle y a lu. Un retour de

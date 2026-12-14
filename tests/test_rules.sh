@@ -262,3 +262,31 @@ test_exploring_agents_locate_with_graphify() {
     assert_eq "$block" "$ref" "$f : paragraphe graphify différent de celui de $refname"
   done
 }
+
+# Dans un projet configuré pour impeccable, l'interface s'édite skill chargé (35 sessions sur 35 l'avaient sauté du 10
+# au 14/12) et les audits lancent `context`, plus `detect` sur le web (1 audit sur 6 lançait `context`, aucun `detect`).
+# shellcheck disable=SC2016 # backticks Markdown littéraux
+test_impeccable_reaches_ui_edits_and_audits() {
+  local f
+  for f in global/skills/feature/SKILL.md global/agents/sdd-implementer.md; do
+    grep -q 'craft-floor.md` lu juste avant' "$REPO_SRC/$f" || fail "$f : craft-floor avant l'édition d'interface absent"
+    grep -q '`impeccable context` une fois' "$REPO_SRC/$f" || fail "$f : impeccable context avant l'édition absent"
+    grep -q 'PRODUCT.md`, `DESIGN.md` ou `.impeccable/`' "$REPO_SRC/$f" || fail "$f : condition projet impeccable absente"
+  done
+  for f in global/skills/bugfix/SKILL.md global/skills/pr/comments.md global/skills/pr/recette.md; do
+    grep -q 'skill `impeccable`, comme dans `feature` (« Interface »)' "$REPO_SRC/$f" ||
+      fail "$f : renvoi à « Interface » de feature absent"
+    grep -q '`DESIGN.md` ou `.impeccable/` → skill `impeccable`' "$REPO_SRC/$f" ||
+      fail "$f : condition projet impeccable absente du renvoi"
+  done
+  local pat
+  for pat in '`*.html`' '`*.twig`' '`*.css`' '`*.scss`' 'gabarit de composant' 'composable Compose' '`res/layout/*.xml`'; do
+    { grep -qF "$pat" "$REPO_SRC/global/skills/feature/SKILL.md" &&
+      grep -qF "$pat" "$REPO_SRC/global/agents/sdd-implementer.md"; } ||
+      fail "fichier de rendu $pat absent de la liste de feature ou de sdd-implementer"
+  done
+  for f in global/skills/feature/SKILL.md global/skills/pr/review.md; do
+    grep -q '`impeccable context` se lance' "$REPO_SRC/$f" || fail "$f : impeccable context absent de l'audit"
+    grep -q '`impeccable detect --json`' "$REPO_SRC/$f" || fail "$f : impeccable detect absent de l'audit web"
+  done
+}
