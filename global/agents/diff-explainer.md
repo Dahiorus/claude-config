@@ -31,6 +31,12 @@ réponse.
   scratchpad, copiée depuis `template.html` du skill.
 - Page et réponse en français.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Réponse
 
 La réponse terminal exacte, que la session affiche telle quelle : les 8 lignes au plus, ou les 1 à 3 lignes avec le

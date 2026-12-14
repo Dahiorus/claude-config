@@ -23,6 +23,16 @@ ni switch. La session met le fichier à jour.
   chercher ses symboles et son concept (grep, plusieurs formulations).
 - Un message de commit ou un titre de PR désigne où regarder ; il ne prouve rien.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
+Ici, `<dossier>` est le dépôt où tu tournes, et le fichier se lit à la référence (`git show <ref>:<fichier>`). Un
+fichier absent du graphe se cherche par `git grep -n <motif> <ref>` ; un fichier du graphe que `git show` ne trouve pas
+n'existe pas à `<ref>`. Le graphe localise, il ne prouve rien.
+
 ## Verdicts
 
 | Verdict | Preuve exigée |

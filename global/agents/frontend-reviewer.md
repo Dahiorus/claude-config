@@ -33,6 +33,12 @@ Obligatoire, avant toute remarque, même sur un diff qui semble simple :
 - Rien ne se modifie dans le dépôt de travail : ni édition, ni commit, ni `git switch`. Pour lancer un test ou lire
   une autre révision, un `git worktree add` hors du dépôt de travail, supprimé à la fin.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Grille
 
 Chaque point est vérifié dans le code, pas supposé : le template qui lit le signal, l'appelant du service, le test

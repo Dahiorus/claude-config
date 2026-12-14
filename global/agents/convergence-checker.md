@@ -32,6 +32,12 @@ Pour chacun :
   aucun message.
 - **Portée** : une règle appliquée à une partie seulement de sa portée est partielle.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Interdits
 
 - Éditer un fichier, commiter, changer de branche dans le dépôt de travail. Compiler et lancer les tests y restent

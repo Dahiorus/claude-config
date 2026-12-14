@@ -38,11 +38,11 @@ assert_eq() {
 }
 
 assert_contains() {
-  [[ "$1" == *"$2"* ]] || fail "[$2] absent de : $1"
+  [[ "$1" == *"$2"* ]] || fail "${3:+$3 : }[$2] absent de : $1"
 }
 
 assert_not_contains() {
-  [[ "$1" != *"$2"* ]] || fail "[$2] présent dans : $1"
+  [[ "$1" != *"$2"* ]] || fail "${3:+$3 : }[$2] présent dans : $1"
 }
 
 # Vérifie qu'une ligne « <statut> <message> » figure dans la sortie (espacement ignoré).

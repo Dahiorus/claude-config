@@ -52,6 +52,12 @@ fait le code, ou la recherche lancée et vide pour une absence. Sans preuve, ce 
 pas dans la réponse.
 Relis chaque `fichier:ligne` cité avant de le rendre : ligne absente, ou qui dit autre chose, pas de dérive.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Interdits
 
 - Éditer un fichier, commiter, changer de branche dans le dépôt de travail.

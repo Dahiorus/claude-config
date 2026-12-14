@@ -23,6 +23,15 @@ session l'applique et poursuit le rebase.
   (`git log --oneline $(git merge-base ORIG_HEAD origin/<baseRefName>)..origin/<baseRefName> -- <fichier>`).
 - L'intention de chaque côté vient de ces commits, pas de la seule forme du texte.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
+Ici, « lire le fichier » veut dire lire ses trois versions (`:1:`, `:2:`, `:3:`) : le graphe décrit un état
+sans conflit.
+
 ## Interdits
 
 - Toute écriture dans l'arbre : ni édition, ni `git add`, ni `git rebase --continue`/`--skip`/`--abort`, ni

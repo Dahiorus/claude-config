@@ -27,6 +27,12 @@ dépôt de travail, supprimé à la fin. Jamais `git switch`, jamais d'édition 
 Ne rien écrire dans le dossier de suivi (`.superpowers/sdd/…`) : le contrôleur écrit `opus-review.md` à partir de ta
 réponse.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## 1. Fidélité (avant la grille)
 
 - **Feature** : chaque phrase de la demande initiale est couverte par la spec. Chaque exigence de la spec (en PR
