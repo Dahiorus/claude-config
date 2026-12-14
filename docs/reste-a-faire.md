@@ -121,14 +121,15 @@ Mis à jour le 2026-12-11.
 13. **Divergences de `pr-risk` à reporter dans harnais** : la copie locale (softwarevidal/harnais@36c6033) garde le
     compte gh du profil (`require-token` avant la recherche de son commentaire), la vérification de chaque danger
     dans le code (§ 5), le `rm -f` du fichier avant d'écrire le commentaire (§ 7) et un commentaire en français
-    publié par un bloc bash, sans les scripts `gh-pr-*.mjs`. Ce
+    publié par `global/skills/pr-risk/publish.sh`, sans les scripts `gh-pr-*.mjs`. Ce
     passage n'a pas été rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
     Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
     relecture humaine. (relecture de cette PR)
     Reste aussi, en profil vidal : le commentaire de `pr-risk` part sans la signature de la règle « GitHub
-    signature » du harnais, et la garde de harnais refuse son bloc bash, qui passe le fichier par `"$F"` (elle lit
-    la commande, pas le shell) : signer le fichier et écrire son chemin en clair, ou trancher que la divergence
-    tient. (relecture de #239)
+    signature » du harnais : signer le fichier, ou trancher que la divergence tient. (relecture de #239 ; le
+    refus du `"$F"` par la garde de harnais devrait avoir disparu avec `publish.sh`, qui ne laisse aucun `gh` dans
+    l'appel : à confirmer au premier `pr-risk` d'une session en profil vidal, une garde qui refuserait l'appel
+    bloquerait `pr-risk` dans ces projets ; pertinence moyenne, merge de #243)
 14. **Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle »,
     `agents/bug-worker.md` et `agents/sdd-implementer.md`) : repris tels quels d'un autre projet. À généraliser en
     « dossiers ignorés par git dont les tests ont besoin », et à vérifier que la copie depuis le dépôt principal

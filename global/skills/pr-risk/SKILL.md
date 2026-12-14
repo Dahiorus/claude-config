@@ -11,7 +11,7 @@ agent: general-purpose
 <!-- Copie de softwarevidal/harnais@36c6033 (plugins/harnais/skills/pr-risk) : les évolutions se font là-bas.
 Divergences locales, à garder à la recopie tant que harnais ne les a pas : compte gh du profil (§ 1) ;
 vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le commentaire (§ 7) ; commentaire en français,
-publié par le bloc bash du § 7 (pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de
+publié par `publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de
 relecteurs de harnais). -->
 
 This skill runs in a forked subagent, so the diffs it reads stay out of the
@@ -258,23 +258,11 @@ graph LR
   Keep it under 10 nodes. Quote every node label.
 
 Post without asking. Edit the existing comment, never add a second one: auto mode
-refuses to delete a duplicate. Never skip the lookup, and run the block as one
-command: its first line stops it when the session token is missing or belongs to another account (otherwise `ME` is the
-active account, nothing matches, and a duplicate is posted):
+refuses to delete a duplicate. Publish with this script, alone in its Bash call: it checks the session token, finds
+your existing comment and edits it, or posts a new one. Never write the `gh` calls yourself: the humanizer hook refuses
+them.
 
 ```bash
-bash ~/.claude/profile.sh require-token || exit 1
-# humanizer: sans objet
-F="<literal absolute path of the file>"
-[ -s "$F" ] || { echo "pr-risk: $F absent ou vide, Write échoué" >&2; exit 1; }
-ME=$(gh api user --jq .login)
-ID=$(gh api "repos/<owner>/<repo>/issues/<N>/comments" --paginate \
-  --jq ".[] | select(.user.login == \"$ME\" and (.body | startswith(\"<!-- pr-risk -->\"))) | .id" | head -1)
-if [ -n "$ID" ]; then
-  gh api -X PATCH "repos/<owner>/<repo>/issues/comments/$ID" -F body=@"$F" --jq .html_url
-else
-  gh pr comment <N> -R <owner>/<repo> --body-file "$F"
-fi
+bash ~/.claude/skills/pr-risk/publish.sh <N> <owner>/<repo> "<literal absolute path of the file>"
 ```
-The `# humanizer: sans objet` line tells `humanizer-hook.sh` this templated comment is not prose.
 Print the comment URL.
