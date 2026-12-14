@@ -88,8 +88,8 @@ hors de la session, qui ne reçoit que les remarques.
    doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
    fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée), plus en option `startLine` et `suggestion`,
    la correction proposée (code qui remplace les lignes `startLine` à `line`, côté `RIGHT`, dans un hunk, et qui
-   suffit seul ; `startLine` obligatoire avec `suggestion`, `startLine` < `line`, bords ancrés : le bloc commence et
-   finit par les lignes `startLine` et `line` du fichier, inchangées). `texte` est exhaustif, car l'auteur le passe
+   suffit seul ; `startLine` obligatoire avec `suggestion`, `startLine` < `line`, bords ancrés, voir
+   `pr-reviewer`). `texte` est exhaustif, car l'auteur le passe
    souvent à sa propre session Claude : ligne de pertinence,
    problème et preuve (constatée ou déduite du code, dit tel quel), correction complète avec son code (tous les
    endroits à changer), test qui la prouve ou effet sur les tests existants.

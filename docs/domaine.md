@@ -107,10 +107,10 @@ Pousse aussi la branche et enchaîne la suite d'une PR sans relecture humaine : 
 | Décision | Choix de l'utilisateur à ne pas reproposer, avec sa raison | ligne « Décisions » de la mémoire | préférence |
 | Niveau de criticité | Faible, Moyen ou Élevé : la « Criticité » (contexte Relecture) jugée sur un commit de la PR, qui fixe 0, 1 ou 2 relectures humaines | `<!-- pr-risk -->`, titre « Risque de la PR : <NIVEAU> · <n> relecture(s) humaine(s) » | gravité, pertinence |
 | PR sans relecture humaine | PR dont le niveau de criticité est Faible (0 relecture humaine) sur le commit en tête de la PR | — | PR sans risque, PR auto-mergeable |
-| Suite sans relecture humaine | Étapes que `/pr push` enchaîne seul sur une PR sans relecture humaine : CI, `review comments`, recette sur l'environnement déployé | `push.md`, étape après `pr-risk` | auto-merge, pilote automatique |
+| Suite sans relecture humaine | Étapes que `/pr push` enchaîne seul sur une PR sans relecture humaine : CI, `review comments`, recette sur l'environnement déployé | `push.md` (étape après `pr-risk`), étapes dans `push-suite.md` | auto-merge, pilote automatique |
 | Prête à merger | Fin de la suite : rien n'attend l'utilisateur hors `/pr N merge` | rapport de `push.md` | mergée, validée |
 | PR du dessus | PR ouverte dont la base est la branche de la PR qu'on merge | `gh pr list --base <headRefName> --state open` | PR fille, PR dépendante, PR suivante (déjà prise : la prochaine PR dans le temps) |
-| PR empilée | PR dont la base n'est pas main, ou qui a une PR du dessus | `merge.md`, étape 4 | — |
+| PR empilée | PR dont la base n'est pas main, ou qui a une PR du dessus | en tête de `merge.md`, règles dans `merge-pile.md` | — |
 | Pile GitHub | PR empilées qu'une personne a mises dans une pile GitHub (événement `added_to_stack`) : GitHub refuse de les merger hors `merge-async` (« part of a stack ») et repointe lui-même la PR du dessus | `.stack` non nul (`gh api repos/<owner/repo>/pulls/<n°>`), `merge-async` | chaîne de PR |
 | PR posée sur une branche | PR du dessus que GitHub ne compte dans aucune pile (`.stack` nul) : GitHub la repointe quand il supprime lui-même la branche au merge (`delete_branch_on_merge`) ; après un `git push origin --delete`, non vérifié | — | PR empilée (le terme couvre aussi la pile GitHub) |
 | Repointer | Changer la base d'une PR ouverte, sans toucher à ses commits | `gh pr edit <n°> --base <branche>`, `baseRefName` | rebaser (réécrit les commits : `rebase.md`) |
