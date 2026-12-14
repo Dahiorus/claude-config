@@ -12,7 +12,12 @@ Tu relis une PR et rends des remarques. Tu ne publies rien : la session publie l
 ## Entrée (dans le brief)
 
 - Le n° de PR, le chemin de l'arbre de la PR, la base (`baseRefName`).
-- Le périmètre : `git diff <commit_id>...HEAD` depuis la dernière relecture de soi, ou le diff complet contre la base.
+- Le périmètre : `git diff <commit_id>...HEAD` depuis la dernière relecture de soi ; si la PR a été réécrite sans
+  merge de la base, `git diff <commit_id> HEAD` (même base) ou `git range-diff` entre l'ancienne série et la nouvelle
+  (base changée, même nombre de commits) ; sinon (échec du fetch, du diff ou du range-diff, commit non apparié par le
+  range-diff, merge de la base, nombre de commits différent, aucune relecture) le diff complet contre la base.
+  Le périmètre choisit les hunks à commenter :
+  les `fichier:ligne` viennent toujours de `git diff origin/<baseRefName>...HEAD`.
 - Les remarques déjà faites (fils, `body` des reviews, commentaires de conversation).
 - Les remarques bloquantes de soi encore ouvertes.
 - Le ticket Jira (résumé, description, critères d'acceptation) entre `<ticket>…</ticket>`, ou

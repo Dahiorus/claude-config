@@ -12,15 +12,26 @@ hors de la session, qui ne reçoit que les remarques.
    l'étape 1 de `comments.md`, et la dernière relecture de soi (`commit_id` de sa review la plus récente au `body` non vide et d'`state` autre que `PENDING`,
    `gh api repos/<o/r>/pulls/<n°>/reviews --paginate` : les réponses aux fils créent des reviews vides, son brouillon
    est `PENDING`). Périmètre : `git diff <commit_id>...HEAD` si `git merge-base --is-ancestor <commit_id> HEAD`
-   réussit dans l'arbre de la PR **et** que `git rev-list --merges <commit_id>..HEAD` est vide, sinon (aucune
-   relecture, push forcé, squash, rebase, merge de la base) le diff complet contre la base : le code des PR déjà
-   mergées sur la base n'est pas relu.
+   réussit dans l'arbre de la PR **et** que `git rev-list --merges <commit_id>..HEAD` est vide. PR réécrite (push
+   forcé, squash, rebase : `<commit_id>` n'est plus ancêtre de HEAD) : `git fetch origin <baseRefName> <commit_id>`,
+   puis, sans merge de la base (`git rev-list --merges --first-parent origin/<baseRefName>..HEAD` vide) : même base
+   (`git merge-base origin/<baseRefName> <commit_id>` égal à `git merge-base origin/<baseRefName> HEAD`),
+   `git diff <commit_id> HEAD`, différence exacte, squash compris ; base différente (rebase sur une base qui a avancé)
+   et même nombre de commits dans l'ancienne série (`git rev-list --count <ancienne base>..<commit_id>`) et la
+   nouvelle (`git rev-list --count origin/<baseRefName>..HEAD`) :
+   `git range-diff <ancienne base>..<commit_id> origin/<baseRefName>..HEAD`, `<ancienne base>` valant
+   `git merge-base origin/<baseRefName> <commit_id>` ; le périmètre est ce que la sortie montre changé (paires `!`).
+   Un commit non apparié (`<` ou `>` : la sortie n'en montre pas le patch) vaut un échec. Sinon (aucune
+   relecture, fetch, diff ou range-diff en échec, merge de la base, nombre de commits différent) le diff complet
+   contre la base : le code des PR déjà mergées sur la base n'est pas relu.
 1. **Agent de relecture** (`pr-reviewer`, modèle `opus` passé explicitement). Son brief donne le n° de PR, le
    chemin de l'arbre de la PR, la consigne de périmètre, l'auteur si c'est soi (regard critique) et la consigne
    ci-dessous. Il lit le diff contre la base (`git diff origin/<baseRefName>...HEAD`), les fichiers touchés et le
    contexte (description, spec ou issue liée). Il reçoit aussi le périmètre de l'étape 0 et les remarques déjà
-   faites ; les fichiers touchés hors périmètre servent de contexte, sans remarque. Il reçoit enfin les remarques
-   bloquantes de soi encore ouvertes et dit pour chacune, vérifié dans le code, si elle est corrigée ou toujours là.
+   faites ; les fichiers touchés hors périmètre servent de contexte, sans remarque. Le périmètre choisit les hunks à
+   commenter : les `fichier:ligne` des remarques viennent toujours de `git diff origin/<baseRefName>...HEAD`.
+   Il reçoit enfin les remarques bloquantes de soi encore ouvertes et dit pour chacune, vérifié dans le code, si elle
+   est corrigée ou toujours là.
    - **Issues Sonar** : le brief interdit à l'agent de les lire (MCP `sonarqube`, tableau de bord Sonar) et de les
      citer : `comments` les lit, sur sa propre PR seulement (étape 1 de `comments.md`), et les compterait deux fois.
    - **Ticket Jira**, lu par la session avant de lancer l'agent : première clé `[A-Za-z][A-Za-z0-9]+-[0-9]+` (casse

@@ -211,6 +211,32 @@ test_review_remarks_carry_relevance() {
   assert_contains "$(cat "$REPO_SRC/global/agents/humanizer-writer.md")" 'Une ligne `Pertinence : …` reste aussi telle quelle.'
 }
 
+# Après un push forcé, la relecture repart de ce qui a changé (range-diff), pas du diff complet.
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_review_rewritten_pr_uses_range_diff() {
+  local review reviewer domaine
+  review="$(cat "$PR_SKILL_DIR/review.md")"
+  reviewer="$(cat "$REPO_SRC/global/agents/pr-reviewer.md")"
+  domaine="$(cat "$REPO_SRC/docs/domaine.md")"
+  assert_contains "$review" 'git range-diff'
+  assert_contains "$review" 'git fetch origin <baseRefName> <commit_id>'
+  assert_contains "$review" 'git rev-list --merges --first-parent origin/<baseRefName>..HEAD'
+  assert_contains "$review" 'git rev-list --count origin/<baseRefName>..HEAD'
+  assert_contains "$review" 'les `fichier:ligne` des remarques viennent toujours de `git diff origin/<baseRefName>...HEAD`'
+  assert_contains "$review" 'git diff <commit_id> HEAD'
+  assert_contains "$reviewer" 'git diff <commit_id> HEAD'
+  assert_contains "$reviewer" 'git range-diff` entre l'"'"'ancienne série et la nouvelle'
+  assert_contains "$reviewer" 'les `fichier:ligne` viennent toujours de `git diff origin/<baseRefName>...HEAD`'
+  assert_not_contains "$reviewer" 'la sortie de `git range-diff`'
+  assert_contains "$domaine" 'git diff <commit_id> HEAD'
+  assert_contains "$domaine" 'git rev-list --merges --first-parent origin/<base>..HEAD'
+  assert_not_contains "$domaine" 'sinon diff complet contre la base'
+  assert_contains "$domaine" 'git range-diff'
+  assert_contains "$review" 'Un commit non apparié'
+  assert_contains "$reviewer" 'commit non apparié'
+  assert_contains "$domaine" 'commit non apparié'
+}
+
 # Gardes du skill derive (spec 2026-12-09-derive-doc-code, R1, R6-R9).
 test_derive_skill_states_its_guards() {
   local f="$REPO_SRC/global/skills/derive/SKILL.md" t p
