@@ -63,7 +63,18 @@ commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'
 | Dernière relecture | La plus récente review de soi au `body` non vide et d'état autre que `PENDING` (les réponses aux fils créent des reviews vides, un brouillon est `PENDING`), et le commit qu'elle a relu | `reviews[].commit_id` | dernière review |
 | Demande de relecture | PR ouverte dont la relecture est demandée à soi ou à une de ses équipes | `review-requested:@me` sous jeton de session | PR à valider |
 
-Invariants : une relecture publie au plus une review, jamais `REQUEST_CHANGES` ; `APPROVE` seulement sans remarque nouvelle, sur une PR d'un autre où soi est relecteur demandé, sans remarque bloquante de soi ouverte ; une remarque de goût sans règle de la grille derrière n'est pas publiée ; chaque remarque est vérifiée dans le code ; la criticité ne se répète pas dans la review ; la session ne reçoit que les remarques, jamais le diff ; une remarque déjà faite n'est pas republiée ; le périmètre incrémental (depuis la dernière relecture) ne vaut que sans push forcé, squash, rebase ni merge de la base depuis, sinon diff complet contre la base : le code des PR déjà mergées n'est pas relu.
+Invariants : une relecture publie au plus une review, jamais `REQUEST_CHANGES` ; `APPROVE` seulement sans remarque
+nouvelle, sur une PR d'un autre où soi est relecteur demandé, sans remarque bloquante de soi ouverte ; une remarque de
+goût sans règle de la grille derrière n'est pas publiée ; chaque remarque est vérifiée dans le code ; la criticité ne
+se répète pas dans la review ; la session ne reçoit que les remarques, jamais le diff ; une remarque déjà faite n'est
+pas republiée ; le périmètre incrémental (depuis la dernière relecture) est `git diff <commit_id>...HEAD`
+sans push forcé, squash, rebase ni merge de la base depuis ; après un push forcé, squash ou rebase,
+`git fetch origin <base> <commit_id>` puis, sans merge de la base
+(`git rev-list --merges --first-parent origin/<base>..HEAD` vide), `git diff <commit_id> HEAD` si la base est la même,
+ou `git range-diff` si elle a avancé et que l'ancienne série et la nouvelle ont le même nombre de commits ;
+sinon (merge de la base, échec du fetch, du diff ou du range-diff, commit non apparié par le
+range-diff, nombre de commits différent, aucune relecture) diff complet contre la base : le code des PR déjà
+mergées n'est pas relu ; les `fichier:ligne` des remarques viennent toujours du diff contre la base.
 
 ## Contexte : Retours de PR
 
