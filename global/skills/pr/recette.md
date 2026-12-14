@@ -31,9 +31,11 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    le même agent (`SendMessage`).
 4. **Correctifs** — les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario
    déduit se trient comme dans `feature` (« Tri des retours ») : « à corriger » corrigés d'office, « à trancher »
-   rapportés. Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Intention ambiguë ou
-   changement de comportement non prévu par la spec → « à trancher ». Puis contrôle des copies d'une règle changée (étape 1 de `push.md`), vérification du projet et nouvelle exécution
-   des scénarios touchés, en local : rouge → ne pas pousser, rapporter. Sur environnement dédié, les rejouer aussi
+   rapportés. Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Fichier de rendu dans un
+   projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).
+   Intention ambiguë ou changement de comportement non prévu par la spec → « à trancher ». Puis contrôle des copies
+   d'une règle changée (étape 1 de `push.md`), vérification du projet et nouvelle exécution des scénarios touchés,
+   en local : rouge → ne pas pousser, rapporter. Sur environnement dédié, les rejouer aussi
    après le push, une fois le SHA poussé redéployé. Dépôt avec un `Jenkinsfile` à la racine : redéployé veut dire
    `continuous-integration/jenkins/pr-head` en `SUCCESS` sur ce SHA (`gh pr view --json headRefOid,statusCheckRollup`,
    section « Jenkinsfile » de `merge-deploiement.md`), jamais « le dernier build », qui peut être l'ancien ; absent

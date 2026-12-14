@@ -45,9 +45,10 @@ Une règle vérifiable par un programme va dans `tests/` ou un hook, pas ici.
   `global/agents/`, spec, `docs/domaine.md`, ce fichier, titre et description de la PR), les commandes qui produisent
   l'objet visé (`gh pr create`, `git commit`…), les décomptes qu'elle rend faux (« les deux reviews »), l'objet et les
   exemptions d'un seuil changé, et les phrases de l'ancienne décision (« hors », « inchangé »). Règle de `feature` :
-  la reporter dans `bugfix`. Agent dont le rôle change : mettre à jour sa `description`. Bloc commun collé dans
-  plusieurs agents : relire d'abord les interdits de chacun (outils, arbre, lecture à la référence), le bloc doit les
-  respecter tous.
+  la reporter dans `bugfix` avec sa condition d'application (un renvoi « comme dans `feature` » la recopie, sinon il
+  s'applique partout). Agent dont le rôle change : mettre à jour sa `description`. Bloc commun collé dans plusieurs
+  agents : relire d'abord les interdits de chacun (outils, arbre, lecture à la référence), le bloc doit les respecter
+  tous.
 - Spec ou plan à commiter : `bash tests/run.sh` avant (120 colonnes, plafonds de lignes de `test_skills.sh`).
 - Règle de cas (pile, draft, état…) : rejouer sa condition sur le cas réel visé avant le premier push (la PR du bas
   d'une pile a main pour base).

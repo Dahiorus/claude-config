@@ -228,6 +228,14 @@ routage, ARIA, tests de composants) ; le brief de l'implémenteur et la consigne
 retouche de CSS ou de libellé n'en a pas besoin. Les conventions du projet (`AGENTS.md` du front) priment : ses
 consignes `ng generate` et `ng build` cèdent à la vérification du projet.
 
+**Interface : skill `impeccable`** — dans un projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` (à la racine du
+dépôt principal ou du sous-projet du fichier), toute édition d'un fichier de rendu (liste du § « Dosage des reviews »),
+par la session ou un agent, correction de review comprise, se fait skill `impeccable` chargé :
+`impeccable context` une fois par session, une fois par agent (directives init ou doctor ignorées ; il n'écrit rien),
+puis, dans le dossier du skill, `reference/craft-floor.md` lu juste avant la première édition. `sdd-implementer` le
+fait de lui-même. Sans ces fichiers, l'édition se fait sans le skill ; l'audit du « Dosage des reviews » passe quand
+même.
+
 **Review finale** — avant la grille qualité, Opus vérifie la chaîne : chaque phrase de la demande initiale est
 couverte par la spec, chaque exigence de la spec (en PR multiples : celles des tâches communes et des stories livrées jusqu'à cette PR) par du code et un test, qui échoue quand on retire le code qu'il couvre (garde, branche : voir **Plan**), et le diff ne contient rien que la spec ne
 demande, hors la tâche de mise à jour de la doc (voir **Plan**). Un écart (ajout, omission, règle appliquée à une partie seulement de sa portée) est au moins Important.
@@ -257,14 +265,18 @@ Le code est généré : la relecture est l'étape où la dépense vaut le plus. 
 - Diff qui touche une app Angular (fichier sous un dossier qui contient `angular.json`), quel que soit le niveau :
   en plus, l'agent `frontend-reviewer` (**Sonnet**, modèle passé explicitement), lancé avec ponytail et Opus. Son
   brief donne la plage, les fichiers front touchés et la spec (le constat pour un bugfix).
-- Diff qui touche un fichier de rendu (`*.html`, `*.twig`, `*.css`, `*.scss`, gabarit de composant, composable,
-  `res/layout/*.xml`), quel que soit le niveau, bugfix compris : en plus, un agent `general-purpose` (**Sonnet**,
-  modèle passé explicitement), lancé avec ponytail et Opus, qui charge le skill `impeccable` et suit sa référence
+- Diff qui touche un fichier de rendu (`*.html`, `*.twig`, `*.css`, `*.scss`, gabarit de composant,
+  composable Compose, `res/layout/*.xml`), quel que soit le niveau, bugfix compris : en plus, un agent
+  `general-purpose` (**Sonnet**, modèle passé explicitement), lancé avec ponytail et Opus, qui charge le skill
+  `impeccable` et suit sa référence
   `audit` (`audit.native` pour une app mobile ou native) sur ces fichiers. Son brief donne la plage, ces fichiers,
   la plateforme et la spec (le constat pour un bugfix). Il lui interdit d'écrire où que ce soit (ni édition, ni
   commit, ni switch, ni dossier de suivi, ni `.impeccable/`) : pas de « Save the Report » (le rapport partirait chez
   Impeccable), ni `shot`, ni lancement de l'app ; `impeccable context` se lance, ses directives init ou doctor
-  s'ignorent. Il ne rend que les défauts introduits par la branche, avec `fichier:ligne`, sans score ni commandes
+  s'ignorent ; sur ces fichiers, s'ils sont web (Electron et WebView compris), `impeccable detect --json` aussi (il
+  n'écrit rien ; code 0 = rien, 2 = constats, chacun classé P0 à P3 comme ceux de l'audit, 1 = cible non lue, à
+  citer dans le rapport).
+  Il ne rend que les défauts introduits par la branche, avec `fichier:ligne`, sans score ni commandes
   recommandées ; sur une app Angular, il laisse réactivité, templates et tests à `frontend-reviewer`. P0 et P1
   deviennent I s'ils passent le plafond du § « Gravité des reviews », M sinon ; P2 et P3 M ; jamais C.
   Son brief exige une dernière ligne `Verdict : <n> points` (`Verdict : aucun point` sinon) : sans elle, l'audit
