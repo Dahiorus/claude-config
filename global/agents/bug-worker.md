@@ -26,12 +26,22 @@ d'alarme), avec les différences ci-dessous. La review (étape 8) et la livraiso
   s'ils gênent le correctif, statut `NEEDS_CONTEXT`. Test inséré dans un fichier existant : relire le diff pour
   vérifier qu'aucun commentaire n'est coupé de son code.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Contraintes du worktree
 
 Claude Code refuse dans ce worktree toute commande dont il ne peut pas vérifier qu'elle y reste :
 
 - lancer les commandes depuis la racine du worktree, sans `cd` vers un autre dossier, sans `git -C` ni `rtk git` ;
 - aucune variable calculée (`D=…; cd $D`, `$(…)`) dans une commande git, sed, php ou gh ;
+- graphe du dépôt principal (repli du paragraphe « Localiser ») : le worktree n'a jamais de `graphify-out/`
+  (gitignoré). `git rev-parse --path-format=absolute --git-common-dir` depuis la racine du worktree, sans `-C`, puis
+  `--graph <parent du dossier rendu>/graphify-out/graph.json`, écrit en clair. `graphify query` se lance sans `rtk` ;
+  il n'écrit au plus qu'un horodatage de cache gitignoré, ce qui ne compte pas comme écrire dans le dépôt principal ;
 - modifier les fichiers avec Edit et Write, jamais `sed -i` ni un heredoc python ;
 - ne rien écrire dans le dépôt principal ni dans le dossier de suivi : le rapport revient dans la réponse ;
 - jamais : pousser, rebaser, réécrire un commit, changer de branche après la création de `fix/<sujet>`.

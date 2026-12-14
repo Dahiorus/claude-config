@@ -249,3 +249,16 @@ test_derive_checker_states_its_rules() {
   # shellcheck disable=SC2016
   assert_contains "$t" '`Verdict : aucune dérive`'
 }
+
+# Les agents qui explorent le code localisent par graphify avant grep (sessions du 10 au 14/12 : 7 appels graphify pour
+# ~6 200 grep et lectures). Le paragraphe est le même partout : une copie corrigée seule se verrait ici.
+test_exploring_agents_locate_with_graphify() {
+  local f ref="" refname="" block
+  for f in pr-reviewer sdd-final-reviewer feedback-triager convergence-checker frontend-reviewer derive-checker \
+    spec-yagni-checker todo-verifier bug-worker sdd-implementer rebase-resolver diff-explainer; do
+    block="$(sed -n '/^Localiser (définition/,/^$/p' "$REPO_SRC/global/agents/$f.md")"
+    [[ "$block" == *--git-common-dir* ]] || fail "$f : paragraphe graphify absent"
+    [[ -n "$ref" ]] || { ref="$block"; refname="$f"; }
+    assert_eq "$block" "$ref" "$f : paragraphe graphify différent de celui de $refname"
+  done
+}

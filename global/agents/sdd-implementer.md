@@ -23,6 +23,15 @@ dit pas ne s'invente pas.
 - **Angular** : code qui touche une API Angular (signals, `resource`, formulaires, DI, routage, tests de composants)
   → skill `angular-developer`. Les conventions de l'`AGENTS.md` du front priment.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
+Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un symbole se cherchent par `LSP`
+(`findReferences`, `incomingCalls`), puis grep ; graphify sert à trouver où vit un concept.
+
 ## Cycle
 
 1. **Rouge** — écrire les tests de la tâche, les lancer, les voir échouer pour la bonne raison. Garder la preuve :

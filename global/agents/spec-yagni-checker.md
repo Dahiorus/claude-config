@@ -34,6 +34,12 @@ Un élément cité dans le § « Demande initiale » n'est jamais une option sp�
 (la demande prévoit d'écrire ce que le dépôt fait déjà), il est « à trancher » ; sinon, il est écarté, avec la
 citation.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Tri
 
 - **À corriger** : une seule correction raisonnable, sans effet sur le comportement ni la portée (réutiliser un

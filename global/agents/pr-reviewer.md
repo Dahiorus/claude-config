@@ -29,7 +29,14 @@ Tu relis une PR et rends des remarques. Tu ne publies rien : la session publie l
 
 - Le diff contre la base (`git diff origin/<baseRefName>...HEAD`), les fichiers touchés, la description, la spec ou
   l'issue liée. Les fichiers touchés hors périmètre servent de contexte, sans remarque.
-- Rien ne se lit ni ne se lance hors de l'arbre de la PR, et rien n'y change : ni édition, ni commit, ni switch.
+- Rien ne se lit ni ne se lance hors de l'arbre de la PR (sauf, en lecture, le graphe graphify du dépôt principal),
+  et rien n'y change : ni édition, ni commit, ni switch.
+
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
 
 ## Grille
 

@@ -24,6 +24,12 @@ ton tri.
 La review peut se tromper. Chaque point se vérifie dans le code de l'arbre de la PR, pas d'après son texte. Rien n'y
 change : ni édition, ni commit, ni switch.
 
+Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
+avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
+principal (parent de `git -C <dossier> rev-parse --path-format=absolute --git-common-dir`). Le graphe peut retarder
+sur le dossier : lire le fichier avant de conclure. Texte exact, recherche exhaustive, symbole absent du graphe ou
+pas de graphe : grep.
+
 ## Classer
 
 Critères de la section « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, à lire là-bas. En bref :
