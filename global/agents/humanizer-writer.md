@@ -23,7 +23,9 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
    fichier peut contenir plusieurs textes. Fichier JSON : la prose à réécrire est dans les valeurs `body`
    (et `comments[].body`) ; les clés et les autres valeurs (`path`, `line`, `side`, `event`, `commit_id`) restent
    telles quelles.
-2. Les fichiers sont réécrits en place. Contrôler que ce qui devait rester tel quel l'est.
+2. Les fichiers sont réécrits en place. Contrôler que ce qui devait rester tel quel l'est, puis relire chaque phrase
+   réécrite contre l'original : négation, condition, chiffre, « seulement », « jamais », « sauf » gardent leur
+   portée. Un sens inversé ou affaibli se rétablit avant de répondre.
 
 ## Interdits
 
