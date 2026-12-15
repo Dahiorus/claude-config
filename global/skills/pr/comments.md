@@ -66,7 +66,6 @@ L'invocation vaut demande de corriger, pousser et répondre.
    publiés (il garde les citations telles quelles). Règle « GitHub
    signature » du harnais dans le contexte (profil vidal) : chaque réponse publiée sur GitHub (pas les raisons Sonar)
    finit par une ligne vide puis la signature, ajoutée après le passage.
-   Le brief de l'agent donne le chemin absolu de chaque fichier, jamais un dossier : il n'a ni Bash ni Glob.
    Chaque appel `gh api` ou `gh pr comment` publie le fichier passé, sans copie : une copie n'a pas eu de passage, la
    garde la refuse.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui

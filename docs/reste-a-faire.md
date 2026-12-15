@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-11.
+Mis à jour le 2026-12-15.
 
 ## Features
 
@@ -82,6 +82,10 @@ Mis à jour le 2026-12-11.
     accepte sans réfléchir.~~ Fait : ligne `Pertinence :` et grille probabilité × impact au tri de `feature`,
     gravités plafonnées. Hors périmètre (spec `2026-12-03-pertinence-retours-design`) : la sortie des plugins
     `ponytail-review`, `pr-risk` et `code-review`.
+14. **Nettoyage du `CLAUDE.md` du dépôt** : il est à son budget (71/71 lignes), et une leçon de la PR 248 (recette
+    d'un agent modifié dans une session neuve) n'a pas pu y entrer. Passer chaque règle en revue : celles qu'un
+    programme peut vérifier deviennent un hook ou un test (règle de tête du fichier), les autres se condensent, se
+    déplacent dans le skill qui les applique, ou partent si elles ne servent plus. (PR 248, leçons)
 
 ## Corrections
 
