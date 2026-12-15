@@ -91,8 +91,9 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   merge         reliquats faisables traités dans la PR, leçons, squash si besoin, merge en rebase,
                 déploiement, nettoyage, pièges et décisions en mémoire
   update-desc   réécrit la description d'après les commits et le suivi
-  review        relit la PR (la sienne comprise), évalue sa criticité (relecture humaine requise ?),
-                publie les commentaires, ou approuve si rien n'est nouveau et la relecture demandée
+  review        relit la PR (la sienne comprise) avec code-review et, si le front change, une critique de design ;
+                évalue sa criticité (relecture humaine requise ?), publie les commentaires, ou approuve si rien
+                n'est nouveau et la relecture demandée ; attend la revue Copilot si elle est demandée sur GitHub
   comments      traite les fils, commentaires et issues Sonar en attente, corrige, pousse, répond, redemande la relecture
   help          cette aide
 

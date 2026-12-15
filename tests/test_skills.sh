@@ -118,9 +118,20 @@ test_triage_rates_relevance() {
   for f in agents/pr-reviewer.md agents/sdd-final-reviewer.md agents/frontend-reviewer.md skills/pr/review.md; do
     assert_contains "$(cat "$REPO_SRC/global/$f")" '« Gravité des reviews »'
     assert_not_contains "$(cat "$REPO_SRC/global/$f")" "$repro"
+  done
+  for f in agents/sdd-final-reviewer.md agents/frontend-reviewer.md; do
     assert_contains "$(cat "$REPO_SRC/global/$f")" '(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »)'
   done
+  # /pr review garde la remarque au déclencheur non établi, publiée sous « À vérifier »
+  for f in agents/pr-reviewer.md skills/pr/review.md; do
+    # shellcheck disable=SC2016
+    assert_contains "$(cat "$REPO_SRC/global/$f")" '`confirme: false`, pertinence « non vérifié », non-bloquant'
+  done
   assert_contains "$tri" '**Gravité des reviews**'
+  assert_contains "$tri" 'publié sous
+« À vérifier »'
+  # l'agent ne voit pas les fils Copilot : sa bloquante sur le même point reste (étape 3b)
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'faites, hors fils Copilot (l'"'"'étape 3b les applique)'
   assert_not_contains "$tri" "$repro"
   assert_not_contains "$tri" 'la lancer soi-même'
   assert_contains "$tri" 'Le relecteur ne lance pas de reproduction'

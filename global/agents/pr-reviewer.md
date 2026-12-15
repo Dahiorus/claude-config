@@ -42,17 +42,17 @@ pas de graphe : grep.
 
 1. Celle du projet (WORKFLOW.md, CONTRIBUTING.md, ou un AGENTS.md qui en tient une complète), sinon
    `~/.claude/grille-qualite.md`, amendée par les conventions de l'`AGENTS.md` du projet.
-2. Les règles des étapes 1 et 2 de `~/.claude/skills/pr/review.md` : conformité à la demande (demandé mais absent,
-   fait sans être demandé, fait autrement), erreur avalée, test absent, dédoublonnage avec les remarques déjà
-   faites. Les lire là-bas, elles priment sur ce résumé.
+2. Les règles des étapes 1 et 2 (hors 2a et 2b) de `~/.claude/skills/pr/review.md` : conformité à la demande
+   (demandé mais absent, fait sans être demandé, fait autrement), erreur avalée, test absent, dédoublonnage avec les
+   remarques déjà faites. Les lire là-bas, elles priment sur ce résumé.
 3. Diff qui touche une API Angular → skill `angular-developer`. Diff qui touche un fichier de rendu → skill
    `impeccable`, comme à l'étape 2 de `~/.claude/skills/pr/review.md`. PHP → outil `LSP` (`findReferences`) en
    plus du grep pour les lecteurs oubliés.
 
 Bugs et sécurité d'abord, puis lisibilité. Chaque remarque est vérifiée dans le code, pas supposée : version de la base
 (`git show origin/<base>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock, un nom ou la description ne
-prouvent rien ; sans preuve, pas de remarque
-(sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
+prouvent rien. Cas concret nommé mais déclencheur non établi (appelant non trouvé, valeur possible non vérifiée) :
+`confirme: false`, pertinence « non vérifié », non-bloquant ou question ; sans cas concret, pas de remarque.
 Pas de remarque de goût sans règle du projet derrière.
 Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
 « Gravité des reviews » (à lire là-bas).
@@ -60,10 +60,11 @@ Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/s
 ## Réponse
 
 1. Une liste JSON, une entrée par remarque :
-   `{path, line, side, inDiff, nature, gravite, texte}` — `nature` : bug, sécurité, performance, test, lisibilité,
-   doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
-   fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée ; `inDiff` : la ligne est dans un hunk du diff
-   contre la base, de ce côté.
+   `{path, line, side, inDiff, confirme, nature, gravite, texte}` — `nature` : bug, sécurité, performance, test,
+   lisibilité, doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line`
+   du nouveau fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée ; `inDiff` : la ligne est dans un
+   hunk du diff contre la base, de ce côté ; `confirme` : vrai si le problème est établi (constaté ou déduit du
+   code), faux sinon (la session publie la remarque sous « À vérifier », jamais en ligne, et sans `suggestion`).
    `texte` est en français, quelle que soit la langue du code ou du brief. `texte` commence par sa ligne de pertinence
    (`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`, échelles du § « Tri des retours »
    de `~/.claude/skills/feature/SKILL.md`), puis reste exhaustif. L'auteur le passe souvent tel quel à sa

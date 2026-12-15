@@ -212,3 +212,9 @@ Mis à jour le 2026-12-11.
     Fait : bords ancrés et `global/skills/pr/suggestions.sh`, appelé à l'étape 4 de `review.md`. Hors périmètre (spec
     `2026-12-10-plage-suggestions-design.md` § 6) : réparer la plage d'office, correction côté `LEFT`, autres outils
     qui publient des lignes (`comments.md`, Sonar).
+36. **`copilot.sh` jamais lancé contre GitHub** (`global/skills/pr/copilot.sh` l. 15, 19 et 24-25) : le login
+    `copilot-pull-request-reviewer[bot]`, la forme de Copilot dans `requested_reviewers` et le commit qu'il relit
+    après un push ne sont vérifiés que sur des réponses simulées. Un écart fait rendre `[]` (revue ignorée) ou
+    attendre 5 min pour rien. À vérifier sur les PR de renoshield où Copilot est demandé, puis ajuster le motif et
+    le stub de `tests/test_pr_copilot.sh`. Pertinence : non vérifié (classé rare), cassé, correctif petit.
+    (PR 247, limites)

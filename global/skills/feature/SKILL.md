@@ -367,7 +367,8 @@ bloquant ou I.
 Courant × cassé n'y suffit qu'avec le défaut constaté (test, commande ou scénario lancé), sauf défaut qui ne se
 lance pas (texte d'un skill, comportement d'un agent) ; seulement déduit du code, non-bloquant ou M.
 Un impact **données** ou **cassé** au chemin non établi se remonte quand même : pertinence « non vérifié »,
-non-bloquant ou M.
+non-bloquant ou M (`/pr review` : tout cas concret au déclencheur non établi, `confirme: false`, publié sous
+« À vérifier »).
 Le relecteur ne lance pas de reproduction pour l'occasion : il dit si le point est constaté ou déduit du code.
 Lancer un test existant ou la vérification de sa grille reste permis, et constate le défaut qu'il montre.
 
