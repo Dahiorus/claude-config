@@ -4,13 +4,15 @@ L'invocation vaut demande de corriger, pousser et répondre.
 
 1. Retours en attente de soi (soi : compte du profil), filtrés par auteur si la consigne le dit (« de alice ») :
    - **Fils** : `gh api graphql`, `reviewThreads` avec `isResolved`, `all: comments { totalCount }`,
-     `first: comments(first: 1) { nodes { author { __typename } } }`,
+     `first: comments(first: 1) { nodes { author { __typename login } } }`,
      `last: comments(last: 1) { nodes { author { login } } }`,
      `comments(first: 100) { databaseId path line originalLine body createdAt author { __typename login } }`, lus
      avant tout push : `line` passe à null quand un push sort la ligne commentée du diff, `originalLine` garde celle
      d'origine (la ligne d'un retour est `line`, sinon `originalLine`). Gardés : non résolus, dont le
      dernier commentaire (`last`) n'est pas de soi, ou, sur sa propre PR, fil de soi seul, sans réponse
      (`totalCount` 1 : sa propre review est un retour ; sur la PR d'un autre, c'est l'auteur qui la traite). Exclus : fils dont le premier commentaire (`first`) est d'un auteur de type `Bot`.
+     Sauf Copilot (`copilot-pull-request-reviewer`) : ses fils sont des retours comme les autres, chacun reçoit
+     sa réponse.
    - **Hors fil** : commentaires de la conversation (`gh api repos/<o/r>/issues/<n°>/comments --paginate`) et `body`
      non vide des reviews (`gh api repos/<o/r>/pulls/<n°>/reviews --paginate`). Exclus : commentaire contenant
      `<!-- pr-risk -->`, auteur de type `Bot`, commentaire de conversation de soi (c'est une réponse ; seul le
@@ -18,6 +20,9 @@ L'invocation vaut demande de corriger, pousser et répondre.
      de `/pr review`) ; un point est traité, donc exclu, quand un commentaire de soi autre que `pr-risk` le cite
      (`> …`, mot pour mot). Rattachement : un point qui cite `fichier:ligne`, un `fichier`, ou un symbole qu'un grep trouve dans
      un seul fichier du diff, est rattaché à ce fichier (et cette ligne) ; sinon il vaut pour toute la PR.
+     `body` d'une review de `/pr review` : un titre n'est pas un point ; les points de « Critique de design » valent
+     pour l'écran qu'ils jugent ; un point « À vérifier » dont la vérification n'établit pas le déclencheur est écarté
+     (« déclencheur non établi »), avec sa réponse proposée.
    - **Issues Sonar**, sur sa propre PR seulement (sur celle d'un autre, son auteur les traite : rien n'est lu, sans
      mention ; une consigne « de alice » les exclut aussi : elles n'ont pas d'auteur relecteur). Contrôle : check run
      `SonarCloud Code Analysis` (app `sonarqubecloud`) du dernier commit (`gh pr view <n°> --json headRefOid`) :
@@ -61,6 +66,7 @@ L'invocation vaut demande de corriger, pousser et répondre.
    publiés (il garde les citations telles quelles). Règle « GitHub
    signature » du harnais dans le contexte (profil vidal) : chaque réponse publiée sur GitHub (pas les raisons Sonar)
    finit par une ligne vide puis la signature, ajoutée après le passage.
+   Le brief de l'agent donne le chemin absolu de chaque fichier, jamais un dossier : il n'a ni Bash ni Glob.
    Chaque appel `gh api` ou `gh pr comment` publie le fichier passé, sans copie : une copie n'a pas eu de passage, la
    garde la refuse.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui

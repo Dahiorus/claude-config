@@ -3,12 +3,14 @@
 L'invocation vaut demande de relire et de publier. PR dont on est l'auteur → relire quand même, en regard critique
 sur son propre code : chercher ce qu'on a raté, pas justifier ce qu'on a écrit.
 
-Étapes 1 et 2 dans un agent, en même temps que l'étape 3 (un seul message) : la lecture du diff et du code reste
-hors de la session, qui ne reçoit que les remarques.
+Étapes 1 et 2 (hors 2a et 2b) dans un agent, en même temps que `code-review`, la critique de design (étape 2b) et
+l'étape 3 (un seul message) : la lecture du diff et du code reste hors de la session, qui ne reçoit que les
+remarques. Aucune relecture ne voit les remarques des autres ; la session les fusionne à l'étape 3b.
 
 0. **Déjà fait** — lire les remarques déjà faites (fils de la PR : `path`, `line` sinon `originalLine`, texte,
    `isResolved`, `url` ; `body` des reviews ; commentaires de la conversation, `gh api repos/<o/r>/issues/<n°>/comments --paginate`), hors commentaire
-   contenant `<!-- pr-risk -->` et auteurs de type `Bot` (fil dont le premier commentaire est d'un `Bot`), comme à
+   contenant `<!-- pr-risk -->` et auteurs de type `Bot` (fil dont le premier commentaire est d'un `Bot`) autres que
+   Copilot (`copilot-pull-request-reviewer`, dont les fils comptent), comme à
    l'étape 1 de `comments.md`, et la dernière relecture de soi (`commit_id` de sa review la plus récente au `body` non vide et d'`state` autre que `PENDING`,
    `gh api repos/<o/r>/pulls/<n°>/reviews --paginate` : les réponses aux fils créent des reviews vides, son brouillon
    est `PENDING`). Périmètre : `git diff <commit_id>...HEAD` si `git merge-base --is-ancestor <commit_id> HEAD`
@@ -28,8 +30,9 @@ hors de la session, qui ne reçoit que les remarques.
    chemin de l'arbre de la PR, la consigne de périmètre, l'auteur si c'est soi (regard critique) et la consigne
    ci-dessous. Il lit le diff contre la base (`git diff origin/<baseRefName>...HEAD`), les fichiers touchés et le
    contexte (description, spec ou issue liée). Il reçoit aussi le périmètre de l'étape 0 et les remarques déjà
-   faites ; les fichiers touchés hors périmètre servent de contexte, sans remarque. Le périmètre choisit les hunks à
-   commenter : les `fichier:ligne` des remarques viennent toujours de `git diff origin/<baseRefName>...HEAD`.
+   faites, hors fils Copilot (l'étape 3b les applique) ; les fichiers touchés hors périmètre servent de contexte,
+   sans remarque. Le périmètre choisit les hunks à commenter :
+   les `fichier:ligne` des remarques viennent toujours de `git diff origin/<baseRefName>...HEAD`.
    Il reçoit enfin les remarques bloquantes de soi encore ouvertes et dit pour chacune, vérifié dans le code, si elle
    est corrigée ou toujours là.
    - **Issues Sonar** : le brief interdit à l'agent de les lire (MCP `sonarqube`, tableau de bord Sonar) et de les
@@ -60,8 +63,9 @@ hors de la session, qui ne reçoit que les remarques.
    sont bloquants s'ils passent le plafond, non-bloquants sinon, P2 et P3 non-bloquants.
    Bugs et sécurité d'abord, puis lisibilité ; chaque remarque est vérifiée dans le code, pas supposée :
    version de la base (`git show origin/<baseRefName>:<fichier>`), schéma SQL ou migrations, appelants. Un docblock,
-   un nom ou la description ne prouvent rien ; sans preuve, pas de remarque
-   (sauf impact données ou cassé : « non vérifié », voir « Gravité des reviews »).
+   un nom ou la description ne prouvent rien. Remarque dont le cas concret est nommé mais le déclencheur non établi
+   (appelant non trouvé, valeur possible non vérifiée) : `confirme: false`, pertinence « non vérifié », non-bloquant
+   ou question, publiée sous « À vérifier » (étape 4) ; sans cas concret, pas de remarque (« envisager… »).
    Pas de remarque de goût sans règle du projet derrière.
    Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
    « Gravité des reviews » (à lire là-bas).
@@ -88,27 +92,57 @@ hors de la session, qui ne reçoit que les remarques.
    forte des deux gravités (bloquant > non-bloquant > question).
 
    L'agent rend une liste JSON, sans rien publier :
-   `{path, line, side, inDiff, nature, gravite, texte}` (`nature` : bug, sécurité, performance, test, lisibilité,
-   doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du nouveau
-   fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée), plus en option `startLine` et `suggestion`,
+   `{path, line, side, inDiff, confirme, nature, gravite, texte}` (`nature` : bug, sécurité, performance, test,
+   lisibilité, doc, conformité, question ; `gravite` : bloquant, non-bloquant, question ; `side` : `RIGHT` et `line` du
+   nouveau fichier, ou `LEFT` et `line` de l'ancien pour une ligne supprimée ; `confirme` : faux pour une remarque
+   « À vérifier »), plus en option `startLine` et `suggestion`,
    la correction proposée (code qui remplace les lignes `startLine` à `line`, côté `RIGHT`, dans un hunk, et qui
    suffit seul ; `startLine` obligatoire avec `suggestion`, `startLine` < `line`, bords ancrés, voir
    `pr-reviewer`). `texte` est exhaustif, car l'auteur le passe
    souvent à sa propre session Claude : ligne de pertinence,
    problème et preuve (constatée ou déduite du code, dit tel quel), correction complète avec son code (tous les
    endroits à changer), test qui la prouve ou effet sur les tests existants.
+2a. **`code-review`**, invoqué par la session (il lance ses propres agents ; ses remarques reviennent en notification
+   de tâche) : `code-review medium <n°>`, jamais avec `--comment` ni `--fix`. Il relit toute la PR, sans le
+   périmètre ni les remarques déjà faites : l'étape 3b les applique.
+2b. **Critique de design**, seulement si le diff touche un fichier de rendu web (Electron et WebView compris), hors
+   tests : skill `impeccable`, `critique <fichier de rendu principal du diff, ou sa page>`, invoqué par la session
+   (il lance ses deux agents d'évaluation), dans l'arbre de la PR. Le brief lui dit : relecture de PR, rien n'est
+   écrit dans l'arbre (pas de « Persist the Snapshot », ni `.impeccable/`), ni serveur ni build lancé pour elle (un
+   environnement déjà lancé peut servir ; sans rendu, son mode dégradé, bannière comprise), et fin par
+   `Questions skipped: /pr review` au lieu de questions. Sa synthèse va dans le `body` de la review (étape 4), sous
+   le titre « Critique de design », pas en commentaires en ligne : ses constats jugent l'écran, pas une ligne du
+   diff. Un constat déjà en remarque de l'agent (audit `impeccable`) y est cité par renvoi, pas répété.
 3. Criticité : skill `pr-risk` sur la PR, invoqué par la session (il tourne dans son propre agent ; depuis un sous-agent, son fork ne publie rien), qui publie (ou met à jour) son
    commentaire de risque : niveau, nombre de relectures humaines, dangers à vérifier. Son brief dit de publier sans
    demander, comme dans `push.md` (étape 4). Sautée dans la suite sans relecture humaine de `push.md`, qui l'a déjà
    jouée sur ce SHA : le rapport reprend son verdict.
+3b. **Fusion**, une fois tout revenu (agent, notification de `code-review`, critique) ; une relecture en échec :
+   continuer avec les autres, le rapport la nomme.
+   - Copilot, demandé sur GitHub par l'utilisateur : `bash ~/.claude/skills/pr/copilot.sh <o/r> <n°> <headRefOid>`
+     (Bash `timeout: 600000`) écrit les commentaires en ligne de la revue Copilot de la tête, après l'avoir attendue
+     si Copilot est relecteur demandé ; `[]` s'il n'est pas demandé. Ils s'ajoutent aux remarques déjà faites.
+     Code 3 (revue demandée, pas venue en 5 min) ou autre code non nul : continuer sans, le rapport cite l'erreur.
+   - Remarques de `code-review` : la session lit chacune dans le code. Gardées celles du périmètre de l'étape 0, sur
+     une ligne de `git diff origin/<baseRefName>...HEAD`, et qui nomment un cas concret ; mises au format de l'agent
+     (étape 2) : `nature` bug ou sécurité, `gravite` d'après « Gravité des reviews », `texte` complet, ligne de
+     pertinence comprise. `confirme: false` (non-bloquant ou question) pour une remarque que `code-review` juge
+     PLAUSIBLE (verdict de sa sortie) ou dont le texte dit son déclencheur non vérifié (« seulement si… »). Les
+     autres, hors périmètre ou sans cas concret, sont comptées au rapport (`path:line`).
+   - D'abord la fusion agent / `code-review` : même fichier, lignes à ~5 près, même problème → une seule remarque,
+     le `texte` et l'ancrage (`path`, `line`, `side`, `startLine`, `suggestion`, `nature`) de la remarque confirmée,
+     sinon de celle de l'agent, la plus forte gravité, `confirme` vrai si l'une l'est.
+   - Puis les remarques déjà faites : même point → écartée, comptée comme déjà faite. Sauf contre un commentaire
+     Copilot, que personne n'a vérifié : une remarque bloquante reste, et son `texte` cite le fil Copilot (`url`).
 4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session écrit la
-   liste de l'agent dans un fichier du scratchpad et lance
+   liste fusionnée (étape 3b) dans un fichier du scratchpad et lance
    `bash ~/.claude/skills/pr/suggestions.sh <fichier> <headRefOid>` dans l'arbre de la PR (SHA absent de l'arbre :
    `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas et
    écrit `<path>:<line> : <raison>` sur stderr. Elle publie à partir de sa sortie ; code non nul → s'arrêter et
    rapporter. Remarques nouvelles → une review `COMMENT` :
    `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <fichier>` avec `event: "COMMENT"`, un `body` de synthèse
-   (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter), et un `comments` par remarque
+   (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter ; la synthèse de la critique de
+   design, étape 2b, sous son propre titre), et un `comments` par remarque confirmée
    (`path`, `line` et `side` de la remarque), en français, préfixé du gitmoji de sa nature (🐛 bug,
    🔒️ sécurité, ⚡️ performance, ✅ test, ♻️ lisibilité, 📝 doc, 👔 conformité, 💬 question) puis de `**[bloquant]**`,
    `**[non-bloquant]**` ou `**[question]**`, puis le `texte` de la remarque. `body` et commentaires écrits
@@ -133,8 +167,10 @@ hors de la session, qui ne reçoit que les remarques.
    Ligne hors des hunks du diff publié (`gh pr diff <n°> | grep ^@@`, pas le HEAD local, qui peut avoir un commit
    non poussé : plages `+c,d` pour `RIGHT`, `-a,b` pour `LEFT` ; une seule suffit pour que GitHub refuse toute la
    review, 422) → dans le `body`, avec `fichier:ligne` et le même préfixe. `startLine` hors du hunk de `line` :
-   remarque reportée dans le `body`, comme une `line` hors hunk.
-   Aucune remarque nouvelle → `APPROVE` seulement si la PR est d'un autre, que soi est relecteur demandé
+   remarque reportée dans le `body`, comme une `line` hors hunk. Remarque `confirme: false` : jamais en ligne, dans
+   le `body` sous le titre « À vérifier », avec `fichier:ligne` et le même préfixe, après les remarques hors diff.
+   Aucune remarque nouvelle, « À vérifier » comprises → `APPROVE` seulement si la PR est d'un autre, que soi est
+   relecteur demandé
    (`gh pr view <n°> --json reviewRequests` : son login, ou une équipe dont il est membre,
    `gh api orgs/<org>/teams/<slug>/memberships/<soi>` qui répond `active`) et qu'aucune remarque bloquante de soi
    (préfixe `**[bloquant]**`) n'est ouverte (fil non résolu, point hors fil qu'aucune réponse d'un autre ne cite).
@@ -144,7 +180,9 @@ hors de la session, qui ne reçoit que les remarques.
    Sinon rien n'est publié : sa propre PR, pas de demande en cours (GitHub la retire à
    chaque review de soi, l'auteur la redemande), ou bloquantes ouvertes,
    listées dans le rapport, chacune marquée « corrigée, fil à résoudre » ou « toujours là ».
-5. Rapport : verdict de `pr-risk` (niveau, relectures, dangers), lien de la review, remarques par gravité ; aussi le
+5. Rapport : verdict de `pr-risk` (niveau, relectures, dangers), lien de la review, remarques par gravité (dont
+   « À vérifier ») ; les relectures lancées (agent, `code-review`, critique, Copilot avec son nombre de commentaires)
+   et celles sautées ou en échec, avec la raison ; aussi le
    périmètre relu (depuis `<sha court>` ou complet), le ticket lu ou non (avec la raison), les exigences non
    vérifiables, le nombre de remarques écartées comme déjà faites, les
    corrections proposées retirées (`path:line`, raison), et ce qui a
