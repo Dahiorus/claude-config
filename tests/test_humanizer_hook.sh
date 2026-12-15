@@ -375,13 +375,14 @@ test_humanizer_writer_agent_header() {
   local f="$REPO/global/agents/humanizer-writer.md"
   assert_eq "$(sed -n 's/^name: //p' "$f")" "humanizer-writer" "nom = agent_type lu par le hook"
   assert_eq "$(sed -n 's/^model: //p' "$f")" "sonnet" "modèle"
-  assert_eq "$(sed -n 's/^tools: //p' "$f")" "Skill, Read, Write, Edit" "outils, sans Bash"
+  assert_eq "$(sed -n 's/^tools: //p' "$f")" "Skill, Read, Write, Edit, Glob" "outils, sans Bash"
   assert_contains "$(sed -n 's/^description: //p' "$f")" "Lancer avec model sonnet, passé explicitement"
   # repli du CLAUDE.md global : le passage est déjà noté quand l'agent répond Non réécrit
   assert_contains "$(cat "$REPO/global/CLAUDE.md")" \
     "answers \`Non réécrit\`, run the text through the \`humanizer:humanizer\` skill instead"
   assert_contains "$(sed -n 's/^description: //p' "$f")" "le ou les fichiers donnés"
   assert_contains "$(cat "$f")" "chemin absolu de chaque fichier dans les args"
+  assert_contains "$(cat "$f")" "contenir que des textes à publier"
   assert_contains "$(cat "$REPO/global/CLAUDE.md")" "with the file's absolute path as the skill's args"
 }
 

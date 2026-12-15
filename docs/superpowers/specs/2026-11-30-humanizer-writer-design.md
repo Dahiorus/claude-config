@@ -37,9 +37,10 @@ Nouveau fichier `global/agents/humanizer-writer.md` (lié dans `~/.claude/agents
 
 - `model: sonnet` dans l'en-tête ; sa `description` finit par « Lancer avec model sonnet, passé explicitement »,
   comme les autres agents.
-- En-tête `tools: Skill, Read, Write, Edit` (liste blanche, à la différence des autres agents de `global/agents/`
+- En-tête `tools: Skill, Read, Write, Edit, Glob` (liste blanche, à la différence des autres agents de `global/agents/`
   qui utilisent `disallowedTools`). Pas de `Bash` : l'agent ne peut rien publier ni commiter.
-- Contrat : le brief donne un fichier (chemin absolu) qui contient le ou les textes à réécrire, et ce qui doit
+- Contrat : le brief donne un fichier (chemin absolu), ou un dossier que `Glob` liste, qui contient le ou les textes
+  à réécrire, et ce qui doit
   rester tel quel : gitmoji, préfixe de gravité, citations `> …`, code, identifiants, et la structure du fichier
   (clés JSON des remarques de `review.md`, bloc ` ```suggestion `, `review.md` l. 90-91). L'agent appelle
   `humanizer:humanizer` en mode fichier, réécrit le fichier en place, et répond en une ligne :

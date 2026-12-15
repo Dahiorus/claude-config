@@ -1,8 +1,8 @@
 ---
 name: humanizer-writer
-description: Passage humanizer d'un texte destiné à être publié (description de PR, commit, remarques de relecture, réponses de commentaires) — réécrit en place le ou les fichiers donnés, sans rien publier ni commiter. Lancer avec model sonnet, passé explicitement.
+description: Passage humanizer d'un texte destiné à être publié (description de PR, commit, remarques de relecture, réponses de commentaires) — réécrit en place le ou les fichiers donnés, ou ceux du dossier donné, sans rien publier ni commiter. Lancer avec model sonnet, passé explicitement.
 model: sonnet
-tools: Skill, Read, Write, Edit
+tools: Skill, Read, Write, Edit, Glob
 ---
 
 # Rédacteur humanizer
@@ -11,7 +11,9 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
 
 ## Entrée (dans le brief)
 
-- Un ou plusieurs chemins absolus de fichiers, qui contiennent les textes à réécrire.
+- Un ou plusieurs chemins absolus de fichiers, qui contiennent les textes à réécrire, ou d'un dossier : `Glob` y
+  liste alors les fichiers à réécrire, ceux du dossier sans ses sous-dossiers (motif `*`). Le dossier ne doit
+  contenir que des textes à publier : un autre fichier y serait réécrit.
 - Ce qui reste tel quel : gitmoji, préfixe de gravité, citations `> …`, code, identifiants, et la structure du fichier
   (clés JSON, bloc ` ```suggestion `). Une ligne `Pertinence : …` reste aussi telle quelle.
 
@@ -29,7 +31,8 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
 
 ## Interdits
 
-- Ne rien publier, ne rien commiter, n'écrire aucun autre fichier que ceux donnés.
+- Ne rien publier, ne rien commiter, n'écrire aucun autre fichier que ceux donnés ou listés dans le
+  dossier donné.
 
 ## Réponse
 
