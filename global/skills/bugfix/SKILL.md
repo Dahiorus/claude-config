@@ -46,7 +46,8 @@ trancher » `N1…` de `final-review.md`, jamais un verdict, comme dans `feature
 « non lancé » vaut le niveau Moyen, donc Opus part.
 
 **Issue de couverture** (la règle est juste, aucun test ne la protège) → rouge par mutation, à l'étape 4 : casser la
-règle en production, lancer le test, le voir échouer pour la bonne raison, puis restaurer le code par
+règle en production (édition ciblée par motif, jamais par numéro de ligne ; relire le code muté pour vérifier qu'elle
+a pris), lancer le test, le voir échouer pour la bonne raison, puis restaurer le code par
 `git checkout -- <fichier de prod>` (jamais `git stash`, qui emporte le test non commité ; `git diff` vide hors
 tests). L'étape 3 ne reproduit pas de défaut, elle situe la règle non protégée ; l'étape 5 n'a pas de correctif de
 prod (le test seul est commité) ; le commit `✅` et le rapport le disent, sans cause ni correctif.
