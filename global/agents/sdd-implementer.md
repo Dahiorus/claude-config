@@ -57,8 +57,10 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
 2. **Code** — le minimum qui fait passer les tests, à l'identique du plan (signatures, champs, codes d'erreur).
    Ni refactor ni amélioration hors tâche. Code déplacé, découpé ou inséré : relire chaque commentaire voisin
    contre le code qui le suit.
-   Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, relancer, nommer la
-   mutation et le test qui échoue, puis annuler cette édition (`git diff` identique à avant la mutation). Jamais
+   Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, ciblée par motif et
+   jamais par numéro de ligne (décalé après une insertion), relire le code muté pour vérifier qu'elle a pris (sans
+   effet, elle laisse le test vert à tort), relancer, nommer la mutation et le test qui échoue, puis annuler cette
+   édition (`git diff` identique à avant la mutation). Jamais
    `git checkout [<sha>] -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche (avec
    `<sha>`, l'ancien état est aussi indexé, et un commit du contrôleur l'embarquerait).
 3. **Vert** — compilation, puis **tests du contexte borné entier** (`tests/<Contexte>` ou équivalent du projet),
