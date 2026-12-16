@@ -9,7 +9,10 @@
     "deny": [
       "ReportFindings",
       "SendFeedback",
-      "ShareOnboardingGuide"
+      "ShareOnboardingGuide",
+      "Bash(pgrep -a*)",
+      "Bash(pgrep -fa*)",
+      "Bash(pgrep --list-full*)"
     ]
   },
   "hooks": {

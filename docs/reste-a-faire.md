@@ -82,10 +82,17 @@ Mis à jour le 2026-12-15.
     accepte sans réfléchir.~~ Fait : ligne `Pertinence :` et grille probabilité × impact au tri de `feature`,
     gravités plafonnées. Hors périmètre (spec `2026-12-03-pertinence-retours-design`) : la sortie des plugins
     `ponytail-review`, `pr-risk` et `code-review`.
-14. **Nettoyage du `CLAUDE.md` du dépôt** : il est à son budget (71/71 lignes), et une leçon de la PR 248 (recette
+14. ~~**Nettoyage du `CLAUDE.md` du dépôt** : il est à son budget (71/71 lignes), et une leçon de la PR 248 (recette
     d'un agent modifié dans une session neuve) n'a pas pu y entrer. Passer chaque règle en revue : celles qu'un
     programme peut vérifier deviennent un hook ou un test (règle de tête du fichier), les autres se condensent, se
-    déplacent dans le skill qui les applique, ou partent si elles ne servent plus. (PR 248, leçons)
+    déplacent dans le skill qui les applique, ou partent si elles ne servent plus. (PR 248, leçons)~~ Fait :
+    71 → 31 lignes. Règles des hooks et des skills dans `.claude/rules/`, chargées selon le fichier touché. Hook
+    git `pre-commit` (shellcheck des scripts du commit, colonnes, budgets), permissions `deny` sur `git add -A`
+    et `pgrep -a`/`-fa`/`--list-full`, recette à blanc et leçon de la PR 248 dans `feature` et `bugfix`
+    (spec `2026-12-15-nettoyage-claude-md-design`).
+15. **`/derive` ignore `.claude/rules/`** : les règles ciblées ne sont pas contrôlées contre le code, alors qu'elles
+    l'étaient dans `CLAUDE.md`. Ajouter ces fichiers aux documents de référence (`derive/SKILL.md`, sa
+    `description`, `derive-checker`, `docs/domaine.md`). Pertinence : rare, gêne, correctif petit. (PR #249, review)
 
 ## Corrections
 

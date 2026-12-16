@@ -6,7 +6,7 @@
 # frontmatter. Le diff à contexte complet montre tout le fichier, pour suivre les clôtures ``` et ~~~ : un bloc ne
 # se ferme que par le même caractère, au moins aussi long, sans texte après (CommonMark).
 md_long_lines() {  # <dépôt> <base>
-  git -C "$1" diff -U1000000 "$2" -- CLAUDE.md 'global/*.md' 'mods/*.md' docs/domaine.md docs/reste-a-faire.md \
+  git -C "$1" diff -U1000000 "$2" -- CLAUDE.md '.claude/rules/*.md' 'global/*.md' 'mods/*.md' docs/domaine.md docs/reste-a-faire.md \
     | LC_ALL=C.UTF-8 awk '/^\+\+\+ /{f=substr($0,7); sub(/\t$/, "", f); bloc=""; next}
         /^[ +][[:space:]]*(```|~~~)/{match($0,/```+|~~~+/); m=substr($0,RSTART,RLENGTH)
           if (bloc == "") bloc = m
@@ -35,7 +35,9 @@ line_budget_overruns() {  # <dépôt>
     [[ -f "$1/$f" ]] || { echo "$f : absent"; continue; }
     lines="$(wc -l <"$1/$f")"
     (( lines <= budget )) || echo "$f : $lines lignes, budget $budget"
-  done <<<"CLAUDE.md 71
+  done <<<"CLAUDE.md 31
+.claude/rules/hooks.md 21
+.claude/rules/skills.md 26
 global/CLAUDE.md 30"
 }
 
@@ -98,28 +100,46 @@ test_branch_respects_rules() {
   local base
   base="$(git -C "$REPO_SRC" merge-base HEAD origin/main 2>/dev/null)" || return 0
   assert_eq "$(md_long_lines "$REPO_SRC" "$base")" "" "lignes Markdown de plus de 120 colonnes (ligne déjà longue : ne pas la réécrire, écrire dessous ; tableaux, blocs de code et description: exemptés)"
-  assert_eq "$(plugins_without_bump "$REPO_SRC" "$base")" "" "plugin modifié sans montée de version"
+  assert_eq "$(plugins_without_bump "$REPO_SRC" "$base")" "" "plugin modifié sans montée de version (sinon claude plugin update garde l'ancien code)"
 }
 
 test_line_budget_overruns_names_each_file() {
   local repo="$SANDBOX/budget"
-  mkdir -p "$repo/global"
-  seq 71 >"$repo/CLAUDE.md"
+  mkdir -p "$repo/global" "$repo/.claude/rules"
+  seq 21 >"$repo/.claude/rules/hooks.md"
+  seq 26 >"$repo/.claude/rules/skills.md"
+  seq 31 >"$repo/CLAUDE.md"
   seq 30 >"$repo/global/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" "" "fichiers au budget"
-  seq 72 >"$repo/CLAUDE.md"
-  assert_eq "$(line_budget_overruns "$repo")" "CLAUDE.md : 72 lignes, budget 71" "CLAUDE.md au-delà"
+  seq 32 >"$repo/CLAUDE.md"
+  assert_eq "$(line_budget_overruns "$repo")" "CLAUDE.md : 32 lignes, budget 31" "CLAUDE.md au-delà"
   seq 31 >"$repo/global/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" \
-    "$(printf 'CLAUDE.md : 72 lignes, budget 71\nglobal/CLAUDE.md : 31 lignes, budget 30')" "les deux au-delà"
-  seq 71 >"$repo/CLAUDE.md"
+    "$(printf 'CLAUDE.md : 32 lignes, budget 31\nglobal/CLAUDE.md : 31 lignes, budget 30')" "les deux au-delà"
+  seq 31 >"$repo/CLAUDE.md"
   assert_eq "$(line_budget_overruns "$repo")" "global/CLAUDE.md : 31 lignes, budget 30" "global/CLAUDE.md au-delà"
+  seq 30 >"$repo/global/CLAUDE.md"
+  seq 27 >"$repo/.claude/rules/skills.md"
+  assert_eq "$(line_budget_overruns "$repo")" ".claude/rules/skills.md : 27 lignes, budget 26" "règle ciblée au-delà"
   rm "$repo/CLAUDE.md"
   assert_contains "$(line_budget_overruns "$repo")" "CLAUDE.md : absent" "fichier absent"
 }
 
 test_instruction_files_within_line_budget() {
-  assert_eq "$(line_budget_overruns "$REPO_SRC")" "" "budget de lignes des CLAUDE.md"
+  assert_eq "$(line_budget_overruns "$REPO_SRC")" "" "budget de lignes des fichiers de consignes"
+}
+
+# Un motif de `paths:` qui ne vise plus aucun fichier (renommage) : la règle ne se chargerait plus, sans erreur.
+test_rule_paths_match_tracked_files() {
+  local f p n=0
+  for f in "$REPO_SRC"/.claude/rules/*.md; do
+    while IFS= read -r p; do
+      n=$((n + 1))
+      [[ -n "$(git -C "$REPO_SRC" ls-files --cached --others --exclude-standard -- ":(glob)$p")" ]] ||
+        fail "$(basename "$f") : aucun fichier pour « $p »"
+    done < <(sed -n '/^paths:$/,/^---$/s/^  - "\(.*\)"$/\1/p' "$f")
+  done
+  ((n >= 9)) || fail "motifs lus : $n, attendu au moins 9"
 }
 
 # Un agent qui nomme la racine (<racine>) ou l'arbre (<arbre>) de la PR lance git et gh depuis ce dossier : sans

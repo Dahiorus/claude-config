@@ -236,3 +236,24 @@ test_graphify_hook_returns_before_update_ends() {
 calls_or_empty() {
   cat "$CALLS_LOG" 2>/dev/null || true
 }
+
+# tests/run.sh et git push dépassent le délai par défaut de 120 s.
+test_project_bash_timeout_covers_test_suite() {
+  assert_eq "$(jq -r '.env.BASH_DEFAULT_TIMEOUT_MS' "$REPO_SRC/.claude/settings.json")" 580000 "délai Bash du projet"
+}
+
+test_deny_rules_guard_add_all_and_pgrep() {
+  local project base r
+  project="$(jq -r '.permissions.deny[]' "$REPO/.claude/settings.json")"
+  base="$(jq -r '.permissions.deny[]' "$REPO/settings/base.json")"
+  for r in 'Bash(git add -A*)' 'Bash(git add --all*)' 'Bash(git add .)' 'Bash(git add . *)'; do
+    grep -qxF -- "$r" <<<"$project" || fail "deny projet absent : $r"
+  done
+  for r in 'Bash(pgrep -a*)' 'Bash(pgrep -fa*)' 'Bash(pgrep --list-full*)' ReportFindings; do
+    grep -qxF -- "$r" <<<"$base" || fail "deny base absent : $r"
+  done
+  # pgrep -f sans -a n'affiche que des PID
+  [[ "$base" != *'Bash(pgrep -f*)'* ]] || fail "deny trop large sur pgrep -f"
+  # la règle sur « . » est exacte : git add .claude/x reste permis
+  [[ "$project" != *'Bash(git add .*)'* ]] || fail "deny trop large sur git add ."
+}

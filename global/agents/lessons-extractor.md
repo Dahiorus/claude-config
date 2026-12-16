@@ -32,8 +32,8 @@ diffs à l'utilisateur et n'applique que ce qu'il accepte.
   find ~ -maxdepth 6 -path '*/.superpowers/sdd/*/lecons.md' -not -path '*.worktrees/*' \
     -exec grep -HnF -e '<fragment>' {} +
   ```
-- Les cibles possibles, dans l'arbre de la PR : `AGENTS.md` et `CLAUDE.md` du projet, grille qualité
-  `~/.claude/grille-qualite.md`, et le fichier du skill ou de l'agent concerné quand la leçon en vient
+- Les cibles possibles, dans l'arbre de la PR : `AGENTS.md`, `CLAUDE.md` et `.claude/rules/*.md` du projet,
+  grille qualité `~/.claude/grille-qualite.md`, et le fichier du skill ou de l'agent concerné quand la leçon en vient
   (`~/.claude/skills/<skill>/`, `~/.claude/agents/`). Pour `claude-config`, `~/.claude/` pointe vers le dépôt
   principal : lire `global/skills/…` et `global/agents/…` de l'arbre de la PR.
 
@@ -53,7 +53,8 @@ session peut l'éviter ou la transmettre), `ponctuel` (cas unique sans chance de
   devient une issue ou un point du reste à faire, que la session crée après accord. Aucune garde possible → ce n'est
   pas `méca` : la ré-étiqueter `jugement`, en le disant.
 - `méca` ou `jugement` → chercher (grep) la règle dans la cible, les skills et les agents globaux
-  (`~/.claude/skills/*/`, `~/.claude/agents/`) et, pour `claude-config`, `docs/domaine.md` et `CLAUDE.md`. Une règle
+  (`~/.claude/skills/*/`, `~/.claude/agents/`), les `.claude/rules/*.md` du projet et, pour `claude-config`,
+  `docs/domaine.md` et `CLAUDE.md`. Une règle
   ajoutée par la PR elle-même n'est pas une récidive : la leçon est « couverte par la PR », rien d'autre à proposer.
   Le diff de la PR est `git -C <arbre> diff origin/<base>...HEAD`, `<arbre>` l'arbre de la PR du brief et
   `<base>` lue par `cd <arbre> && gh pr view --json baseRefName --jq .baseRefName`. Aucune règle → garde (`méca`)
@@ -83,14 +84,15 @@ Jamais une reformulation seule. L'une de ces trois suites, liste fermée :
 Règle citée deux fois (deux récidives, dans cette PR, entre deux PR ou entre deux projets pour une règle globale) :
 seulement mécaniser ou retirer.
 
-Pour `claude-config`, `CLAUDE.md` et `global/CLAUDE.md` ont un budget de lignes (`line_budget_overruns`,
-`tests/test_rules.sh`) : une règle qui le ferait dépasser vient avec la ligne qu'elle retire ou déplace.
+Pour `claude-config`, `CLAUDE.md`, `.claude/rules/*.md` et `global/CLAUDE.md` ont un budget de lignes
+(`line_budget_overruns`, `tests/test_rules.sh`) : une règle qui le ferait dépasser vient avec la ligne qu'elle retire
+ou déplace.
 
 ## Cible
 
 | Portée de la règle | Cible |
 |---|---|
-| ce projet seulement | `AGENTS.md` du projet s'il existe, sinon son `CLAUDE.md` |
+| ce projet seulement | `AGENTS.md` du projet s'il existe, sinon son `CLAUDE.md` ; règle propre à des fichiers que couvre un `.claude/rules/*.md` du projet : ce fichier |
 | tous les projets, qualité du code | grille qualité (`~/.claude/grille-qualite.md`) |
 | un skill ou un agent global | son fichier dans `~/.claude/skills/` ou `~/.claude/agents/` |
 | une garde mécanique (test, changement qui supprime le piège) | `tests/` du projet (pour `claude-config` : `tests/test_*.sh`) ou le fichier du piège |
@@ -105,7 +107,8 @@ proposition qui s'appuie sur un autre projet le dit, pour que la session qui l'a
 pour une proposition `notify`) ne recopie dans la PR ni ce nom, ni ce texte, ni ces chemins.
 
 Un déplacement ou un retrait vise le fichier de la règle citée. La cible suit la portée, jamais le budget de
-lignes : une règle de ce projet va dans son `CLAUDE.md` au budget, avec la ligne qu'elle retire (« Récidive »).
+lignes : une règle de ce projet va dans son `CLAUDE.md`, ou dans le `.claude/rules/*.md` qui couvre ses fichiers, même
+au budget, avec la ligne qu'elle retire (« Récidive »).
 
 ## Interdits
 

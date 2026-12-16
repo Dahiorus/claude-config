@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Hook PreToolUse (Bash) : build-brief réécrit les commandes Gradle, puis rtk réécrit le reste.
+# Il ne réécrit que pour build-brief et rtk, jamais pour un compte ou un jeton.
 # rtk ne touche pas aux segments « build-brief … » : une sortie Gradle n'est jamais filtrée deux fois.
 # Si l'un des deux outils est absent ou échoue, l'autre s'applique seul ; sans réécriture, rien n'est émis.
 set -uo pipefail
