@@ -137,19 +137,22 @@ projet, grille qualité (`global/grille-qualite.md`), skills et agents globaux, 
 | Leçon | Ligne datée de `lecons.md` qui décrit une friction ou une découverte de la branche | ligne `- <date> (<action>) [<étiquette>] : …` de `lecons.md` | piège (celui-ci va dans la mémoire), règle |
 | Étiquette | Sort que mérite une leçon : `méca` (un programme peut vérifier la friction ; une découverte n'est jamais `méca`), `jugement` (seule une phrase lue par la session peut l'éviter ou la transmettre), `ponctuel` (cas unique sans chance de revenir) | `[méca]`, `[jugement]`, `[ponctuel]` dans la ligne de `lecons.md` | catégorie, type |
 | Règle | Phrase écrite qu'une session doit lire et suivre | ligne de `CLAUDE.md`, `AGENTS.md`, d'un skill ou d'un agent | leçon, consigne (seule) |
-| Garde mécanique | Contrôle exécuté sans lecture : test, hook ou script, ou changement qui supprime le piège | `tests/test_*.sh`, `global/*-hook.sh` | règle |
+| Règle ciblée | Règle que Claude Code charge seulement quand la session touche un fichier visé par ses motifs | `.claude/rules/*.md`, frontmatter `paths:` | règle conditionnelle, règle par chemin |
+| Garde mécanique | Contrôle exécuté sans lecture : test, hook ou script, permission `deny`, ou changement qui supprime le piège | `tests/test_*.sh`, `global/*-hook.sh`, `githooks/*`, `permissions.deny` des réglages | règle |
 | Proposition | Règle, garde mécanique, déplacement, retrait, ou issue ou point du reste à faire pour une garde trop grosse, que `lessons-extractor` soumet, appliquée après accord seulement | tableau de la réponse de `lessons-extractor` | leçon |
 | Couverte par la PR | Proposition pour une leçon dont la PR a elle-même ajouté la règle : fichier et fragment, sans diff | tableau de la réponse de `lessons-extractor` | récidive |
 | Récidive | Friction revenue, ou découverte refaite, alors qu'une règle écrite la couvrait déjà | — | rappel, doublon |
 | Règle citée | Règle nommée dans la leçon d'une récidive, pour la retrouver et compter ses échecs | `(récidive : <fichier> « <fragment> »)` en fin de ligne de `lecons.md` | référence |
-| Budget de lignes | Nombre maximal de lignes du `CLAUDE.md` de `claude-config` et de `global/CLAUDE.md`, vérifié par un test | `line_budget_overruns`, `tests/test_rules.sh` | limite de taille |
+| Budget de lignes | Nombre maximal de lignes du `CLAUDE.md` de `claude-config`, de ses règles ciblées et de `global/CLAUDE.md`, vérifié par un test | `line_budget_overruns`, `tests/test_rules.sh` | limite de taille |
 | Règle globale | Règle lue par les sessions de tous les projets : `CLAUDE.md` global et `RTK.md` qu'il importe, grille qualité (`global/grille-qualite.md`), skills et agents globaux | `global/` de `claude-config`, relié à `~/.claude/` | règle partagée, règle commune |
+| Recette à blanc | Lecture d'un skill modifié par un agent neuf, qui dit ce qu'il ferait dans chaque situation de la spec (du constat pour `bugfix`), sans rien pousser | — | recette (seule), test |
+| Recette réelle | Exécution d'un skill ou d'un agent, neuf ou modifié, sur un cas réel ; un agent modifié se recette dans une session lancée après son commit (`claude -p`), la session qui l'a modifié peut encore voir son ancienne définition et ne fait pas foi | `claude -p "/<skill>"`, étape 6 de `feature`, 7 de `bugfix` | recette dans la session, test manuel |
 | Dossier de suivi | Ce qui reste d'une branche une fois la conversation effacée, dans le dépôt principal, non versionné | `<racine>/.superpowers/sdd/<sujet>/` | dossier SDD, dossier de travail |
 
 Invariants : une leçon `ponctuel` ne produit ni règle ni garde ; une friction qu'un programme peut vérifier devient
 une garde mécanique, jamais une règle ; une récidive met en cause sa règle (la mécaniser, la déplacer ou la retirer)
-au lieu de la reformuler ; aucune proposition ne s'applique sans accord ; le `CLAUDE.md` de `claude-config` et
-`global/CLAUDE.md` ne dépassent pas leur budget de lignes.
+au lieu de la reformuler ; aucune proposition ne s'applique sans accord ; le `CLAUDE.md` de `claude-config`, ses
+règles ciblées et `global/CLAUDE.md` ne dépassent pas leur budget de lignes.
 Les citations d'une règle globale se comptent sur les leçons de tous les projets, pas du seul dépôt qui merge ; une
 citation d'un autre projet compte même étiquetée `ponctuel` (l'étiquette est fausse si la leçon revient).
 

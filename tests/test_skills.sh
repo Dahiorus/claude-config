@@ -82,7 +82,7 @@ quality_grid_old_citations() {  # <chemin>…
 test_quality_grid_cited_by_path() {
   local hits
   [[ -f "$REPO_SRC/global/grille-qualite.md" ]] || fail "global/grille-qualite.md absent"
-  hits="$(quality_grid_old_citations "$REPO_SRC/global" "$REPO_SRC/CLAUDE.md" "$REPO_SRC/docs/domaine.md")" \
+  hits="$(quality_grid_old_citations "$REPO_SRC/global" "$REPO_SRC/CLAUDE.md" "$REPO_SRC/.claude/rules" "$REPO_SRC/docs/domaine.md")" \
     || [[ $? -eq 1 ]] || fail "grep en erreur"
   assert_eq "$hits" "" "grille qualité citée par l'ancien emplacement"
 }
@@ -403,4 +403,15 @@ test_impeccable_audit_has_verdict_line() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" \
     'Son brief exige une dernière ligne `Verdict : <n> points`'
+}
+
+test_recette_rules_in_feature_and_bugfix() {
+  local f
+  for f in feature bugfix; do
+    assert_contains "$(cat "$REPO_SRC/global/skills/$f/SKILL.md")" \
+      "un skill modifié passe aussi une recette à blanc : un agent neuf dit ce qu'il ferait"
+    # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+    assert_contains "$(cat "$REPO_SRC/global/skills/$f/SKILL.md")" \
+      'Un agent modifié se recette dans une session neuve (`claude -p`)'
+  done
 }

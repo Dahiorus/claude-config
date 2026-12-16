@@ -1,0 +1,13 @@
+{
+  "env": {
+    "BASH_DEFAULT_TIMEOUT_MS": "580000"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git add -A*)",
+      "Bash(git add --all*)",
+      "Bash(git add .)",
+      "Bash(git add . *)"
+    ]
+  }
+}

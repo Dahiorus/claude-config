@@ -23,7 +23,7 @@ if [[ "${1:-}" == "--one" ]]; then
 fi
 
 # Filtres : un test tourne si son nom ou celui de son fichier (tests/test_*.sh) contient l'un d'eux ;
-# aucun filtre → tous les tests et shellcheck.
+# aucun filtre → tous les tests et shellcheck. Seuls les échecs s'affichent, puis le total.
 filters=("$@")
 passed=0
 failed=0
@@ -44,7 +44,6 @@ while IFS= read -r t; do
   # </dev/null : un test qui lit stdin ne doit pas consommer la liste des tests.
   if bash "${BASH_SOURCE[0]}" --one "$t" >"$out" 2>&1 </dev/null; then
     passed=$((passed + 1))
-    printf 'PASS  %s\n' "$t"
   else
     failed=$((failed + 1))
     printf 'FAIL  %s\n' "$t"
@@ -57,7 +56,6 @@ if ((${#filters[@]} == 0)); then
     mapfile -t files < <(git -C "$REPO_SRC" ls-files --cached --others --exclude-standard '*.sh' 'bin/*' 'githooks/*')
     if (cd "$REPO_SRC" && shellcheck -x "${files[@]}"); then
       passed=$((passed + 1))
-      printf 'PASS  shellcheck\n'
     else
       failed=$((failed + 1))
       printf 'FAIL  shellcheck\n'

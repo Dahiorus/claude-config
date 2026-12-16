@@ -56,6 +56,10 @@ tests/run.sh capture   # seulement les tests dont le nom contient « capture »
 tests/run.sh a b       # les tests dont le nom contient « a » ou « b »
 ```
 
-Pas de CI : `githooks/pre-push` lance `tests/run.sh` avant chaque push (environ 40 s) et le refuse si l'arbre a des
+La sortie ne liste que les échecs, puis le total.
+
+Pas de CI : `githooks/pre-push` lance `tests/run.sh` avant chaque push (plus de 2 min) et le refuse si l'arbre a des
 modifications non commitées ou n'est pas la branche poussée. `git push --no-verify` passe outre.
+`githooks/pre-commit` lance à chaque commit `shellcheck` sur les scripts du commit et les tests des règles (colonnes,
+versions des plugins, budgets de lignes), sur tout l'arbre de travail. `git commit --no-verify` passe outre.
 `githooks/post-merge` relance `claude-config install --no-deps` après un pull sur `main` du dépôt principal.

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Contrôles rapides avant chaque commit : shellcheck des scripts indexés et tests des règles (contourner : git commit --no-verify).
+# shortcut: lit l'arbre de travail, pas l'index : une modification hors du commit peut le faire refuser ; lire l'index si ces refus gênent.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+# Lu avant le retrait des GIT_* : « git commit -a » ou « git commit <fichier> » passe son index par GIT_INDEX_FILE.
+mapfile -t scripts < <(git diff --cached --name-only --diff-filter=ACMR -- '*.sh' 'bin/*' 'githooks/*')
+# Depuis un worktree, git exporte GIT_DIR : les dépôts jetables des tests viseraient la vraie branche.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
+failed=0
+if ((${#scripts[@]})) && command -v shellcheck >/dev/null 2>&1; then
+  shellcheck -x "${scripts[@]}" || failed=1
+fi
+if ! out="$(bash tests/run.sh test_branch_respects_rules test_instruction_files_within_line_budget \
+  test_pr_skill_table_matches_files 2>&1 </dev/null)"; then
+  printf '%s\n' "$out" >&2
+  failed=1
+fi
+if ((failed)); then
+  echo "pre-commit : commit annulé. Les contrôles lisent tout l'arbre de travail, fichiers hors du commit compris (git commit --no-verify pour passer outre)" >&2
+  exit 1
+fi
