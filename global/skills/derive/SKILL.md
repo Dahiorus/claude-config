@@ -1,6 +1,6 @@
 ---
 name: derive
-description: Use when the user invokes /derive, or asks whether the project's CLAUDE.md, AGENTS.md or glossary (docs/domaine.md) still match the code (« rapport de dérive », « la doc est-elle à jour ? », documentation drift).
+description: Use when the user invokes /derive, or asks whether the project's CLAUDE.md, AGENTS.md, rule files (.claude/rules/) or glossary (docs/domaine.md) still match the code (« rapport de dérive », « la doc est-elle à jour ? », documentation drift).
 ---
 
 # Derive
@@ -14,6 +14,7 @@ du code.
 `git ls-files` à la racine du dépôt courant, puis :
 
 - chaque fichier de motif `(^|/)CLAUDE\.md$` ou `(^|/)AGENTS\.md$`, à toute profondeur ;
+- chaque fichier de règles, de motif `(^|/)\.claude/rules/.*\.md$`, avec ou sans `paths:` ;
 - `docs/domaine.md` s'il existe, ou le glossaire que désigne le skill `ddd` (« Le glossaire »).
 
 Exclus : un fichier sous un dossier `templates/` (gabarit qui décrit un autre projet), la mémoire de Claude, le

@@ -1,6 +1,6 @@
 ---
 name: derive-checker
-description: Contrôle d'un document de référence (CLAUDE.md, AGENTS.md, glossaire) contre le code du dépôt (skill derive) — rend chaque dérive prouvée (fonction absente, modèle incomplet, valeur codée en dur, divergence d'architecture, nom introuvable, logique non documentée), sans rien modifier. Lancer avec model sonnet, passé explicitement.
+description: Contrôle d'un document de référence (CLAUDE.md, AGENTS.md, fichier de règles, glossaire) contre le code du dépôt (skill derive) — rend chaque dérive prouvée (fonction absente, modèle incomplet, valeur codée en dur, divergence d'architecture, nom introuvable, logique non documentée), sans rien modifier. Lancer avec model sonnet, passé explicitement.
 model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
@@ -24,6 +24,7 @@ champ ou état prêté à une notion ; valeur (seuil, délai, défaut) ; bibliot
 - Une consigne de comportement (« commiter fichier par fichier ») n'est pas une affirmation sur le code : elle ne se
   vérifie pas. Un document qui ne contient que des consignes rend `Verdict : aucune dérive`.
 - Dans un glossaire, une cellule « Dans le code » vide, « — » ou « à créer » n'affirme rien.
+- Dans un fichier de règles, un motif de `paths:` n'affirme rien : ni nom introuvable, ni dossier cité.
 - Un terme de la colonne « À ne pas dire » n'est jamais un nom introuvable.
 - Un chemin hors du dépôt (`~/…`, chemin absolu, URL) n'est pas une affirmation sur le code du dépôt.
 
@@ -40,10 +41,14 @@ Chaque dérive est rangée dans une seule catégorie :
 - **logique non documentée** : un point d'entrée (route, commande, skill, hook, script exécutable) qu'aucun document
   de référence ne mentionne. Seuls les points d'entrée des dossiers que le document cite sont lus.
   Un point d'entrée hors des dossiers cités n'est pas lu. Ligne du document : celle qui cite le dossier.
+  Pas de dérive pour un point d'entrée documenté ailleurs : nommé dans un `README.md` versionné,
+  skill dont le `SKILL.md` a une `description`, ou script que cite un fichier de son skill.
+  Le README n'est pas contrôlé pour autant : ses affirmations ne sont pas lues contre le code.
 
 Cherche par `git -C <racine> grep -n --untracked "<terme>"` sur tout le dépôt, jamais sur une liste de dossiers.
 `--untracked` lit aussi les fichiers non suivis de l'arbre de travail, ceux que `.gitignore` exclut restant exclus.
-Pour la logique non documentée, cherche le nom du point d'entrée dans tous les documents de la liste.
+Pour la logique non documentée, cherche le nom du point d'entrée dans tous les documents de la liste, puis dans les
+`README.md` versionnés (même commande, sans `--untracked`) et, pour un script de skill, dans les fichiers de son skill.
 
 ## Preuve
 

@@ -267,7 +267,8 @@ test_derive_skill_states_its_guards() {
     "Sans réponse, rien n'est écrit" 'tous lancés dans un même message' \
     "L'agent du projet de même nom prime" 'Brief, rien de la conversation' 'Aucune dérive : ' \
     'lesquelles ? D1, D3' "Le code lu est l'arbre de travail" 'rapport de dérive du <date>' \
-    "dans l'ordre de \`git ls-files\`"; do
+    "dans l'ordre de \`git ls-files\`" \
+    'AGENTS.md, rule files (.claude/rules/)' '`(^|/)\.claude/rules/.*\.md$`'; do
     assert_contains "$t" "$p"
   done
 }
