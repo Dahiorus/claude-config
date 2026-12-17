@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-15.
+Mis à jour le 2026-12-17.
 
 ## Features
 
@@ -90,9 +90,14 @@ Mis à jour le 2026-12-15.
     git `pre-commit` (shellcheck des scripts du commit, colonnes, budgets), permissions `deny` sur `git add -A`
     et `pgrep -a`/`-fa`/`--list-full`, recette à blanc et leçon de la PR 248 dans `feature` et `bugfix`
     (spec `2026-12-15-nettoyage-claude-md-design`).
-15. **`/derive` ignore `.claude/rules/`** : les règles ciblées ne sont pas contrôlées contre le code, alors qu'elles
+15. ~~**`/derive` ignore `.claude/rules/`** : les règles ciblées ne sont pas contrôlées contre le code, alors qu'elles
     l'étaient dans `CLAUDE.md`. Ajouter ces fichiers aux documents de référence (`derive/SKILL.md`, sa
-    `description`, `derive-checker`, `docs/domaine.md`). Pertinence : rare, gêne, correctif petit. (PR #249, review)
+    `description`, `derive-checker`, `docs/domaine.md`). Pertinence : rare, gêne, correctif petit. (PR #249,
+    review)~~ Fait : chaque fichier de règles versionné est un document de référence, ses motifs `paths:` n'y
+    affirment rien. Un point d'entrée nommé dans un README, un skill avec `description` ou un script cité par son
+    skill n'est plus une logique non documentée. Hors périmètre (spec
+    `2026-12-17-derive-regles-ciblees-design`) : motifs `paths:` sans fichier
+    visé, `CLAUDE.local.md` et fichiers importés par `@`.
 
 ## Corrections
 

@@ -37,4 +37,14 @@ elif [[ ( "$cmd" == task-brief && ${#args[@]} -eq 3 && "$last" != *.md ) ||
   echo "sdd.sh : dossier de suivi absent : $last (le créer d'abord)" >&2; exit 2
 fi
 
-exec bash "$SDD_SCRIPTS/$cmd" "${args[@]}"
+bash "$SDD_SCRIPTS/$cmd" "${args[@]}"
+
+# La dernière tâche d'un plan s'étend jusqu'à la fin du fichier : on coupe avant la première section de même rang
+# ou plus haut qui n'est pas une tâche (« ## Recette »), que l'implémenteur n'a pas à lire.
+if [[ "$cmd" == task-brief && ${#args[@]} -eq 3 && -f "${args[2]}" ]]; then
+  awk 'NR == 1 { match($0, /^#+/); lvl = RLENGTH }
+    /^```/ { fence = !fence }
+    !fence && NR > 1 && /^#+[ \t]/ { match($0, /^#+/); if (RLENGTH <= lvl && $0 !~ /^#+[ \t]+Task[ \t]/) exit }
+    { print }' "${args[2]}" > "${args[2]}.cut"
+  mv "${args[2]}.cut" "${args[2]}"
+fi

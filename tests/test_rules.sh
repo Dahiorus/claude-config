@@ -270,6 +270,26 @@ test_derive_checker_states_its_rules() {
   assert_contains "$t" '`Verdict : aucune dérive`'
 }
 
+# Un motif `paths:` dit quand charger la règle, pas ce que fait le code (spec 2026-12-17-derive-regles-ciblees, R2).
+test_derive_checker_ignores_rule_paths() {
+  local t
+  t="$(cat "$REPO_SRC/global/agents/derive-checker.md")"
+  assert_contains "$t" '(CLAUDE.md, AGENTS.md, fichier de règles, glossaire)'
+  assert_contains "$t" "un motif de \`paths:\` n'affirme rien : ni nom introuvable, ni dossier cité."
+}
+
+# Un point d'entrée documenté ailleurs n'est pas une dérive (même spec, R5 : 5 signalements sur 6 retirés ici).
+# shellcheck disable=SC2016 # backticks Markdown littéraux
+test_derive_checker_accepts_docs_elsewhere() {
+  local t
+  t="$(cat "$REPO_SRC/global/agents/derive-checker.md")"
+  assert_contains "$t" 'nommé dans un `README.md` versionné'
+  assert_contains "$t" 'skill dont le `SKILL.md` a une `description`'
+  assert_contains "$t" "script que cite un fichier de son skill"
+  assert_contains "$t" "Le README n'est pas contrôlé pour autant"
+  assert_contains "$t" 'dans tous les documents de la liste, puis dans les'
+}
+
 # Les agents qui explorent le code localisent par graphify avant grep (sessions du 10 au 14/12 : 7 appels graphify pour
 # ~6 200 grep et lectures). Le paragraphe est le même partout : une copie corrigée seule se verrait ici.
 test_exploring_agents_locate_with_graphify() {

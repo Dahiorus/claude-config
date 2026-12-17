@@ -306,14 +306,15 @@ devient un point, via `todo add`)
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
-| Document de référence | Document versionné du projet qui décrit son code pour les agents et les humains : `CLAUDE.md` du projet, `AGENTS.md`, glossaire (`docs/domaine.md` ou celui que désigne le skill `ddd`) ; ni la mémoire, ni le `CLAUDE.md` global de l'utilisateur hors dépôt, ni un gabarit destiné à d'autres projets | skill `derive` | doc (seule), spec (c'est celle d'une feature) |
+| Document de référence | Document versionné du projet qui décrit son code pour les agents et les humains : `CLAUDE.md` du projet, `AGENTS.md`, fichiers de règles, glossaire (`docs/domaine.md` ou celui que désigne le skill `ddd`) ; ni la mémoire, ni le `CLAUDE.md` global de l'utilisateur hors dépôt, ni un gabarit destiné à d'autres projets | skill `derive` | doc (seule), spec (c'est celle d'une feature) |
+| Fichier de règles | Fichier versionné de `.claude/rules/`, à toute profondeur, ciblé (`paths:`) ou chargé au démarrage ; ses motifs `paths:` n'affirment rien sur le code | skill `derive`, `.claude/rules/**/*.md` | règles du projet (ce sont les phrases de `CLAUDE.md`) |
 | Dérive | Différence prouvée entre les documents de référence et le code : ce qu'un document dit et que le code ne fait pas ou plus, ou ce que le code fait et qu'aucun document ne dit | réponse de `derive-checker` | écart (c'est celui de la validation fonctionnelle), drift, bug |
 | Fonction absente | Dérive : comportement que le document décrit et que le code n'implémente pas | réponse de `derive-checker` | — |
 | Modèle incomplet | Dérive : champ, attribut ou état que le document prête à une notion et que le code n'a pas | réponse de `derive-checker` | — |
 | Valeur codée en dur | Dérive : valeur que le document dit configurable ou calculée et que le code fixe | réponse de `derive-checker` | raccourci (c'est un `shortcut:` déclaré, pas une dérive) |
 | Divergence d'architecture | Dérive : le nom que le document cite existe, mais le code passe par une autre bibliothèque ou un autre outil que celui qu'il prévoit | réponse de `derive-checker` | — |
 | Nom introuvable | Dérive : fichier, dossier, symbole, commande ou route que le document cite et que le dépôt ne contient pas, même si son équivalent existe ailleurs | réponse de `derive-checker` | lien cassé |
-| Logique non documentée | Dérive : point d'entrée (route, commande, skill, hook, script exécutable) d'un dossier qu'un document cite, et qu'aucun document de référence ne mentionne | réponse de `derive-checker` | dette |
+| Logique non documentée | Dérive : point d'entrée (route, commande, skill, hook, script exécutable) d'un dossier qu'un document cite, et qu'aucun document de référence ne mentionne, sauf s'il est nommé dans un `README.md`, si c'est un skill avec `description`, ou un script cité par son skill | réponse de `derive-checker` | dette |
 | Rapport de dérive | Réponse unique, une section par document de référence qui dérive ou dont le contrôle n'a pas été lancé, chaque dérive avec sa catégorie et sa preuve ; « Aucune dérive » pour les autres | skill `derive` | audit, revue |
 
 Invariants : le rapport ne liste que des dérives, jamais ce qui concorde ; chaque dérive porte la ligne du document et

@@ -18,6 +18,15 @@ test_sdd_task_brief_keeps_file_and_default() {
   assert_eq "$(sdd task-brief plan.md 3)" "$(printf '%s\n' plan.md 3)" "sans sortie"
 }
 
+test_sdd_task_brief_drops_sections_after_task() {
+  mkdir -p "$SANDBOX/cut"
+  printf '%s\n' '### Task 2: x' texte '```' '## dans un bloc' '```' '#### Détail' fin > "$SANDBOX/cut/attendu"
+  { cat "$SANDBOX/cut/attendu"; printf '%s\n' '## Recette' scénario; } > "$SANDBOX/cut/brut"
+  printf '%s\n' "cat '$SANDBOX/cut/brut' > \"\$3\"" > "$SANDBOX/cut/task-brief"
+  SDD_SCRIPTS="$SANDBOX/cut" bash "$REPO/global/skills/feature/sdd.sh" task-brief plan.md 2 "$SANDBOX/cut/b.md"
+  assert_eq "$(cat "$SANDBOX/cut/b.md")" "$(cat "$SANDBOX/cut/attendu")"
+}
+
 test_sdd_review_package_dossier_gives_range_file() {
   local r="$SANDBOX/r"; mkdir -p "$r/suivi"; git -C "$r" init -q
   local c; for c in a b; do git -C "$r" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$c"; done
