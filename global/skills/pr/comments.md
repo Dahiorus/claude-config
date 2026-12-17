@@ -52,7 +52,9 @@ L'invocation vaut demande de corriger, pousser et répondre.
      est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;
      jamais un écart de conformité à la demande.
    - « à trancher » (« à trancher » du tri de `feature`, ambigu, changement de comportement non prévu par la spec)
-     → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord.
+     → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord. La recommandation
+     n'est une décision qu'après l'accord de l'utilisateur : avant, aucun fichier ni réponse ne la présente comme
+     tranchée.
 3. Contrôle des copies d'une règle changée (étape 1 de `push.md`), puis vérification du projet ; rouge → ne pas pousser. Commits au format de `CONTRIBUTING.md`, `push` simple.
    Correctif qui change ce que la description annonce (règle, chiffre, option retenue) : la mettre à jour
    (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour suivant.
