@@ -36,6 +36,14 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
 3. **Squash** — PR posée sur une base déjà mergée (section « PR empilées » de `merge-pile.md`) : la repointer
    d'abord, le squash rebase alors ses commits de l'ancienne base (étape 1 de `squash.md`). Après le repointage,
    `<base>` se relit par `gh pr view <n°> --json baseRefName --jq .baseRefName` : l'ancienne base n'existe plus.
+   Branche en conflit avec `origin/<base>` (`git merge-tree --write-tree origin/<base> HEAD` en échec, après
+   `git fetch origin <base>`) : étapes de `rebase.md` d'abord, vérification du projet comprise (tests unitaires et
+   d'intégration), puis `recette.md` si une recette a joué un fichier en conflit. Résolution qui dévie la PR
+   (logique réécrite au-delà de l'intention des deux côtés, fichiers hors du périmètre de la PR) : `git rebase
+   --abort`, ne pas merger, rendre la main avec les fichiers en conflit, ce que la base y a changé et ce que la
+   résolution imposerait. Sans conflit mais en retard sur `origin/<base>` : la PR et la base peuvent casser les
+   tests une fois combinées ; le squash rebase et relance la vérification (étapes 1 et 2 de `squash.md`), il ne se
+   saute donc pas.
    Puis reste à faire à jour (étape 2 de `push.md`), puis étapes de `squash.md`, sauf si l'historique en
    est déjà le résultat (un commit, ou un par pan fonctionnel, sans commit de correctif depuis)
    et à jour avec `origin/<base>` (`baseRefName` de la PR).

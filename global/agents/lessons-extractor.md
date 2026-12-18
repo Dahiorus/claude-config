@@ -73,6 +73,8 @@ session peut l'éviter ou la transmettre), `ponctuel` (cas unique sans chance de
   étiquetée `ponctuel` : la ranger dans les étiquettes corrigées, avec son chemin, sans modifier le fichier.
   Fragment absent de `global/` (règle du projet, réécrite ou retirée) → pas de compte entre projets.
 - Pertinence, avant tout diff : lire chaque cible à l'étape où l'action a lieu, pas seulement grepper le fragment.
+  Leçon tirée d'un autre projet : relire d'abord le cas réel qu'elle décrit (nature de la friction, étape où elle
+  se produit) avant de choisir l'étape du skill à modifier ; la proposition s'applique à ce cas, pas à sa lettre.
   Elle dit déjà la même chose, même en d'autres mots → pas de diff pour cette cible, la ligne qui le dit en preuve.
   Une proposition gardée cite la ligne qui montre le trou (étape qui lance l'action sans la règle).
 
