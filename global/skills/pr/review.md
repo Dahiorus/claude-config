@@ -8,7 +8,10 @@ l'étape 3 (un seul message) : la lecture du diff et du code reste hors de la se
 remarques. Aucune relecture ne voit les remarques des autres ; la session les fusionne à l'étape 3b.
 
 0. **Déjà fait** — lire les remarques déjà faites (fils de la PR : `path`, `line` sinon `originalLine`, texte,
-   `isResolved`, `url` ; `body` des reviews ; commentaires de la conversation, `gh api repos/<o/r>/issues/<n°>/comments --paginate`), hors commentaire
+   `subjectType` : `FILE` pour un commentaire de fichier, dont la ligne est celle que cite son texte,
+   `isResolved`, `url` ; `body` des reviews ; commentaires de la conversation,
+   `gh api repos/<o/r>/issues/<n°>/comments --paginate`), hors brouillon de soi, pas encore publié
+   (fil dont le premier commentaire est `PENDING`, `body` d'une review `PENDING`), commentaire
    contenant `<!-- pr-risk -->` et auteurs de type `Bot` (fil dont le premier commentaire est d'un `Bot`) autres que
    Copilot (`copilot-pull-request-reviewer`, dont les fils comptent), comme à
    l'étape 1 de `comments.md`, et la dernière relecture de soi (`commit_id` de sa review la plus récente au `body` non vide et d'`state` autre que `PENDING`,
@@ -172,8 +175,8 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    ou le guillemet cassé, sans nouveau passage.
    Règle « GitHub signature » du harnais dans le contexte (profil vidal) : après le passage par l'agent et les blocs
    `suggestion`, le `body` et chaque `comments[].body` finissent par une ligne vide puis la signature de la règle :
-   `jq --arg s '<signature>' '.body += "\n\n" + $s | .comments[].body += "\n\n" + $s'`. La garde du harnais ne lit
-   pas `--input` : avant `gh api`, `jq -e --arg s '<signature>' '[.body, .comments[].body] | all(endswith($s))'`.
+   `jq --arg s '<signature>' '.body += "\n\n" + $s | .comments[]?.body += "\n\n" + $s'`. La garde du harnais ne lit
+   pas `--input` : avant `gh api`, `jq -e --arg s '<signature>' '[.body, .comments[]?.body] | all(endswith($s))'`.
    - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion ` (puis la signature,
      ci-dessus), mis après le passage par l'agent et jamais réécrit
      (clôture de quatre accents graves si le code en contient trois) ; pour
@@ -185,9 +188,12 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
 
    Ligne hors des hunks du diff publié (`gh pr diff <n°> | grep ^@@`, pas le HEAD local, qui peut avoir un commit
    non poussé : plages `+c,d` pour `RIGHT`, `-a,b` pour `LEFT` ; une seule suffit pour que GitHub refuse toute la
-   review, 422) → dans le `body`, avec `fichier:ligne` et le même préfixe. `startLine` hors du hunk de `line` :
-   remarque reportée dans le `body`, comme une `line` hors hunk. Remarque `confirme: false` : jamais en ligne, dans
-   le `body` sous le titre « À vérifier », avec `fichier:ligne` et le même préfixe, après les remarques hors diff.
+   review, 422) : fichier du diff → commentaire du fichier, lire `review-fichier.md` (ligne « Lu ») ;
+   fichier absent du diff → dans le `body`, avec `fichier:ligne` et le même préfixe.
+   `line` dans un hunk mais `startLine` hors du hunk de `line` :
+   commentaire de ligne sur `line`, sans `start_line` ni bloc `suggestion`, le code de la correction en bloc de code.
+   Remarque `confirme: false` : jamais en ligne ni sur le fichier, dans le `body` sous le titre « À vérifier », avec
+   `fichier:ligne` et le même préfixe, après les remarques hors diff.
    Sur la PR d'un autre, celle qui serait bloquante si elle est vraie (la session en juge d'après sa ligne de
    pertinence et son `texte`, comme à l'étape 1) finit par « Sans réponse, ce point retiendra l'approbation
    à la prochaine relecture. » : son préfixe non-bloquant ne le laisse pas deviner.

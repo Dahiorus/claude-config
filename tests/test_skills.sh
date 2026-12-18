@@ -15,8 +15,8 @@ test_pr_skill_table_matches_files() {
   # Fichiers de cas (<action>-<cas>.md) : hors table, mais cités par SKILL.md.
   while read -r f; do
     grep -qF "\`$f\`" "$PR_SKILL_DIR/SKILL.md" || fail "$f absent de la liste des fichiers de cas de pr/SKILL.md"
-  done < <(grep -E '^(push|merge|comments)-[a-z]+\.md$' <<<"$files")
-  files="$(grep -vE '^(push|merge|comments)-[a-z]+\.md$' <<<"$files")"
+  done < <(grep -E '^(push|merge|comments|review)-[a-z]+\.md$' <<<"$files")
+  files="$(grep -vE '^(push|merge|comments|review)-[a-z]+\.md$' <<<"$files")"
   assert_eq "$files" "$listed" "fichiers d'action présents"
 }
 
@@ -283,6 +283,44 @@ test_review_requested_always_publishes() {
   assert_contains "$review" 'répond encore `true`'
   assert_contains "$review" "la session en juge d'après sa ligne de"
   assert_contains "$review" 'Sans réponse, ce point retiendra'
+}
+
+# Ligne que GitHub ne sait pas commenter : commentaire du fichier, pas un paragraphe du body sans fil.
+test_review_comments_the_file_when_line_is_out_of_hunks() {
+  local review fichier
+  review="$(cat "$PR_SKILL_DIR/review.md")"
+  fichier="$(cat "$PR_SKILL_DIR/review-fichier.md")"
+  assert_contains "$review" 'fichier du diff → commentaire du fichier, lire'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$review" 'fichier absent du diff → dans le `body`'
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$fichier" 'sans la clé `event`'
+  assert_contains "$fichier" '/events -f event=COMMENT'
+  assert_contains "$fichier" 'supprimer le brouillon'
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" '`subjectType`'
+  # plage à cheval sur deux hunks : la ligne reste commentable
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$review" 'commentaire de ligne sur `line`, sans `start_line`'
+  # envoi en échec : pas de brouillon orphelin, qui bloquerait la relance
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$fichier" "Échec de l'envoi : relire d'abord \`state\`"
+  # review sans commentaire de ligne : jq ne doit pas échouer sur `comments` absent
+  assert_contains "$review" '.comments[]?.body +='
+  assert_contains "$review" '[.body, .comments[]?.body]'
+  # commentaires de fichier : envoyés par fichiers.sh, que la garde de signature ne voit pas
+  # shellcheck disable=SC2016 # variable jq
+  assert_contains "$fichier" 'all(.[].body; endswith($s))'
+}
+
+# GitHub montre à leur auteur les fils d'une review en brouillon : ni déjà faits, ni retours.
+test_pr_ignores_pending_review_threads() {
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$PR_SKILL_DIR/review.md")" 'fil dont le premier commentaire est `PENDING`'
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" 'nodes { state author { __typename login } }'
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" 'review en brouillon (`state` `PENDING`)'
 }
 
 # Gardes du skill derive (spec 2026-12-09-derive-doc-code, R1, R6-R9).

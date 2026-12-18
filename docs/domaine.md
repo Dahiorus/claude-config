@@ -46,7 +46,7 @@ commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'
 | Agent de relecture | Le relecteur qui lit le diff et la grille hors de la session ; `code-review`, la critique de design et Copilot relisent à côté, la session fusionne | agent `pr-reviewer`, `opus` | reviewer Opus (c'est celui de `/feature`) |
 | Grille | Règles contre lesquelles une remarque se justifie : celle du projet (dont un `AGENTS.md` qui en tient une complète), sinon la grille qualité amendée par les conventions de l'`AGENTS.md` du projet | `WORKFLOW.md`, `AGENTS.md`, `CONTRIBUTING.md`, `global/grille-qualite.md` | checklist, bonnes pratiques |
 | Grille qualité | Grille par défaut, commune à tous les projets, que plan, implémentation et reviews appliquent faute de grille du projet : principes SOLID, KISS, DRY, object calisthenics (neuf points numérotés, adaptés au script shell), règles du texte (skills, spec, docs), liste « Ne pas signaler » et forme de la sortie | `global/grille-qualite.md` (`~/.claude/grille-qualite.md`) | bonnes pratiques, checklist |
-| Remarque | Écart vérifié dans le code, avec sa nature et sa gravité, publié comme commentaire de ligne ou dans la synthèse (« À vérifier » si son déclencheur n'est pas établi) | `{path, line, side, inDiff, confirme, nature, gravite, texte}`, `startLine` et `suggestion` en option | finding, suggestion (c'est la Correction proposée) |
+| Remarque | Écart vérifié dans le code, avec sa nature et sa gravité, publié comme commentaire de ligne, comme commentaire de fichier (ligne hors du diff d'un fichier modifié) ou dans la synthèse (fichier hors du diff ; « À vérifier » si son déclencheur n'est pas établi) | `{path, line, side, inDiff, confirme, nature, gravite, texte}`, `startLine` et `suggestion` en option | finding, suggestion (c'est la Correction proposée) |
 | Correction proposée | Code de remplacement joint à une remarque, que l'auteur de la PR applique d'un clic ou ignore ; la relecture ne l'applique jamais. Publiée seulement si ses bords égalent ceux de sa plage (`suggestions.sh`), sinon retirée et la remarque part sans elle | champ `suggestion`, bloc ` ```suggestion ` de GitHub | correctif, patch |
 | Plage | Lignes du fichier à la tête de la PR (côté `RIGHT`, de `startLine` à `line`, `startLine` < `line`, dans un même hunk) que la correction proposée remplace en entier : appliquée, toute ligne de la plage absente de la correction est supprimée. Ses deux bords sont des lignes inchangées, recopiées en tête et en fin de la correction | `startLine`/`line`, `start_line`/`line` de `gh api …/reviews` | sélection, intervalle |
 | Nature | Ce que la remarque touche : bug, sécurité, performance, test, lisibilité, doc, conformité, question | `nature`, gitmoji | catégorie, aspect |
@@ -82,14 +82,17 @@ mergées n'est pas relu ; les `fichier:ligne` des remarques viennent toujours du
 
 ## Contexte : Retours de PR
 
-Responsabilité : traiter ce que les relecteurs ont écrit sur une PR (corriger, écarter, faire trancher) et leur répondre · Dans le code : `global/skills/pr/comments.md` · Dépend de : Relecture de PR (en amont : ses remarques hors diff arrivent dans le `body` de sa review, préfixées de `fichier:ligne`), tri de `feature` (§ « Tri des retours »), Profils (soi = compte du profil)
+Responsabilité : traiter ce que les relecteurs ont écrit sur une PR (corriger, écarter, faire trancher) et leur
+répondre · Dans le code : `global/skills/pr/comments.md` · Dépend de : Relecture de PR (en amont : ses remarques sur
+un fichier hors du diff et ses points « À vérifier » arrivent dans le `body` de sa review, avec `fichier:ligne`), tri
+de `feature` (§ « Tri des retours »), Profils (soi = compte du profil)
 · Dépend aussi de : SonarQube Cloud (issues Sonar, par le MCP `sonarqube`)
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
-| Fil | Discussion attachée à une ligne du diff, que seul le relecteur résout | `reviewThreads`, `isResolved` | commentaire (seul) |
+| Fil | Discussion attachée à une ligne du diff, ou à un fichier du diff entier, que seul le relecteur résout | `reviewThreads`, `isResolved`, `subjectType` (`LINE`, `FILE`) | commentaire (seul) |
 | Fil en attente de soi | Fil non résolu, pas ouvert par un bot, dont le dernier commentaire n'est pas de soi, ou, sur sa propre PR, fil de soi seul, sans aucune réponse | `comments(first: 1)`, `comments(last: 1)`, `totalCount` | fil non résolu (plus large) |
-| Retour hors fil | Remarque écrite ailleurs que dans un fil : commentaire de la conversation de la PR ou `body` d'une review, dont les remarques hors diff de `/pr review` ; un commentaire de conversation de soi est une réponse, pas un retour | `issues/<n°>/comments`, `reviews[].body` | commentaire général |
+| Retour hors fil | Remarque écrite ailleurs que dans un fil : commentaire de la conversation de la PR ou `body` d'une review, dont les remarques de `/pr review` sur un fichier hors du diff ; un commentaire de conversation de soi est une réponse, pas un retour | `issues/<n°>/comments`, `reviews[].body` | commentaire général |
 | Retour | Fil en attente de soi, retour hors fil ou issue Sonar ouverte, à trier | — | feedback |
 | Analyse Sonar | Passage de SonarQube Cloud sur un commit de la PR, visible par son check run, qui donne la clé du projet et le n° de PR ; son résumé en commentaire de conversation, auteur `Bot`, n'est pas un retour | check run `SonarCloud Code Analysis` (app `sonarqubecloud`), `details_url` `?id=<clé>&pullRequest=<n°>` | commentaire Sonar |
 | Issue Sonar | Problème qu'une analyse SonarQube Cloud signale dans le nouveau code d'une PR (règle, fichier, ligne, sévérité, message), ouvert tant que son statut est `OPEN` ou `CONFIRMED` | `search_sonar_issues_in_projects`, `key`, `rule`, `component`, `textRange` | commentaire Sonar, code smell (un seul de ses types) |
