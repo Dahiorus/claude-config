@@ -60,7 +60,7 @@ commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'
 | Criticité | Danger de la PR et nombre de relectures humaines qu'elle demande, dans un commentaire à part | skill `pr-risk` | gravité |
 | Agent spécialisé | Relecteur limité à un angle (tests, erreurs avalées, commentaires, types), fourni par le plugin `pr-review-toolkit`. Non utilisé : ses deux angles utiles sont des règles de l'agent de relecture | `pr-test-analyzer`, `silent-failure-hunter`, `comment-analyzer`, `type-design-analyzer` | sous-reviewer |
 | Soi | Le compte du profil du projet, celui avec lequel `/pr` publie | `profile.sh account`, jeton de session | moi, compte actif |
-| Remarque déjà faite | Remarque qu'un relecteur (soi compris) a déjà publiée sur le même point, en fil, dans le `body` d'une review ou en commentaire de la conversation (hors `pr-risk` et bots), résolue ou non | fils, `body` des reviews et commentaires de la conversation de la PR | doublon |
+| Remarque déjà faite | Remarque qu'un relecteur (soi compris) a déjà publiée sur le même point, en fil, dans le `body` d'une review ou en commentaire de la conversation (hors `pr-risk` et bots), résolue ou non ; exceptions dans les invariants (bloquante résolue sans correction, code qui a régressé) | fils, `body` des reviews et commentaires de la conversation de la PR | doublon |
 | Dernière relecture | La plus récente review de soi au `body` non vide et d'état autre que `PENDING` (les réponses aux fils créent des reviews vides, un brouillon est `PENDING`), et le commit qu'elle a relu | `reviews[].commit_id` | dernière review |
 | Point ouvert | Point d'un relecteur (soi compris, hors `pr-risk`, bots et Copilot) dans un fil non résolu ou hors fil, que la relecture dit corrigé, levé, toujours là ou non vérifiable ici | étape 0 de `review.md` | fil en attente |
 | Réserve | Point ouvert, toujours là ou non vérifiable ici, qui serait bloquant s'il est vrai : il retient l'approbation, quel que soit son auteur ou son préfixe | étape 3b de `review.md` | bloquante ouverte |
@@ -71,9 +71,12 @@ nouvelle, sur une PR d'un autre où soi est relecteur demandé, sans réserve ; 
 une review part toujours ; une réponse à un fil part après la review, jamais sur sa propre PR ; une remarque de
 goût sans règle de la grille derrière n'est pas publiée ; chaque remarque est vérifiée dans le code ; la criticité ne
 se répète pas dans la review ; la session ne reçoit que les remarques, jamais le diff ; une remarque déjà faite n'est
-pas republiée ; le périmètre incrémental (depuis la dernière relecture) est `git diff <commit_id>...HEAD`
-sans push forcé, squash, rebase ni merge de la base depuis ; après un push forcé, squash ou rebase,
-`git fetch origin <base> <commit_id>` puis, sans merge de la base
+pas republiée, sauf une remarque dont le code a régressé et une bloquante dont le fil a été résolu sans correction
+ni réponse qui la lève (fil le plus récent sur ce point), qui repart en citant le fil,
+même hors du périmètre incrémental ;
+le périmètre incrémental (depuis la dernière relecture) est `git diff <commit_id>...HEAD` sans push forcé, squash,
+rebase ni merge de la base depuis ; après un push forcé, squash ou rebase, `git fetch origin <base> <commit_id>`
+puis, sans merge de la base
 (`git rev-list --merges --first-parent origin/<base>..HEAD` vide), `git diff <commit_id> HEAD` si la base est la même,
 ou `git range-diff` si elle a avancé et que l'ancienne série et la nouvelle ont le même nombre de commits ;
 sinon (merge de la base, échec du fetch, du diff ou du range-diff, commit non apparié par le
@@ -147,6 +150,7 @@ projet, grille qualité (`global/grille-qualite.md`), skills et agents globaux, 
 | Règle ciblée | Règle que Claude Code charge seulement quand la session touche un fichier visé par ses motifs | `.claude/rules/*.md`, frontmatter `paths:` | règle conditionnelle, règle par chemin |
 | Garde mécanique | Contrôle exécuté sans lecture : test, hook ou script, permission `deny`, ou changement qui supprime le piège | `tests/test_*.sh`, `global/*-hook.sh`, `githooks/*`, `permissions.deny` des réglages | règle |
 | Proposition | Règle, garde mécanique, déplacement, retrait, ou issue ou point du reste à faire pour une garde trop grosse, que `lessons-extractor` soumet, appliquée après accord seulement | tableau de la réponse de `lessons-extractor` | leçon |
+| Pertinence d'une leçon | Oui quand la cible, lue à l'étape où l'action a lieu, ne dit pas encore la règle ; sinon non, sans diff. Toujours prouvée par une ligne de la cible | colonne « Pertinence » de la réponse de `lessons-extractor` | utilité |
 | Couverte par la PR | Proposition pour une leçon dont la PR a elle-même ajouté la règle : fichier et fragment, sans diff | tableau de la réponse de `lessons-extractor` | récidive |
 | Récidive | Friction revenue, ou découverte refaite, alors qu'une règle écrite la couvrait déjà | — | rappel, doublon |
 | Règle citée | Règle nommée dans la leçon d'une récidive, pour la retrouver et compter ses échecs | `(récidive : <fichier> « <fragment> »)` en fin de ligne de `lecons.md` | référence |

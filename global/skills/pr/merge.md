@@ -23,7 +23,8 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
    devient une issue ou un point du reste à faire, créé par la session après accord comme à l'étape **Issues** de
    `push.md`. Cibles : l'`AGENTS.md`, le `CLAUDE.md`, les `.claude/rules/*.md` ou les tests du projet, la grille qualité
    (`~/.claude/grille-qualite.md`) pour une règle de tous les projets, ou les fichiers globaux quand la règle est
-   pour le skill ou l'agent global en cause. Ses propositions arrivent ensemble, en diff, et ne s'appliquent qu'après
+   pour le skill ou l'agent global en cause. Ses propositions arrivent ensemble, en diff, avec la pertinence de chaque
+   leçon et sa preuve, montrées sans attendre qu'on les demande, et ne s'appliquent qu'après
    accord, en un commit de la PR. Une règle globale (grille qualité, skills `pr`…) hors du projet `claude-config` ne
    s'écrit pas dans ses fichiers depuis cette session : après accord, `/notify claude-config` avec le diff proposé
    (skill `notify`), et la session `claude-config` l'applique dans sa propre PR. Si elle a quand même été écrite
