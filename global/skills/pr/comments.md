@@ -60,7 +60,10 @@ L'invocation vaut demande de corriger, pousser et répondre.
      → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord. La recommandation
      n'est une décision qu'après l'accord de l'utilisateur : avant, aucun fichier ni réponse ne la présente comme
      tranchée.
-3. Contrôle des copies d'une règle changée (étape 1 de `push.md`), puis vérification du projet ; rouge → ne pas pousser. Commits au format de `CONTRIBUTING.md`, `push` simple.
+3. Relire les retours (requêtes de l'étape 1, hors Sonar) : d'autres arrivent entre la review et le push ; un retour
+   nouveau passe par l'étape 2 et entre dans ce push. Puis contrôle des copies d'une règle changée (étape 1 de
+   `push.md`) et vérification du projet ; rouge → ne pas pousser. Commits au format de `CONTRIBUTING.md`,
+   `push` simple.
    Correctif qui change ce que la description annonce (règle, chiffre, option retenue) : la mettre à jour
    (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour suivant.
 4. Répondre à chaque fil corrigé

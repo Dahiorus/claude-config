@@ -19,7 +19,8 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
 1. Le diff contre `origin/main` ajoute ou change une règle écrite en texte (skill, doc, `CLAUDE.md`, `AGENTS.md`,
    spec), ou y fait une exception → `git grep` de ses autres formulations (synonymes compris) dans tout le dépôt et
    dans la description de la PR, puis alignement commité. Ensuite, vérification au vert dans cette session, sinon la
-   lancer et lire la sortie. Rouge → on ne pousse pas.
+   lancer et lire la sortie. Rouge → on ne pousse pas. Ni merge ni rebase de `origin/main` ici : un conflit avec la
+   base se règle à `merge` (étape 3 de `merge.md`).
 2. **Reste à faire** — le projet en a un (skill `todo`) : y rayer les points que la PR règle et ajouter ses « hors
    périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`
    (définis dans `feature`, « Tri des retours »), avec leur origine et avec leur ligne de pertinence), puis le
@@ -53,6 +54,8 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    fork ne publie rien) ; son niveau et ses relectures humaines vont au rapport. Lancé en agent, son brief dit :
    « publie ou mets à jour le commentaire sans demander, l'invocation de `/pr` par l'utilisateur,
    ou le push automatique, vaut accord ».
+   Recette faite (`recette.md`) : passer son verdict et ses trous, tels quels, en args du skill ou dans le brief de
+   l'agent. `pr-risk` ne lit pas le dossier de suivi, sinon il rapporte comme dangers ce que la recette a déjà réfuté.
 5. **Suite sans relecture humaine**, après `pr-risk` (étape 4). Ne part pas : invocation par `release` (son étape 3
    merge après la CI), `push` simple d'une autre action (`comments`, `recette` : la suite en cours, s'il y en a une,
    garde la main), action nommée après `push` (`/pr push recette` : elle prend la place de la suite), recette notée
