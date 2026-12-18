@@ -7,7 +7,8 @@ sur son propre code : chercher ce qu'on a raté, pas justifier ce qu'on a écrit
 l'étape 3 (un seul message) : la lecture du diff et du code reste hors de la session, qui ne reçoit que les
 remarques. Aucune relecture ne voit les remarques des autres ; la session les fusionne à l'étape 3b.
 
-0. **Déjà fait** — lire les remarques déjà faites (fils de la PR : `path`, `line` sinon `originalLine`, texte,
+0. **Déjà fait** — lire les remarques déjà faites (fils de la PR : `path`, `line` sinon `originalLine`, texte et,
+   pour un fil résolu, tous ses commentaires (`author`, `body` : la requête de l'étape 1 de `comments.md` les lit),
    `subjectType` : `FILE` pour un commentaire de fichier, dont la ligne est celle que cite son texte,
    `isResolved`, `url` ; `body` des reviews ; commentaires de la conversation,
    `gh api repos/<o/r>/issues/<n°>/comments --paginate`), hors brouillon de soi, pas encore publié
@@ -43,8 +44,12 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    ci-dessous. Il lit le diff contre la base (`git diff origin/<baseRefName>...HEAD`), les fichiers touchés et le
    contexte (description, spec ou issue liée). Il reçoit aussi le périmètre de l'étape 0 et les remarques déjà
    faites, hors fils Copilot (l'étape 3b les applique) ; les fichiers touchés hors périmètre servent de contexte,
-   sans remarque. Le périmètre choisit les hunks à commenter :
+   sans remarque, sauf l'exception ci-dessous. Le périmètre choisit les hunks à commenter :
    les `fichier:ligne` des remarques viennent toujours de `git diff origin/<baseRefName>...HEAD`.
+   Exception au périmètre, les fils résolus qui seraient bloquants, même hors périmètre (bloquants si vrais d'après
+   « Gravité des reviews », même sans le préfixe `**[bloquant]**`) et dont la ligne est toujours dans ce diff :
+   l'agent vérifie chacun dans le code (un fil résolu sans toucher au code sort du périmètre incrémental) et rend le
+   défaut toujours là en remarque nouvelle (étape 2), ancrée comme toute remarque (étape 4).
    Il reçoit enfin les points ouverts (étape 0), avec leurs réponses, et rend pour chacun, preuve à l'appui :
    - son état : « corrigé » (SHA), « levé » (la réponse reçue tient, vérifiée dans le code quand il la montre),
      « toujours là » (dans le code, ou reconnu dans le fil : « 0 ligne pour l'instant »), ou « non vérifiable ici »
@@ -87,7 +92,11 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
    « Gravité des reviews » (à lire là-bas).
    Une remarque sur le même point qu'une remarque déjà faite (même fichier, ligne proche ou même symbole, même
-   problème) n'est pas rendue, résolue ou non ; une remarque résolue dont le code a régressé est nouvelle.
+   problème) n'est pas rendue, résolue ou non. Sont nouvelles : une remarque résolue dont le code a régressé, et une
+   bloquante dont le fil le plus récent sur ce point est résolu sans que le défaut soit corrigé ni qu'une réponse
+   dans un fil de ce point le lève (« levé », étape 1) ; son `texte` cite ce fil (`url`). Un fil plus récent sur le
+   même point, non résolu, prime : c'est un point ouvert (réserve, étape 3b). Son nouveau fil se lève comme tout
+   point ouvert : correctif, ou réponse qui lève le point.
 
    Quelle que soit la grille, deux règles s'appliquent toujours :
    - **Erreur avalée** (nature `bug`) : `catch` vide ou trop large, erreur journalisée puis ignorée, repli silencieux
@@ -140,8 +149,9 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
      (Bash `timeout: 600000`) écrit les commentaires en ligne de la revue Copilot de la tête, après l'avoir attendue
      si Copilot est relecteur demandé ; `[]` s'il n'est pas demandé. Ils s'ajoutent aux remarques déjà faites.
      Code 3 (revue demandée, pas venue en 5 min) ou autre code non nul : continuer sans, le rapport cite l'erreur.
-   - Remarques de `code-review` : la session lit chacune dans le code. Gardées celles du périmètre de l'étape 0, sur
-     une ligne de `git diff origin/<baseRefName>...HEAD`, et qui nomment un cas concret ; mises au format de l'agent
+   - Remarques de `code-review` : la session lit chacune dans le code. Gardées celles du périmètre de l'étape 0
+     (ou sur le point d'un fil résolu qui serait bloquant, exception de l'étape 1), sur une ligne de
+     `git diff origin/<baseRefName>...HEAD`, et qui nomment un cas concret ; mises au format de l'agent
      (étape 2) : `nature` bug ou sécurité, `gravite` d'après « Gravité des reviews », `texte` complet, ligne de
      pertinence comprise. `confirme: false` (non-bloquant ou question) pour une remarque que `code-review` juge
      PLAUSIBLE (verdict de sa sortie) ou dont le texte dit son déclencheur non vérifié (« seulement si… »). Les
@@ -152,6 +162,9 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    - Puis les remarques déjà faites : même point → écartée, comptée comme déjà faite ; bloquante et sur un point
      ouvert, elle en fait une réserve. Sauf contre un commentaire
      Copilot, que personne n'a vérifié : une remarque bloquante reste, et son `texte` cite le fil Copilot (`url`).
+     Sauf aussi contre un fil résolu, le plus récent sur ce point, dont le défaut est toujours là, sans réponse dans
+     un fil de ce point qui le lève : une remarque bloquante reste, nouvelle, et son `texte` cite ce fil (`url`),
+     comme à l'étape 2.
    - **Réserves** : points ouverts « toujours là » ou « non vérifiable ici » qui retiennent l'approbation, de soi ou
      d'un autre relecteur. Agent en échec : la session juge elle-même les points ouverts.
 4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session écrit la

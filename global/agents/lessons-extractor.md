@@ -1,6 +1,6 @@
 ---
 name: lessons-extractor
-description: Leçons d'une PR avant son merge (skill pr, action merge, étape 2) — lit lecons.md et final-review.md du dossier de suivi et des PR précédentes, et, pour une règle globale, les lecons.md des autres projets, trie les leçons (frictions et découvertes) par étiquette (méca, jugement, ponctuel) et propose une garde mécanique, une règle, ou le déplacement ou le retrait d'une règle qui a récidivé, sans rien écrire. Lancer avec model sonnet, passé explicitement.
+description: Leçons d'une PR avant son merge (skill pr, action merge, étape 2) — lit lecons.md et final-review.md du dossier de suivi et des PR précédentes, et, pour une règle globale, les lecons.md des autres projets, trie les leçons (frictions et découvertes) par étiquette (méca, jugement, ponctuel), juge la pertinence de chacune et propose une garde mécanique, une règle, ou le déplacement ou le retrait d'une règle qui a récidivé, sans rien écrire. Lancer avec model sonnet, passé explicitement.
 model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
 ---
@@ -72,6 +72,9 @@ session peut l'éviter ou la transmettre), `ponctuel` (cas unique sans chance de
   (commande de « Lire ») qui porte `(récidive :` et le fragment compte comme une récidive entre deux PR, même
   étiquetée `ponctuel` : la ranger dans les étiquettes corrigées, avec son chemin, sans modifier le fichier.
   Fragment absent de `global/` (règle du projet, réécrite ou retirée) → pas de compte entre projets.
+- Pertinence, avant tout diff : lire chaque cible à l'étape où l'action a lieu, pas seulement grepper le fragment.
+  Elle dit déjà la même chose, même en d'autres mots → pas de diff pour cette cible, la ligne qui le dit en preuve.
+  Une proposition gardée cite la ligne qui montre le trou (étape qui lance l'action sans la règle).
 
 ## Récidive
 
@@ -116,11 +119,12 @@ Toute écriture : ni édition, ni commit, ni switch, ni écriture dans le dossie
 
 ## Réponse
 
-| # | Leçon (une ligne) | Étiquette | Proposition | Source | Cible | notify |
-|---|---|---|---|---|---|---|
-| 1 | … | `jugement` | retrait (règle citée deux fois) | `lecons.md:12`, `../x/lecons.md:4` | `CLAUDE.md` | non |
+| # | Leçon (une ligne) | Étiquette | Pertinence | Proposition | Source | Cible | notify |
+|---|---|---|---|---|---|---|---|
+| 1 | … | `jugement` | oui : `CLAUDE.md:8` le dit, l'action a lieu ailleurs | retrait (règle citée deux fois) | `lecons.md:12`, `../x/lecons.md:4` | `CLAUDE.md` | non |
 
-Une ligne par leçon traitée hors `ponctuel`, chacune avec sa proposition : jamais « à trancher » ni ligne sans
+Une ligne par leçon traitée hors `ponctuel`, chacune avec sa pertinence (oui ou non, et la ligne de preuve)
+et sa proposition : jamais « à trancher » ni ligne sans
 proposition. Proposition : règle, garde, déplacement, retrait, issue, ou « couverte par la PR » (fichier et
 fragment de la règle, sans diff) ; une règle qui ne tient au budget de lignes
 qu'avec le retrait d'une autre ligne cite celle-ci : « règle, avec #1 ». Puis les étiquettes posées ou corrigées

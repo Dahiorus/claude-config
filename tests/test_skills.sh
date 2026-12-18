@@ -323,6 +323,32 @@ test_pr_ignores_pending_review_threads() {
   assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" 'review en brouillon (`state` `PENDING`)'
 }
 
+# Fil résolu sans correction : sa bloquante retrouvée repart, sinon la review approuverait le défaut (issue 255).
+test_review_republishes_blocker_of_thread_resolved_unfixed() {
+  local review domaine
+  review="$(cat "$PR_SKILL_DIR/review.md")"
+  domaine="$(cat "$REPO_SRC/docs/domaine.md")"
+  assert_not_contains "$review" 'résolue ou non ; une remarque résolue dont le code a régressé est nouvelle'
+  # agent (étape 2) et fusion avec code-review (étape 3b)
+  assert_contains "$review" 'bloquante dont le fil le plus récent sur ce point est résolu'
+  assert_contains "$review" 'Sauf aussi contre un fil résolu, le plus récent sur ce point'
+  # une réponse qui tient lève le point : sans cette clause, chaque relecture republierait la remarque
+  assert_contains "$review" 'dans un fil de ce point le lève'
+  assert_contains "$review" 'un fil de ce point qui le lève'
+  # après une republication, le fil le plus récent prime : sinon l'ancien fil résolu la ferait repartir sans fin
+  assert_contains "$review" 'même point, non résolu, prime'
+  # l'agent juge la réponse d'un fil résolu : il doit la recevoir
+  assert_contains "$review" 'pour un fil résolu, tous ses commentaires'
+  assert_contains "$domaine" 'une bloquante dont le fil a été résolu sans correction'
+  assert_contains "$domaine" 'résolue ou non ; exceptions dans les invariants'
+  # fil résolu sans toucher au code : sa ligne sort du périmètre incrémental, l'agent le vérifie quand même
+  assert_contains "$review" 'fils résolus qui seraient bloquants, même hors périmètre'
+  assert_contains "$(cat "$REPO_SRC/global/agents/pr-reviewer.md")" 'fils résolus qui seraient bloquants, même hors périmètre'
+  assert_contains "$domaine" 'même hors du périmètre incrémental'
+  # code-review retrouve aussi ce fil : le filtre de périmètre de l'étape 3b ne l'écarte pas
+  assert_contains "$review" "(ou sur le point d'un fil résolu qui serait bloquant, exception de l'étape 1)"
+}
+
 # Gardes du skill derive (spec 2026-12-09-derive-doc-code, R1, R6-R9).
 test_derive_skill_states_its_guards() {
   local f="$REPO_SRC/global/skills/derive/SKILL.md" t p
@@ -485,4 +511,15 @@ test_recette_rules_in_feature_and_bugfix() {
     assert_contains "$(cat "$REPO_SRC/global/skills/$f/SKILL.md")" \
       'Un agent modifié se recette dans une session neuve (`claude -p`)'
   done
+}
+
+test_lessons_extractor_judges_relevance() {
+  local agent
+  agent="$(cat "$REPO_SRC/global/agents/lessons-extractor.md")"
+  assert_contains "$agent" "Pertinence, avant tout diff : lire chaque cible à l'étape où l'action a lieu"
+  assert_contains "$agent" "| # | Leçon (une ligne) | Étiquette | Pertinence | Proposition |"
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/merge.md")" "avec la pertinence de chaque"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" \
+    'Toujours aussi `pr-risk`, invoqué par la session (depuis un agent, son fork ne publie rien)'
 }
