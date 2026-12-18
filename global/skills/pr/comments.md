@@ -3,20 +3,24 @@
 L'invocation vaut demande de corriger, pousser et répondre.
 
 1. Retours en attente de soi (soi : compte du profil), filtrés par auteur si la consigne le dit (« de alice ») :
-   - **Fils** : `gh api graphql`, `reviewThreads` avec `isResolved`, `all: comments { totalCount }`,
-     `first: comments(first: 1) { nodes { author { __typename login } } }`,
+   - **Fils** : `gh api graphql`, `reviewThreads` avec `isResolved`, `subjectType`, `all: comments { totalCount }`,
+     `first: comments(first: 1) { nodes { state author { __typename login } } }`,
      `last: comments(last: 1) { nodes { author { login } } }`,
      `comments(first: 100) { databaseId path line originalLine body createdAt author { __typename login } }`, lus
      avant tout push : `line` passe à null quand un push sort la ligne commentée du diff, `originalLine` garde celle
-     d'origine (la ligne d'un retour est `line`, sinon `originalLine`). Gardés : non résolus, dont le
+     d'origine (la ligne d'un retour est `line`, sinon `originalLine` ; fil `FILE`, sur un fichier entier : celle que
+     cite son texte, `line` y vaut 1 sans rien désigner). Gardés : non résolus, dont le
      dernier commentaire (`last`) n'est pas de soi, ou, sur sa propre PR, fil de soi seul, sans réponse
-     (`totalCount` 1 : sa propre review est un retour ; sur la PR d'un autre, c'est l'auteur qui la traite). Exclus : fils dont le premier commentaire (`first`) est d'un auteur de type `Bot`.
+     (`totalCount` 1 : sa propre review est un retour ; sur la PR d'un autre, c'est l'auteur qui la
+     traite). Exclus : fils d'une review en brouillon (`state` `PENDING`) et fils dont le premier commentaire
+     (`first`) est d'un auteur de type `Bot`.
      Sauf Copilot (`copilot-pull-request-reviewer`) : ses fils sont des retours comme les autres, chacun reçoit
      sa réponse.
    - **Hors fil** : commentaires de la conversation (`gh api repos/<o/r>/issues/<n°>/comments --paginate`) et `body`
      non vide des reviews (`gh api repos/<o/r>/pulls/<n°>/reviews --paginate`). Exclus : commentaire contenant
-     `<!-- pr-risk -->`, auteur de type `Bot`, commentaire de conversation de soi (c'est une réponse ; seul le
-     `body` d'une review de soi reste un retour, sur sa propre PR seulement). Chacun est découpé en points (puce, paragraphe, remarque préfixée
+     `<!-- pr-risk -->`, review `PENDING`, auteur de type `Bot`, commentaire de conversation de soi
+     (c'est une réponse ; seul le `body` d'une review de soi reste un retour, sur sa propre PR seulement). Chacun est
+     découpé en points (puce, paragraphe, remarque préfixée
      de `/pr review`) ; un point est traité, donc exclu, quand un commentaire de soi autre que `pr-risk` le cite
      (`> …`, mot pour mot). Rattachement : un point qui cite `fichier:ligne`, un `fichier`, ou un symbole qu'un grep trouve dans
      un seul fichier du diff, est rattaché à ce fichier (et cette ligne) ; sinon il vaut pour toute la PR.

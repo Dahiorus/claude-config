@@ -33,7 +33,8 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
    colonne « Source » ne vont dans le commit, la description ou une issue ; le message `notify` peut les citer, en
    rappelant qu'ils restent hors de la PR.
 3. **Squash** — PR posée sur une base déjà mergée (section « PR empilées » de `merge-pile.md`) : la repointer
-   d'abord, le squash rebase alors ses commits de l'ancienne base (étape 1 de `squash.md`).
+   d'abord, le squash rebase alors ses commits de l'ancienne base (étape 1 de `squash.md`). Après le repointage,
+   `<base>` se relit par `gh pr view <n°> --json baseRefName --jq .baseRefName` : l'ancienne base n'existe plus.
    Puis reste à faire à jour (étape 2 de `push.md`), puis étapes de `squash.md`, sauf si l'historique en
    est déjà le résultat (un commit, ou un par pan fonctionnel, sans commit de correctif depuis)
    et à jour avec `origin/<base>` (`baseRefName` de la PR).
