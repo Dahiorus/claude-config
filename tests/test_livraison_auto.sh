@@ -42,7 +42,7 @@ test_livraison_auto_suite_steps() {
   c="$(cat "$REPO_SRC/global/skills/pr/comments.md")"
   assert_contains "$c" "« à trancher » en attente"
   assert_contains "$c" "réponses en attente d'accord"
-  assert_contains "$c" "bloquantes que la review dit « toujours là »"
+  assert_contains "$c" "réserves que la review rapporte"
   assert_contains "$c" "non-bloquantes de la review qui arrête la boucle restent en attente"
   assert_contains "$c" "ou 3 tours, le premier compris"
   assert_contains "$t" "ou écart trié « à trancher »"

@@ -253,6 +253,38 @@ test_review_rewritten_pr_uses_range_diff() {
   assert_contains "$domaine" 'commit non apparié'
 }
 
+# Relecture demandée : une review part toujours, et une réserve d'un autre relecteur retient l'approbation.
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_review_requested_always_publishes() {
+  local review reviewer domaine
+  review="$(cat "$PR_SKILL_DIR/review.md")"
+  reviewer="$(cat "$REPO_SRC/global/agents/pr-reviewer.md")"
+  domaine="$(cat "$REPO_SRC/docs/domaine.md")"
+  assert_contains "$review" 'une review part toujours'
+  assert_contains "$review" '| non | oui | review `COMMENT` sans `comments`'
+  assert_contains "$review" '| non | non | `APPROVE`'
+  assert_contains "$review" 'gh pr list --search "review-requested:@me"'
+  assert_contains "$review" '4b. **Réponses aux fils**'
+  assert_contains "$review" 'Ne résoudre aucun fil.'
+  assert_not_contains "$review" 'bloquante de soi'
+  assert_not_contains "$review" 'memberships'
+  assert_contains "$reviewer" 'Pour chaque point ouvert'
+  assert_contains "$reviewer" "retient l'approbation : oui | non"
+  assert_contains "$domaine" '| Réserve |'
+  assert_not_contains "$domaine" 'bloquante de soi ouverte'
+  # point ouvert : pas le commentaire pr-risk, pas le rappel d'une réserve
+  assert_contains "$review" '`<!-- pr-risk -->`, `Bot` et Copilot.'
+  assert_contains "$review" 'sous le titre « Réserves »'
+  assert_contains "$(cat "$PR_SKILL_DIR/comments.md")" 'Un point sous le titre « Réserves »'
+  # réponses : écrites avant la review, jamais deux fois, échec rapporté
+  assert_contains "$review" "Les réponses s'écrivent avant de publier la review"
+  assert_contains "$review" 'que ni un commentaire ni une review de soi ne'
+  assert_contains "$review" 'Réponse en échec : publier les suivantes'
+  assert_contains "$review" 'répond encore `true`'
+  assert_contains "$review" "la session en juge d'après sa ligne de"
+  assert_contains "$review" 'Sans réponse, ce point retiendra'
+}
+
 # Gardes du skill derive (spec 2026-12-09-derive-doc-code, R1, R6-R9).
 test_derive_skill_states_its_guards() {
   local f="$REPO_SRC/global/skills/derive/SKILL.md" t p

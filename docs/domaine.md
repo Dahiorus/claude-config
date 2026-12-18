@@ -35,7 +35,8 @@ Invariants : la statusline ne lit pas `profiles.json` elle-même, elle demande l
 ## Contexte : Relecture de PR
 
 Responsabilité : relire une PR (la sienne ou celle d'un autre) et publier une seule review :
-ses remarques, ou une approbation quand rien n'est nouveau sur une PR où sa relecture est demandée ; jamais un refus
+ses remarques, ou, quand rien n'est nouveau sur une PR où sa relecture est demandée, une approbation ou le rappel des
+réserves ; jamais un refus ; puis répondre aux fils qui attendent soi
 · Dans le code : `global/skills/pr/review.md` · Dépend de : Criticité (`pr-risk`, en parallèle, publie son propre
 commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'agent faute de grille du projet)
 
@@ -51,7 +52,7 @@ commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'
 | Nature | Ce que la remarque touche : bug, sécurité, performance, test, lisibilité, doc, conformité, question | `nature`, gitmoji | catégorie, aspect |
 | Conformité | Écart entre le diff et la demande (description, ticket Jira, spec, issue) : demandé mais absent, fait sans être demandé, fait autrement | nature `conformité`, 👔 | — |
 | Gravité | Poids de la remarque pour le merge : bloquant, non-bloquant, question | `gravite` | sévérité, criticité |
-| Review publiée | L'unique review d'une relecture : `COMMENT` avec la synthèse et toutes les remarques, ou `APPROVE` quand rien n'est nouveau | `gh api …/reviews`, `event: "COMMENT"` ou `"APPROVE"` | — |
+| Review publiée | L'unique review d'une relecture : `COMMENT` avec la synthèse et toutes les remarques, `COMMENT` qui rappelle les réserves quand rien n'est nouveau, ou `APPROVE` quand rien n'est nouveau ni réservé | `gh api …/reviews`, `event: "COMMENT"` ou `"APPROVE"` | — |
 | Erreur avalée | Échec masqué (catch vide ou trop large, erreur journalisée puis ignorée, repli silencieux) sur une opération dont l'échec compte | nature `bug` | silent failure |
 | Test absent | Code de production modifié qui porte une règle (branche, boucle, calcul, parseur) sans test qui l'exerce, ni dans la PR ni dans les tests existants | nature `test` | couverture manquante |
 | Correctif de bug | PR qui corrige un défaut : branche `fix/…`, commit `fix` ou 🐛, ou issue de bug liée | `fix/…`, 🐛 | hotfix |
@@ -61,10 +62,13 @@ commentaire), grille qualité `~/.claude/grille-qualite.md` (en aval, lue par l'
 | Soi | Le compte du profil du projet, celui avec lequel `/pr` publie | `profile.sh account`, jeton de session | moi, compte actif |
 | Remarque déjà faite | Remarque qu'un relecteur (soi compris) a déjà publiée sur le même point, en fil, dans le `body` d'une review ou en commentaire de la conversation (hors `pr-risk` et bots), résolue ou non | fils, `body` des reviews et commentaires de la conversation de la PR | doublon |
 | Dernière relecture | La plus récente review de soi au `body` non vide et d'état autre que `PENDING` (les réponses aux fils créent des reviews vides, un brouillon est `PENDING`), et le commit qu'elle a relu | `reviews[].commit_id` | dernière review |
+| Point ouvert | Point d'un relecteur (soi compris, hors `pr-risk`, bots et Copilot) dans un fil non résolu ou hors fil, que la relecture dit corrigé, levé, toujours là ou non vérifiable ici | étape 0 de `review.md` | fil en attente |
+| Réserve | Point ouvert, toujours là ou non vérifiable ici, qui serait bloquant s'il est vrai : il retient l'approbation, quel que soit son auteur ou son préfixe | étape 3b de `review.md` | bloquante ouverte |
 | Demande de relecture | PR ouverte dont la relecture est demandée à soi ou à une de ses équipes | `review-requested:@me` sous jeton de session | PR à valider |
 
 Invariants : une relecture publie au plus une review, jamais `REQUEST_CHANGES` ; `APPROVE` seulement sans remarque
-nouvelle, sur une PR d'un autre où soi est relecteur demandé, sans remarque bloquante de soi ouverte ; une remarque de
+nouvelle, sur une PR d'un autre où soi est relecteur demandé, sans réserve ; relecture demandée sur la PR d'un autre :
+une review part toujours ; une réponse à un fil part après la review, jamais sur sa propre PR ; une remarque de
 goût sans règle de la grille derrière n'est pas publiée ; chaque remarque est vérifiée dans le code ; la criticité ne
 se répète pas dans la review ; la session ne reçoit que les remarques, jamais le diff ; une remarque déjà faite n'est
 pas republiée ; le périmètre incrémental (depuis la dernière relecture) est `git diff <commit_id>...HEAD`
