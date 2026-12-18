@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-17.
+Mis à jour le 2026-12-18.
 
 ## Features
 
@@ -234,3 +234,8 @@ Mis à jour le 2026-12-17.
     attendre 5 min pour rien. À vérifier sur les PR de renoshield où Copilot est demandé, puis ajuster le motif et
     le stub de `tests/test_pr_copilot.sh`. Pertinence : non vérifié (classé rare), cassé, correctif petit.
     (PR 247, limites)
+37. **`/pr review` approuve une bloquante dont le fil a été résolu sans correction** (`global/skills/pr/review.md`
+    l. 87 et 149-150, `docs/domaine.md` l. 63 et 73) : retrouvée dans le code, elle est écartée comme déjà faite,
+    sans réserve ni remarque nouvelle, et la review part en `APPROVE`. Le trou existait avant la PR 253. Choisir
+    entre la republier et en faire une réserve, dire quelle réponse la lève, puis aligner l'invariant de
+    `docs/domaine.md`. Pertinence : rare, cassé, correctif petit. (PR 253, review, #255)

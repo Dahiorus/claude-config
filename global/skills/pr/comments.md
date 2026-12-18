@@ -22,7 +22,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
      un seul fichier du diff, est rattaché à ce fichier (et cette ligne) ; sinon il vaut pour toute la PR.
      `body` d'une review de `/pr review` : un titre n'est pas un point ; les points de « Critique de design » valent
      pour l'écran qu'ils jugent ; un point « À vérifier » dont la vérification n'établit pas le déclencheur est écarté
-     (« déclencheur non établi »), avec sa réponse proposée.
+     (« déclencheur non établi »), avec sa réponse proposée. Un point sous le titre « Réserves » rappelle un fil ou un
+     point déjà écrit, qu'il lie : il n'est pas un retour.
    - **Issues Sonar**, sur sa propre PR seulement (sur celle d'un autre, son auteur les traite : rien n'est lu, sans
      mention ; une consigne « de alice » les exclut aussi : elles n'ont pas d'auteur relecteur). Contrôle : check run
      `SonarCloud Code Analysis` (app `sonarqubecloud`) du dernier commit (`gh pr view <n°> --json headRefOid`) :
@@ -104,6 +105,6 @@ L'invocation vaut demande de corriger, pousser et répondre.
    traite que les remarques qu'elle vient de publier, les retours non corrigés des tours précédents gardent leur tri.
    Arrêt : review qui ne publie aucune bloquante (ou rien), aucun correctif poussé, « à trancher » en attente
    d'accord, vérification rouge, ou 3 tours, le premier compris. Le rapport dit le nombre de tours et ce qui reste
-   ouvert : « à trancher », réponses en attente d'accord, bloquantes que la review dit « toujours là ». Les
+   ouvert : « à trancher », réponses en attente d'accord, réserves que la review rapporte. Les
    non-bloquantes de la review qui arrête la boucle restent en attente : le rapport les liste, un `comments`
    ultérieur les traite.
