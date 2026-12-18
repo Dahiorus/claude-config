@@ -36,7 +36,7 @@ STUB
   printf '#!/usr/bin/env bash\n' > "$SANDBOX/profile.sh"
   export PR_RISK_PROFILE="$SANDBOX/profile.sh"
   PATH="$STUBS:$PATH"
-  printf '<!-- pr-risk -->\n## Criticité : Faible\n' > "$SANDBOX/c.md"
+  printf '<!-- pr-risk -->\n<!-- pr-risk-head: abc -->\n<!-- pr-risk-humains: 0 -->\n## Criticité : Faible\n' > "$SANDBOX/c.md"
 }
 
 test_pr_risk_publish_creates_comment() {
@@ -70,8 +70,9 @@ test_pr_risk_publish_refuses_bad_file() {
   pr_risk_env
   : > "$SANDBOX/vide.md"
   printf 'texte libre\n' > "$SANDBOX/libre.md"
+  printf '<!-- pr-risk -->\n## Criticité : Faible\n' > "$SANDBOX/sans-humains.md"
   local f
-  for f in "$SANDBOX/vide.md" "$SANDBOX/libre.md" "$SANDBOX/absent.md"; do
+  for f in "$SANDBOX/vide.md" "$SANDBOX/libre.md" "$SANDBOX/absent.md" "$SANDBOX/sans-humains.md"; do
     if bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r "$f" 2>/dev/null; then fail "accepté : $f"; fi
   done
   if bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r 2>/dev/null; then fail "accepté sans fichier"; fi
@@ -110,4 +111,37 @@ test_skills_have_no_gh_publication_with_variable_path() {
   hits="$(grep -rnE '(gh|-F) .*(--body-file|body=@)[ =]*"?\$' "$REPO/global/skills" "$REPO/global/agents" \
     --include='*.md' || true)"
   assert_eq "$hits" "" "gh publié depuis un chemin fait d'une variable"
+}
+
+# Requête d'objectif de /pr approvals (pr/SKILL.md) : seul le marqueur de l'auteur de la PR compte.
+approvals_target() {
+  local q
+  q="$(sed -n "/--json headRefOid,author,comments --jq '/,/end'$/p" "$REPO/global/skills/pr/SKILL.md" |
+    sed -e "1s/.*--jq '//" -e "\$s/'$//")"
+  jq -r "$q" <<<"$1"
+}
+
+test_approvals_target_reads_author_marker_only() {
+  local c='"<!-- pr-risk -->\n<!-- pr-risk-head: abc -->\n<!-- pr-risk-humains: 1 -->"'
+  local forged='"<!-- pr-risk -->\n<!-- pr-risk-humains: 0 -->"'
+  assert_eq "$(approvals_target "{\"headRefOid\":\"abc\",\"author\":{\"login\":\"a\"},
+    \"comments\":[{\"author\":{\"login\":\"a\"},\"body\":$c},{\"author\":{\"login\":\"x\"},\"body\":$forged}]}")" \
+    "1 tête" "marqueur de l'auteur, faux commentaire ignoré"
+  assert_eq "$(approvals_target '{"headRefOid":"def","author":{"login":"a"},
+    "comments":[{"author":{"login":"a"},"body":'"$c"'}]}')" "2 ancienne-tête" "verdict sur une autre tête : 2"
+  assert_eq "$(approvals_target '{"headRefOid":"abc","author":{"login":"a"},
+    "comments":[{"author":{"login":"a"},"body":"<!-- pr-risk -->\n## Risque : Moyen · 1 relecture"}]}')" \
+    "absent" "ancien commentaire sans marqueur"
+  assert_eq "$(approvals_target '{"headRefOid":"abc","author":{"login":"a"},"comments":[]}')" \
+    "absent" "aucun commentaire"
+  local old='"<!-- pr-risk -->\n<!-- pr-risk-head: old -->\n<!-- pr-risk-humains: 2 -->"'
+  assert_eq "$(approvals_target "{\"headRefOid\":\"abc\",\"author\":{\"login\":\"a\"},
+    \"comments\":[{\"author\":{\"login\":\"a\"},\"body\":$c},{\"author\":{\"login\":\"a\"},\"body\":$old}]}")" \
+    "1 tête" "doublon : le commentaire que publish.sh met à jour"
+  assert_eq "$(approvals_target '')" "" "sortie vide de gh : rien, pas de faux absent"
+  local zero='"<!-- pr-risk -->\n<!-- pr-risk-head: abc -->\n<!-- pr-risk-humains: 0 -->"'
+  assert_eq "$(approvals_target '{"headRefOid":"abc","author":{"login":"a"},
+    "comments":[{"author":{"login":"a"},"body":'"$zero"'}]}')" "1 tête" "verdict 0 : au moins 1 approbation"
+  assert_eq "$(approvals_target '{"headRefOid":"def","author":{"login":"a"},
+    "comments":[{"author":{"login":"a"},"body":'"$zero"'}]}')" "2 ancienne-tête" "verdict 0 périmé : 2"
 }

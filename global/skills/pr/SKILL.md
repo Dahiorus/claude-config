@@ -78,7 +78,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   list          liste les PR du dépôt (sans n°) : open par défaut, closed, à relire
   worktrees     retire les worktrees oubliés de tous les dépôts (sans n°)
   view          affiche la PR
-  approvals     compte les approbations (2 = prête pour la QA)
+  approvals     compte les approbations (objectif : relectures de `pr-risk`, au moins 1 ; 2 sans lui)
   switch        extrait la branche ici ; arbre pas propre → propose son worktree
   test          lance la vérification du projet dans l'arbre de la PR
   push          pousse les commits tels quels, crée la PR ou met à jour sa description ;
@@ -129,10 +129,13 @@ vise la branche courante, `main` comprise : voir `push.md`).
   ```bash
   gh pr view <n°> --json reviews --jq '[.reviews[] | select(.state != "COMMENTED" and .state != "PENDING")]
     | group_by(.author.login) | map(max_by(.submittedAt)) | map(select(.state == "APPROVED") | .author.login)'
+  gh pr view <n°> --json headRefOid,author,comments --jq '.headRefOid as $t | .author.login as $a
+    | [.comments[] | select(.author.login == $a) | .body | select(startswith("<!-- pr-risk -->"))] | first // "" | [capture("<!-- pr-risk-humains: (?<n>[0-2]) -->").n] as $n
+    | if $n == [] then "absent" elif contains($t) then "\([($n[0] | tonumber), 1] | max) tête" else "2 ancienne-tête" end'
   ```
-
-  Rapport : `2/2 approbations (alice, bob) → prête pour la QA`, ou `1/2 (alice) — il en manque 1`. Au-delà de 2,
-  toujours prête. Signaler aussi les `CHANGES_REQUESTED` encore actifs.
+  Objectif (seconde requête) : `pr-risk-humains` du 1er commentaire `pr-risk` de l'auteur, que tient `publish.sh`, au
+  moins 1 ; 2 si `absent` ; rien si `gh` échoue : le dire ; `ancienne-tête` → le dire, proposer de relancer `pr-risk`.
+  Rapport : `1/1 (alice) → prête pour la QA`, `1/2 (alice) — il en manque 1` ; signaler les `CHANGES_REQUESTED` actifs.
 - **`update-desc`** — l'invocation vaut demande de réécrire la description. Sources : le dossier de suivi
   (`recette.md`, `final-review.md`), puis les commits de la PR que la description ne reflète pas encore
   (`gh pr view <n°> --json body,commits,files`). Suivre le format de description du projet (AGENTS.md, CLAUDE.md,
@@ -175,8 +178,7 @@ Plusieurs actions à la suite : lire tous leurs fichiers avant la première comm
 (« étape 2 de `push.md` ») se lit au moment où il sert. Fichier introuvable → le dire et s'arrêter, ne jamais agir de
 mémoire. Avant la première commande, une ligne de la réponse nomme les fichiers lus (« Lu : `squash.md`, `merge.md` ») ;
 un fichier lu plus tard par renvoi a sa propre ligne avant la commande suivante (« Lu : `push.md`, étape 2 »). Sans
-elles, l'utilisateur voit que la lecture a sauté. Action hors table (`help`, `view`, `test`, `list`…) :
-pas de ligne « Lu ».
+elles, l'utilisateur voit que la lecture a sauté. Action hors table (`help`, `view`, `test`…) : pas de ligne « Lu ».
 
 | Action | Lire avant d'agir |
 |---|---|

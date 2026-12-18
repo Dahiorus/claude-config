@@ -10,7 +10,8 @@ agent: general-purpose
 
 <!-- Copie de softwarevidal/harnais@36c6033 (plugins/harnais/skills/pr-risk) : les évolutions se font là-bas.
 Divergences locales, à garder à la recopie tant que harnais ne les a pas : compte gh du profil (§ 1) ;
-vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le commentaire (§ 7) ; commentaire en français,
+vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le commentaire (§ 7) ;
+marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français,
 publié par `publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de
 relecteurs de harnais). -->
 
@@ -206,7 +207,7 @@ Not read: <files or "nothing">.
 ```
 
 No-PR mode: print the terminal verdict, then the comment body below without
-its two marker lines, titled "Risque", for the user to paste into the PR description.
+its three marker lines, titled "Risque", for the user to paste into the PR description.
 Post nothing.
 
 PR mode: pick a literal absolute path for the comment body, in the session
@@ -215,7 +216,8 @@ scratchpad when there is one, else `/tmp/pr-risk-<N>.md`. Run
 a variable such as `$TMPDIR` in that path: the Write tool does not expand
 it. Put the path in double quotes in the command.
 Its second line is the full `headRefOid` read in step 1, the head you
-assessed: a verdict holds only while that commit is the PR's head.
+assessed: a verdict holds only while that commit is the PR's head. Its third
+line records the human review count, which `/pr approvals` reads as its target.
 
 The comment is in French. Tiers: Low → Faible, Medium → Moyen, High → Élevé.
 Dangers: 1 Irréversible, 2 Rayon d'impact, 3 Échec silencieux, 4 Rupture de
@@ -225,6 +227,7 @@ contrat, 5 Sécurité, 6 Chaîne de build, 7 Trou de tests, 8 Écart d'intention
 ````
 <!-- pr-risk -->
 <!-- pr-risk-head: <sha complet de la tête> -->
+<!-- pr-risk-humains: <0|1|2> -->
 ## Risque de la PR : <NIVEAU> · <0|1|2> relecture(s) humaine(s)
 **Raison :** <une phrase>
 

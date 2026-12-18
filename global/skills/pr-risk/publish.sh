@@ -9,6 +9,9 @@ n=$1 repo=$2 f=$3
 [[ $n =~ ^[0-9]+$ && $repo =~ ^[^/]+/[^/]+$ ]] || { echo "pr-risk: n° ou dépôt invalide : $n $repo" >&2; exit 2; }
 [[ "$(head -1 "$f" 2>/dev/null)" == "<!-- pr-risk -->" ]] ||
   { echo "pr-risk: $f absent, vide ou sans <!-- pr-risk --> en tête (Write échoué ?)" >&2; exit 1; }
+# /pr approvals lit son objectif dans ce marqueur : sans lui, il retomberait sur 2 en silence.
+grep -qxE '<!-- pr-risk-humains: [0-2] -->' "$f" ||
+  { echo "pr-risk: $f sans ligne <!-- pr-risk-humains: <0|1|2> -->" >&2; exit 1; }
 
 # Jeton absent ou d'un autre compte : la recherche ne trouverait pas le commentaire et en publierait un second.
 bash "${PR_RISK_PROFILE:-$HOME/.claude/profile.sh}" require-token
