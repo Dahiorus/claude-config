@@ -9,13 +9,15 @@ argument-hint: "<projet|session> <message>"
 
 La session qui reçoit n'a aucun contexte : le message doit se comprendre seul.
 
-1. **Trouver la session** — `ListAgents` (le charger par `ToolSearch`, comme `SendMessage`, s'il est différé). Une
-   session s'appelle `<projet>-<suffixe>` (`gecco-00`, `geccoandroid-e4`) ; la session courante n'est jamais une
-   cible. Comparer la cible au nom sans son suffixe : égalité d'abord (`gecco` → `gecco-00`, pas
-   `geccoandroid-e4`), puis inclusion dans un sens ou dans l'autre (`android` → `geccoandroid-e4`, `GECCO-php` →
-   `gecco-00`), casse ignorée. Plusieurs candidates →
-   demander laquelle. Aucune, ou `ListAgents` indisponible → le dire et afficher le message prêt à coller dans la
-   session, sans rien envoyer.
+1. **Trouver la session** — une session porte le titre de sa conversation (« PR 354 fusion »), pas le nom de son
+   projet : ne jamais chercher la cible dans les noms. Lancer `bash ~/.claude/skills/notify/sessions.sh <cible>` :
+   il rend `nom<TAB>projet<TAB>dossier` des sessions vivantes dont le projet (dossier, worktrees compris)
+   correspond à la cible, égalité d'abord (`gecco` → `gecco`, pas `geccoandroid`), sinon inclusion, casse ignorée ;
+   la session courante n'y est jamais. Puis `ListAgents` (le charger par `ToolSearch`, comme `SendMessage`, s'il
+   est différé) : garder les noms rendus qui y figurent ; deux lignes du même nom → `to` avec son ` [ref]`.
+   Plusieurs candidates → demander laquelle, avec nom et dossier. Aucune, `ListAgents` indisponible ou script en
+   échec (sa sortie d'erreur dit pourquoi) → le dire et afficher le message prêt à coller dans la session, sans rien
+   envoyer.
 2. **Rédiger** — le message de la demande ; sans message (`/notify <projet>` seul), le déduire de ce que la
    conversation vient de proposer pour ce projet, ou le demander si rien n'en ressort. En français, dans cet ordre :
    - **De** : le nom de cette session, son projet et sa branche.
