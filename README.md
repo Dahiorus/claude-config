@@ -39,7 +39,7 @@ ignoré avec un avertissement si `npx` est absent).
 | `/feature` | Mène une feature de la spec à la livraison : plan, implémentation par agents, recette, reviews. `/feature report` en fait le bilan |
 | `/bugfix` | Corrige un bug : reproduction, test qui échoue, correctif à la cause, review |
 | `/pr` | Agit sur une pull request : pousser, relire, traiter les commentaires, recetter, squasher, merger. `/pr help` liste les actions |
-| `pr-risk` | Évalue le danger d'une PR et dit si une relecture humaine est nécessaire |
+| `pr-risk` | Évalue le danger d'une PR et dit si une relecture humaine est nécessaire ; suit harnais, mise à jour par `bash bin/pr-risk-reprise` |
 | `/release` | Publie une version en suivant la procédure de livraison du projet |
 | `/todo` | Affiche, complète et met à jour le « reste à faire » du projet |
 | `/derive` | Compare les documents de référence (`CLAUDE.md`, `AGENTS.md`, glossaire…) au code et liste les écarts, sans rien corriger |

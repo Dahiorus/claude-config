@@ -8,12 +8,12 @@ agent: general-purpose
 
 # PR risk
 
-<!-- Copie de softwarevidal/harnais@36c6033 (plugins/harnais/skills/pr-risk) : les évolutions se font là-bas.
-Divergences locales, à garder à la recopie tant que harnais ne les a pas : compte gh du profil (§ 1) ;
-vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le commentaire (§ 7) ;
-marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français,
-publié par `publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de
-relecteurs de harnais). -->
+<!-- Version amont : softwarevidal/harnais@92b0ab4 (plugins/harnais/skills/pr-risk), version amont de référence
+dans `amont/harnais/pr-risk/SKILL.md`. Mise à jour amont, dans claude-config et sur demande (jamais pendant une
+évaluation) : `bash bin/pr-risk-reprise`, puis résoudre les conflits en gardant les ajouts locaux.
+Ajouts locaux : compte gh du profil (§ 1) ; vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le
+commentaire (§ 7) ; marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français, publié par
+`publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de relecteurs). -->
 
 This skill runs in a forked subagent, so the diffs it reads stay out of the
 caller's conversation. You see nothing of that conversation: the target is

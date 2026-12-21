@@ -44,8 +44,9 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    dont l'attendu change comme pour un test ajouté (le rouge se prend avant le code, sur le test modifié). Un test
    modifié sans changement d'attendu reste vert : le dire dans le rapport, avec sa raison. Un échec de compilation
    prévu par le plan (« rouge attendu : échec de compilation ») vaut rouge. Un test aux seules assertions négatives
-   que le brief déclare prouvé par mutation (« rouge attendu : par mutation ») n'a pas de rouge avant le code : il
-   se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de `node --test` (ni `grep`, ni
+   (sortie vide attendue comprise) que le brief déclare prouvé par mutation (« rouge attendu : par mutation ») n'a
+   pas de rouge avant le code : il se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de
+   `node --test` (ni `grep`, ni
    `--test-name-pattern` sur les snapshots). Un filtre fait perdre les assertions qui prouvent l'échec, et
    `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées du `.snapshot`. Colle la sortie
    complète du test visé. L'écrire tout de suite dans la section « Preuve du rouge » du rapport (fichier de

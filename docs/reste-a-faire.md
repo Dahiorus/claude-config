@@ -135,12 +135,12 @@ Mis à jour le 2026-12-21.
     2026-11-18-jeton-session-skills, R7)~~ Fait : `profile.sh require-token` (spec 2026-11-18-jeton-session-skills,
     R8).
 13. **`pr-risk` suit harnais, nos ajouts par-dessus** (décision du 2026-12-21, remplace « divergences à reporter
-    dans harnais ») : le skill local doit reprendre les mises à jour de `plugins/harnais/skills/pr-risk`
-    (copie figée à softwarevidal/harnais@36c6033, inchangée en amont au 21/12) puis réappliquer nos ajouts : compte
-    gh du profil (§ 1), vérification de chaque danger (§ 5), `rm -f` et `publish.sh` en français (§ 7), marqueur
-    `pr-risk-humains`. Mécanisme à concevoir (`/feature`) : source amont lue dans le clone du marketplace, ajouts
-    en patch ou en surcouche, test qui signale une mise à jour amont non reprise. Ce passage n'a pas été rejoué sur
-    une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
+    dans harnais ») : ~~le skill local doit reprendre les mises à jour de `plugins/harnais/skills/pr-risk` puis
+    réappliquer nos ajouts ; mécanisme à concevoir, test qui signale une mise à jour amont non reprise.~~ Fait :
+    `bin/pr-risk-reprise` (fusion à trois voies avec `amont/harnais/pr-risk/SKILL.md`) et test
+    `test_pr_risk_amont_a_jour`. Hors périmètre (spec `2026-12-21-pr-risk-suit-harnais-design`) : les autres
+    fichiers de l'amont (`glossary.md`, scripts `.mjs`, nouveau fichier) ne sont pas suivis. Ce passage n'a pas été
+    rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
     Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
     relecture humaine. (relecture de cette PR)
     Reste aussi, en profil vidal : le commentaire de `pr-risk` part sans la signature de la règle « GitHub

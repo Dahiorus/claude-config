@@ -7,12 +7,15 @@
 # se ferme que par le même caractère, au moins aussi long, sans texte après (CommonMark).
 md_long_lines() {  # <dépôt> <base>
   git -C "$1" diff -U1000000 "$2" -- CLAUDE.md '.claude/rules/*.md' 'global/*.md' 'mods/*.md' docs/domaine.md docs/reste-a-faire.md \
-    | LC_ALL=C.UTF-8 awk '/^\+\+\+ /{f=substr($0,7); sub(/\t$/, "", f); bloc=""; next}
+    | LC_ALL=C.UTF-8 awk -v version_amont_reference="$1/amont/harnais/pr-risk/SKILL.md" '
+        BEGIN {while ((getline l < version_amont_reference) > 0) amont[l] = 1}
+        /^\+\+\+ /{f=substr($0,7); sub(/\t$/, "", f); bloc=""; next}
         /^[ +][[:space:]]*(```|~~~)/{match($0,/```+|~~~+/); m=substr($0,RSTART,RLENGTH)
           if (bloc == "") bloc = m
           else if (index(m, bloc) == 1 && substr($0, RSTART + RLENGTH) ~ /^[[:space:]]*$/) bloc = ""
           next}
-        /^\+/ && bloc=="" && length>121 && !/^\+[[:space:]]*\|/ && !/^\+description:/ {print f": " length-1 " colonnes"}'
+        /^\+/ && bloc=="" && length>121 && !/^\+[[:space:]]*\|/ && !/^\+description:/ \
+          && !(f == "global/skills/pr-risk/SKILL.md" && substr($0, 2) in amont) {print f": " length-1 " colonnes"}'
 }
 
 # Plugins de mods/ modifiés depuis <base> sans montée de version dans leur plugin.json.
@@ -87,6 +90,21 @@ test_md_long_lines_keeps_path_with_space() {
   assert_eq "$(md_long_lines "$RULES_REPO" HEAD)" "global/sp ace.md: 121 colonnes" "chemin avec espace"
 }
 
+test_md_long_lines_exempte_lignes_amont_pr_risk() {
+  rules_repo
+  local amont nous
+  amont="amont $(printf 'é%.0s' {1..121})"
+  nous="nous $(printf 'é%.0s' {1..121})"
+  mkdir -p "$RULES_REPO/amont/harnais/pr-risk" "$RULES_REPO/global/skills/pr-risk"
+  printf '%s\n' "$amont" >"$RULES_REPO/amont/harnais/pr-risk/SKILL.md"
+  printf '%s\n%s\n' "$amont" "$nous" >"$RULES_REPO/global/skills/pr-risk/SKILL.md"
+  printf '%s\n' "$amont" >>"$RULES_REPO/global/skills/x/SKILL.md"
+  git -C "$RULES_REPO" add -A
+  assert_eq "$(md_long_lines "$RULES_REPO" HEAD)" \
+    "$(printf 'global/skills/pr-risk/SKILL.md: 126 colonnes\nglobal/skills/x/SKILL.md: 127 colonnes')" \
+    "ligne amont exemptée dans pr-risk seulement"
+}
+
 test_plugins_without_bump() {
   rules_repo
   printf 'b\n' >>"$RULES_REPO/mods/p/scripts/s.sh"
@@ -99,7 +117,7 @@ test_plugins_without_bump() {
 test_branch_respects_rules() {
   local base
   base="$(git -C "$REPO_SRC" merge-base HEAD origin/main 2>/dev/null)" || return 0
-  assert_eq "$(md_long_lines "$REPO_SRC" "$base")" "" "lignes Markdown de plus de 120 colonnes (ligne déjà longue : ne pas la réécrire, écrire dessous ; tableaux, blocs de code et description: exemptés)"
+  assert_eq "$(md_long_lines "$REPO_SRC" "$base")" "" "lignes Markdown de plus de 120 colonnes (ligne déjà longue : ne pas la réécrire, écrire dessous ; tableaux, blocs de code, description: et lignes amont de pr-risk exemptés)"
   assert_eq "$(plugins_without_bump "$REPO_SRC" "$base")" "" "plugin modifié sans montée de version (sinon claude plugin update garde l'ancien code)"
 }
 
