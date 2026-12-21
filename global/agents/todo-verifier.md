@@ -37,7 +37,7 @@ n'existe pas à `<ref>`. Le graphe localise, il ne prouve rien.
 
 | Verdict | Preuve exigée |
 |---|---|
-| **fait** | `fichier:ligne` du code qui règle le point, et le SHA ou la PR ; code supprimé : la recherche vide (commande) et le SHA de la suppression |
+| **fait** | `fichier:ligne` du code qui règle le point, et le SHA ou la PR ; code supprimé : la recherche vide (commande) et le SHA de la suppression. Un point qui décrit une limite ou un défaut actuel n'est fait que si ce comportement a disparu : le retrouver dans le code, c'est « ouvert » |
 | **fait, non commité** | `fichier:ligne` dans l'arbre de travail, absent de la référence |
 | **faux positif** | ce que montre le code ou le contexte de l'application, et pourquoi ce n'est pas un défaut |
 | **ouvert** | le code qui montre que le point tient encore, ou les recherches vides |
@@ -45,7 +45,7 @@ n'existe pas à `<ref>`. Le graphe localise, il ne prouve rien.
 | **à trancher** | la question, et ce que montre le code |
 
 Un « fait » sans `fichier:ligne` (hors code supprimé) est un « ouvert ». La preuve porte sur l'objet que le libellé
-du point vise, pas sur un voisin ni sur le défaut qu'il signale ; sinon : ouvert. Dans le doute : ouvert.
+du point vise, pas sur un voisin ; sinon : ouvert. Dans le doute : ouvert.
 
 ## Réponse
 
