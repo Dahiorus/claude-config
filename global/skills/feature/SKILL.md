@@ -179,9 +179,10 @@ ou un résumé qui nomme chaque test en échec avec son assertion ou son erreur.
 comme pour les tests existants modifiés, et le contrôle l'accepte. Un échec de compilation (symbole encore absent) prévu par le plan vaut rouge : le brief de l'implémenteur et celui du contrôle le disent, et le contrôle ne le refuse pas. De même, le brief du contrôle recopie toute décision du plan qui ferait croire à un test absent ou non conforme : test volontairement écrit autrement (chaîne plutôt qu'enum), cas portés par un fournisseur de données (nommer la méthode et les clés attendues). L'implémenteur lance les tests du contexte borné entier avant de commiter. Le brief lui fait remplacer `<modèle de l'implémenteur>` par son propre modèle dans chaque commit. `task-brief` n'extrait que la section de la tâche : le contrôleur ajoute en tête de chaque brief les contraintes globales du plan (en-tête, conventions, décisions de relecture déjà prises) qu'elle applique. Ce que le brief ne dit pas ne s'invente pas :
 Test existant modifié : la preuve du rouge vaut s'il change d'attendu ; sinon il reste vert, signalé avec sa raison.
 NEEDS_CONTEXT. Un test existant modifié est signalé avec sa raison.
-Un test qui ne contient que des assertions négatives (« ne contient pas », « n'appelle pas ») passe avant le code :
-le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le brief de l'implémenteur et celui du
-contrôle la citent comme rouge acceptée. Ce rouge se prouve après le code : la mutation casse le code que la tâche
+Un test qui ne contient que des assertions négatives (« ne contient pas », « n'appelle pas », sortie vide attendue)
+passe avant le code : le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le brief de
+l'implémenteur et celui du contrôle la citent comme rouge acceptée. Ce rouge se prouve
+après le code : la mutation casse le code que la tâche
 vient d'écrire, puis l'édition inverse la défait (ni `git checkout` du fichier, qui efface le code non commité, ni
 `git stash`).
 Pendant qu'un implémenteur travaille, le contrôleur ne commite pas ; si c'est indispensable, `git commit -- <chemin>`

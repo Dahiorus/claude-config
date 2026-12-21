@@ -331,3 +331,22 @@ devient un point, via `todo add`)
 Invariants : le rapport ne liste que des dérives, jamais ce qui concorde ; chaque dérive porte la ligne du document et
 la ligne du code, ou la recherche vide qui prouve l'absence ; un nom de la colonne « À ne pas dire » du glossaire n'est
 jamais un nom introuvable ; le rapport ne modifie ni les documents ni le code.
+
+## Contexte : Skill repris d'un plugin
+
+Responsabilité : garder un skill local qui suit le skill d'un plugin tiers et y ajoute nos changements · Dans le
+code : `global/skills/pr-risk/` (seul cas), lié dans `~/.claude/skills` par `install` · Dépend de : marketplace
+`harnais` (en amont, lu dans le clone `~/.claude/plugins/marketplaces/harnais`, superficiel : une seule révision,
+sans historique)
+
+| Terme | Définition métier | Dans le code | À ne pas dire |
+|---|---|---|---|
+| Version amont | Le skill tel que le plugin le publie, à une révision donnée de son dépôt | `plugins/harnais/skills/pr-risk/` du clone, cache `~/.claude/plugins/cache/harnais/harnais/<sha>/` | original, source |
+| Révision de référence | Révision amont dont le skill local est parti en dernier ; une version amont qui en diffère est une mise à jour amont | `softwarevidal/harnais@<révision>` (commentaire en tête du `SKILL.md` local, mis à jour par `bin/pr-risk-reprise`) | version figée |
+| Version amont de référence | Copie de la version amont à la révision de référence, gardée pour la fusion de la prochaine reprise | `amont/harnais/pr-risk/SKILL.md` | référence (seul), original |
+| Ajout local | Changement que nous gardons par-dessus la version amont, parce que l'amont ne l'a pas | commentaire en tête du `SKILL.md` local, `publish.sh` | divergence, fork |
+| Reprise | Passage du skill local à une nouvelle version amont, ajouts locaux réappliqués | `bin/pr-risk-reprise`, test `test_pr_risk_amont_a_jour` | recopie, synchro |
+
+Invariants : le skill local garde le nom de l'amont ; chaque ajout local reste nommé dans le
+commentaire de tête ; une reprise ne perd ni le marqueur `<!-- pr-risk-humains -->` que lit `/pr approvals`, ni la
+ligne `Not read:` que lisent les appelants.

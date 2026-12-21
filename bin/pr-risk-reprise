@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Reprend dans global/skills/pr-risk/SKILL.md les changements de la version amont (clone de harnais) par fusion à
+# trois voies avec la version amont de référence ; code 1 si des marqueurs de conflit restent à résoudre.
+set -euo pipefail
+
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
+skill_local=global/skills/pr-risk/SKILL.md
+version_amont_reference=amont/harnais/pr-risk/SKILL.md
+clone="${HARNAIS_DIR:-$HOME/.claude/plugins/marketplaces/harnais}"
+amont="$clone/plugins/harnais/skills/pr-risk/SKILL.md"
+
+if grep -qE '^(<<<<<<< |=======$|>>>>>>> )' "$skill_local"; then
+  echo "conflits non résolus dans $skill_local" >&2
+  exit 1
+fi
+revision=
+[[ -f "$amont" ]] && revision="$(git -C "$clone" rev-parse --short HEAD 2>/dev/null)" || true
+if [[ -z "$revision" ]]; then
+  echo "version amont introuvable : $amont" >&2
+  exit 2
+fi
+if cmp -s "$version_amont_reference" "$amont"; then
+  echo "pr-risk à jour (harnais@$revision)"
+  exit 0
+fi
+
+ecart="$(diff "$version_amont_reference" "$amont" || true)"
+ajoutees="$(grep -c '^>' <<<"$ecart" || true)"
+retirees="$(grep -c '^<' <<<"$ecart" || true)"
+conflits=0
+git merge-file "$skill_local" "$version_amont_reference" "$amont" || conflits=$?
+if ((conflits > 127)); then  # code négatif de git : fusion impossible, rien n'est copié
+  echo "fusion impossible de $skill_local" >&2
+  exit 2
+fi
+cp "$amont" "$version_amont_reference"
+sed -i "/^<!-- Version amont :/s/softwarevidal\/harnais@[0-9a-f]*/softwarevidal\/harnais@$revision/" "$skill_local"
+if ((conflits)); then
+  echo "pr-risk repris de harnais@$revision : $conflits conflit(s), résoudre les marqueurs dans $skill_local"
+  exit 1
+fi
+echo "pr-risk repris de harnais@$revision : +$ajoutees/-$retirees lignes amont"
