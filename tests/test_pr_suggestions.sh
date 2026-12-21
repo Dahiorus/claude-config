@@ -95,6 +95,16 @@ test_suggestions_unreadable_file_keeps_going() {
   assert_contains "$(cat "$SANDBOX/err")" 'absent.txt:4 : fichier illisible au SHA'
 }
 
+test_suggestions_refuses_unknown_sha() {
+  sg_repo >/dev/null
+  printf '%s' "[$(sg_remark src/a.txt 2 4 $'l2\nX\nl4')]" >"$SANDBOX/r.json"
+  if (cd "$SANDBOX/pr tree" && bash "$SG_SCRIPT" "$SANDBOX/r.json" deadbeef >"$SANDBOX/out" 2>"$SANDBOX/err"); then
+    fail "SHA absent : code 0"
+  fi
+  assert_contains "$(cat "$SANDBOX/err")" 'absent du dépôt courant'
+  assert_eq "$(cat "$SANDBOX/out")" "" "rien sur stdout"
+}
+
 test_suggestions_drops_only_the_wrong_one() {
   local sha in out; sha="$(sg_repo)"
   in='[{"path":"src/a.txt","line":4,"startLine":2,"side":"RIGHT","inDiff":true,"nature":"bug","gravite":"I","texte":"t1","suggestion":"l2\nX\nl4"},

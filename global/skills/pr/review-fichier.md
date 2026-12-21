@@ -9,9 +9,9 @@ devient un commentaire du fichier, avec son fil : l'auteur peut y répondre et l
    Ces textes vont dans `<fichiers.json>`, `[{"path": …, "body": …}]`, confié à l'agent `humanizer-writer` en même
    temps que le fichier de la review, vérifié par `jq empty` et signé comme lui (`.[].body`), puis contrôlé avant
    l'étape 3 : `jq -e --arg s '<signature>' 'all(.[].body; endswith($s))' <fichiers.json>`.
-2. Fichier de la review sans la clé `event` : le même `gh api …/reviews --input <fichier>` crée alors un brouillon,
-   visible de soi seul. Garder `id` et `node_id` de la réponse. Refus parce qu'un brouillon de soi existe déjà : ne
-   pas y toucher, c'est le travail de l'utilisateur ; s'arrêter et le dire.
+2. Fichier de la review sans la clé `event` : le même `gh api …/reviews --input <chemin absolu en clair>` crée alors un
+   brouillon, visible de soi seul. Garder `id` et `node_id` de la réponse. Refus parce qu'un brouillon de soi existe
+   déjà : ne pas y toucher, c'est le travail de l'utilisateur ; s'arrêter et le dire.
 3. `bash ~/.claude/skills/pr/fichiers.sh <node_id> <fichiers.json>`. Code non nul : supprimer le brouillon créé à
    l'étape 2 (`gh api -X DELETE repos/<owner/repo>/pulls/<n°>/reviews/<id>`), reporter ces remarques dans le `body`
    avec les remarques hors diff, avant « À vérifier », sans leur signature (le `body` garde la sienne, en fin, seule),
