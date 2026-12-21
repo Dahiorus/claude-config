@@ -240,6 +240,16 @@ test_pipes_to_script_reports_each_form() {
   assert_eq "$(pipes_to_script "$f")" "$(printf '%s\n' "$f:1" "$f:2" "$f:4")" "pipes vers un script"
 }
 
+# run.sh source tous les tests/test_*.sh dans un même shell : une variable de tête commune s'écrase d'un fichier
+# à l'autre, et un `trap` remplace le nettoyage du bac à sable posé par setup_sandbox.
+test_tests_share_no_top_level_var_nor_trap() {
+  local dup trap_lines
+  dup="$(cd "$REPO_SRC" && grep -HoE '^[A-Z_][A-Z0-9_]*=' tests/test_*.sh | sed 's/^[^:]*://' | sort | uniq -d)"
+  assert_eq "$dup" "" "variable de tête définie dans plusieurs tests (préfixer par fichier)"
+  trap_lines="$(cd "$REPO_SRC" && grep -nE '^[[:space:]]*trap[[:space:]]' tests/test_*.sh || true)"
+  assert_eq "$trap_lines" "" "trap dans un test (remplace celui de setup_sandbox)"
+}
+
 # Gardes du rapport de dérive : ce que l'agent ne compte pas comme dérive (spec 2026-12-09-derive-doc-code, R2-R4).
 test_derive_checker_states_its_rules() {
   local f="$REPO_SRC/global/agents/derive-checker.md" t
