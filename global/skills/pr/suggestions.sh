@@ -8,6 +8,12 @@ set -euo pipefail
 json_file="${1:?remarques.json}"
 sha="${2:?sha}"
 
+# hors de l'arbre de la PR ou SHA absent, chaque `git show` échouerait : tout serait retiré en « fichier illisible »
+git cat-file -e "$sha^{commit}" 2>/dev/null || {
+  echo "suggestions.sh : SHA $sha absent du dépôt courant (lancer dans l'arbre de la PR ; git fetch origin pull/<n°>/head si besoin)" >&2
+  exit 1
+}
+
 json="$(jq -c . "$json_file")" || { echo "suggestions.sh : JSON illisible : $json_file" >&2; exit 1; }
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT

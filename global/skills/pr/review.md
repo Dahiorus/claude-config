@@ -173,7 +173,8 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas et
    écrit `<path>:<line> : <raison>` sur stderr. Elle publie à partir de sa sortie ; code non nul → s'arrêter et
    rapporter. Remarques nouvelles → une review `COMMENT` :
-   `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <fichier>` avec `event: "COMMENT"`, un `body` de synthèse
+   `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <chemin absolu en clair>` avec `event: "COMMENT"`, un
+   `body` de synthèse
    (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter ; la synthèse de la critique de
    design, étape 2b, sous son propre titre ; les réponses aux points hors fil, étape 4b), et un
    `comments` par remarque confirmée (`path`, `line` et `side` de la remarque), en français,

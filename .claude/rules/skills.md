@@ -9,12 +9,12 @@ paths:
 
 # Règles et skills
 
-- Règle ajoutée ou changée : avant le premier push, grepper ses formulations et ses copies (`global/skills/*/`,
-  `global/agents/`, spec, `docs/domaine.md`, `CLAUDE.md`, `.claude/rules/`, titre et description de la PR), les
+- Règle ajoutée ou changée : avant le premier push, lancer `bin/rule-copies` sur ses formulations, sa conclusion, les
   commandes qui produisent l'objet visé (`gh pr create`, `git commit`…), les décomptes qu'elle rend faux (« les deux
-  reviews »), l'objet et les exemptions d'un seuil changé, et les phrases de l'ancienne décision (« hors »,
-  « inchangé »). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application (un renvoi « comme
-  dans `feature` » la recopie, sinon il s'applique partout). Agent dont le rôle change : mettre à jour sa
+  reviews »), l'objet et les exemptions d'un seuil changé, et les phrases de l'ancienne décision (fragments courts,
+  chacun sur une ligne, jamais un mot seul comme « hors »), puis relire le titre et la description de la PR (hors du
+  périmètre du script). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application (un renvoi
+  « comme dans `feature` » la recopie, sinon il s'applique partout). Agent dont le rôle change : mettre à jour sa
   `description`. Bloc commun collé dans plusieurs agents : relire d'abord les interdits de chacun (outils, arbre,
   lecture à la référence), le bloc doit les respecter tous.
 - Règle de cas (pile, draft, état…) : rejouer sa condition sur le cas réel visé avant le premier push (la PR du bas
