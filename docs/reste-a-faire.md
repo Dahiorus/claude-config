@@ -244,14 +244,21 @@ Mis à jour le 2026-12-22.
     Fait : la bloquante repart en remarque nouvelle qui cite le fil résolu ; son nouveau fil se lève comme tout
     point ouvert (`review.md` étapes 2 et 3b).
 
-38. **Opus et Sonnet 5.6 sans `autoCompactWindow`** (`settings/base.json`, `modelSettings`) : la doc de Claude Code
+38. ~~**Opus et Sonnet 5.6 sans `autoCompactWindow`** (`settings/base.json`, `modelSettings`) : la doc de Claude Code
     fait résoudre `opus` et `sonnet` vers la 5.6 depuis la 2.1.354 ; les transcripts du 2026-12-22 montrent
     `claude-opus-5-6` et `claude-sonnet-5-6`. Reste à ajouter leurs clés avec `autoCompactWindow: 250000`.
     Pertinence : courant, gêne, correctif trivial — toute session ou agent en 5.6.
-    (hors périmètre de la spec `2026-12-22-modeles-agents-design.md`, R4)
+    (hors périmètre de la spec `2026-12-22-modeles-agents-design.md`, R4)~~
+    Fait : les deux clés sont dans `settings/base.json`.
 
 39. **`recette-runner` en Haiku jamais joué sur un cas réel** (`global/agents/recette-runner.md`) : la recette
     réelle est « à faire par l'utilisateur » à la prochaine `/pr recette` d'un projet web ; un faux « conforme »
     ramène l'agent à Sonnet. Décision de l'utilisateur le 2026-12-22 (option a). Origine : review Opus M1 de la
     branche `feat/modeles-agents` (pertinence : non vérifié, cassé, correctif petit — un scénario non
     conforme jugé conforme laisse passer un défaut).
+
+41. **`tests/run.sh` lance les tests un par un** : la suite dépasse 2 min à chaque push. Par fichier, 8 à la fois
+    (`xargs -P 8`), elle a pris 1 min 24 avec le même total. Lancer les tests en parallèle dans `run.sh`, avec un test
+    du chemin d'échec dans `tests/test_runner.sh`, et mettre à jour la durée citée dans `CLAUDE.md`. Avant de
+    commiter, relancer la suite plusieurs fois : les tests de la statusline et du hook graphify (limite de 2 s) peuvent
+    devenir instables sous charge. Pertinence : courant, gêne, correctif petit. (PR #265, leçons)
