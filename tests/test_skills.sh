@@ -523,3 +523,36 @@ test_lessons_extractor_judges_relevance() {
   assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" \
     'Toujours aussi `pr-risk`, invoqué par la session (depuis un agent, son fork ne publie rien)'
 }
+
+test_lecons_pr423_bugfix_et_signature() {
+  local bugfix
+  bugfix="$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")"
+  assert_contains "$bugfix" 'Plusieurs bugs dans la demande → « Plusieurs bugs en parallèle » avant tout'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$bugfix" 'un agent `bug-worker` par cause, jamais par lot (deux symptômes d'"'"'une même cause connue : un seul agent).'
+  assert_contains "$bugfix" "et décider pour chaque appelant s'il garde l'ancien comportement"
+  assert_contains "$bugfix" 'change aussi les appelants hors du constat, ce que la description de la PR dit'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/comments.md")" \
+    'ne se réécrit pas (`push` simple) : le noter dans `final-review.md`, c'"'"'est `squash` qui en réécrit le message.'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/comments.md")" \
+    'dans un appel Bash à part de la publication'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/comments.md")" \
+    '(la garde lit le fichier avant que la commande tourne)'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" \
+    'mv <fichier>.tmp <fichier>` : on publie le fichier rendu par l'"'"'agent, jamais une copie.'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" \
+    "écrit dans le JSON avant le passage par l'agent, qui le garde tel quel"
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" '<fichier> > <fichier>.tmp &&'
+  assert_not_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'après le passage par l'"'"'agent et les blocs'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$bugfix" 'Un agent `bug-worker` par cause (`~/.claude/agents`'
+  assert_contains "$(cat "$REPO_SRC/global/grille-qualite.md")" \
+    'revenir (identifiant, plage, position), vérifie chaque usage de cette clé, gabarit compris'
+  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'état gardé sur une clé, règles du texte'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/squash.md")" 'Un message que `final-review.md` note périmé'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'signé comme la review `COMMENT`, dans un appel Bash à part'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'elle, dans un appel Bash à part de la publication'
+}

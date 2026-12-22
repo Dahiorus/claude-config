@@ -9,6 +9,7 @@ L'invocation vaut demande de réécrire l'historique et de le pousser.
    sur `origin/<base>` si la branche est en retard (comme l'étape 2 de `rebase.md`, commits de l'ancienne base
    compris). Messages dans la langue et au format de
    `CONTRIBUTING.md` (attribution du system-reminder), passés par l'agent `humanizer-writer`.
+   Un message que `final-review.md` note périmé (étape 3 de `comments.md`) se réécrit d'après le diff.
    - **PR de taille normale** : un seul commit qui résume la feature (spec + plan + code pour la première d'une
      feature).
    - **PR volumineuse** (plus de ~30-40 fichiers modifiés hors fichiers générés) : un commit par pan fonctionnel

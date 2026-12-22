@@ -8,7 +8,7 @@
 #   main-guard si un cas réel le demande.
 #   Un | ; & entre guillemets coupe la commande (option d'écriture après un --jq '…|…' non vue).
 # shortcut: un fichier réécrit à la main après son passage passe encore (même chemin) ; une empreinte casserait
-#   review.md, qui ajoute un bloc suggestion après le passage.
+#   review.md, qui ajoute la signature après le passage.
 # shortcut: chemin avec espace mal lu : refus, le fichier semble non passé. Option collée (`-Ff`) non lue : son
 #   fichier n'est pas contrôlé, l'appel passe après un passage quelconque. Claude n'écrit aucune des deux formes.
 # Appelé aussi sur l'outil Skill : il y note le passage par humanizer, par la session ou par l'agent humanizer-writer
