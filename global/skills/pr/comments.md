@@ -65,7 +65,10 @@ L'invocation vaut demande de corriger, pousser et répondre.
    `push.md`) et vérification du projet ; rouge → ne pas pousser. Commits au format de `CONTRIBUTING.md`,
    `push` simple.
    Correctif qui change ce que la description annonce (règle, chiffre, option retenue) : la mettre à jour
-   (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour suivant.
+   (`update-desc`, `SKILL.md`) et la relire contre le diff comme à l'étape 4 de `push.md`, avant la review du tour
+   suivant ; titre resté sur l'ancienne règle : `gh pr edit <n°> --title`, que `update-desc` ne touche pas.
+   Un commit plus ancien de la PR dont le message annonce l'ancienne règle
+   ne se réécrit pas (`push` simple) : le noter dans `final-review.md`, c'est `squash` qui en réécrit le message.
 4. Répondre à chaque fil corrigé
    (`gh api repos/<owner/repo>/pulls/<n°>/comments/<databaseId>/replies -F body=@<fichier>`) :
    ce qui a changé, le SHA et le sujet du commit (un `squash` qui suit efface le SHA). Ne pas résoudre les fils :
@@ -75,9 +78,10 @@ L'invocation vaut demande de corriger, pousser et répondre.
    (Write) ; tous les fichiers de l'étape sont confiés une fois à l'agent `humanizer-writer`, avant d'être montrés ou
    publiés (il garde les citations telles quelles). Règle « GitHub
    signature » du harnais dans le contexte (profil vidal) : chaque réponse publiée sur GitHub (pas les raisons Sonar)
-   finit par une ligne vide puis la signature, ajoutée après le passage.
+   finit par une ligne vide puis la signature, ajoutée après le passage, dans un appel Bash à part de la publication
+   (la garde lit le fichier avant que la commande tourne).
    Chaque appel `gh api` ou `gh pr comment` publie le fichier passé, sans copie : une copie n'a pas eu de passage, la
-   garde la refuse.
+   garde la refuse. Son chemin absolu s'écrit en clair dans la commande, sans variable ni boucle : refusées aussi.
    Points hors fil corrigés : un seul commentaire de conversation (`gh pr comment <n°> --body-file <fichier>`) qui
    cite chaque point (`> …`, mot pour mot) avec ce qui a changé, le SHA et le sujet du commit. Points non corrigés :
    comme les fils ; tant qu'aucune réponse ne les cite, ils restent en attente.

@@ -37,8 +37,9 @@ assert_eq() {
   [[ "$1" == "$2" ]] || fail "${3:-valeur} : attendu [$2], obtenu [$1]"
 }
 
+# Un fragment coupé par un retour à la ligne (prose Markdown) compte : lignes et retraits repliés en une espace.
 assert_contains() {
-  [[ "$1" == *"$2"* ]] || fail "${3:+$3 : }[$2] absent de : $1"
+  [[ "$1" == *"$2"* || "$(tr '\n' ' ' <<<"$1" | tr -s ' ')" == *"$2"* ]] || fail "${3:+$3 : }[$2] absent de : $1"
 }
 
 assert_not_contains() {

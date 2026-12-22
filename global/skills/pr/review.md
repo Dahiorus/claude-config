@@ -187,12 +187,13 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    Il garde aussi chaque élément de la correction (endroits à changer, code, test) : il en retire le style, pas le
    contenu. Fichier rendu par l'agent : `jq empty <fichier>` avant `gh api` ; JSON invalide → réparer l'échappement
    ou le guillemet cassé, sans nouveau passage.
-   Règle « GitHub signature » du harnais dans le contexte (profil vidal) : après le passage par l'agent et les blocs
-   `suggestion`, le `body` et chaque `comments[].body` finissent par une ligne vide puis la signature de la règle :
-   `jq --arg s '<signature>' '.body += "\n\n" + $s | .comments[]?.body += "\n\n" + $s'`. La garde du harnais ne lit
+   Règle « GitHub signature » du harnais dans le contexte (profil vidal) : après le passage par l'agent,
+   le `body` et chaque `comments[].body` finissent par une ligne vide puis la signature de la règle :
+   `jq --arg s '<signature>' '.body += "\n\n" + $s | .comments[]?.body += "\n\n" + $s' <fichier> > <fichier>.tmp &&
+   mv <fichier>.tmp <fichier>` : on publie le fichier rendu par l'agent, jamais une copie. La garde du harnais ne lit
    pas `--input` : avant `gh api`, `jq -e --arg s '<signature>' '[.body, .comments[]?.body] | all(endswith($s))'`.
    - Remarque avec `suggestion` : le commentaire finit par un bloc ` ```suggestion ` (puis la signature,
-     ci-dessus), mis après le passage par l'agent et jamais réécrit
+     ci-dessus), écrit dans le JSON avant le passage par l'agent, qui le garde tel quel
      (clôture de quatre accents graves si le code en contient trois) ; pour
      toute remarque qui garde `startLine` et reste en commentaire en ligne, bloc ou non,
      ajouter `start_line` et `start_side: "RIGHT"`.
@@ -221,7 +222,8 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    | non | non | `APPROVE`, même si le fil d'un point corrigé ou levé n'est pas résolu |
 
    `APPROVE` : corps court dans un fichier, passé par l'agent `humanizer-writer`, publié par
-   `gh pr review <n°> --approve --body-file <fichier>`, signé comme la review `COMMENT`. Relecture non demandée, ou
+   `gh pr review <n°> --approve --body-file <fichier>`, signé comme la review `COMMENT`, dans un appel Bash à part
+   de la publication (la garde lit le fichier avant que la commande tourne). Relecture non demandée, ou
    sa propre PR : les remarques nouvelles se publient, jamais d'`APPROVE` ni de rappel de réserve ; sans remarque
    nouvelle, pas de review. Demande non lue (commande en échec) : comme non demandée, le rapport cite l'erreur.
    Review sautée par la session (« déjà dit », « rien à ajouter ») alors que la relecture est demandée : interdit,
@@ -241,7 +243,7 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    cite déjà (`> …`, mot pour mot), reçoit sa réponse dans le `body` de la review, qui le cite de même ;
    sans review publiée, en un commentaire de conversation (`gh pr comment <n°> --body-file`).
    Chaque réponse dans son fichier, passée par l'agent `humanizer-writer` en même temps que la review, signée comme
-   elle, publiée par
+   elle, dans un appel Bash à part de la publication, publiée par
    `gh api repos/<owner/repo>/pulls/<n°>/comments/<databaseId du premier commentaire>/replies -F body=@<fichier>`.
    Réponse en échec : publier les suivantes, le rapport donne le lien du fil, l'erreur et le texte non publié.
    Ne résoudre aucun fil.

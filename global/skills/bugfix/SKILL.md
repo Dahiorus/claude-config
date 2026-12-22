@@ -26,9 +26,9 @@ Comportement attendu absent ou ambigu → le demander, ne pas le choisir.
 
 | # | Étape | Comment |
 |---|---|---|
-| 1 | Constat | Citer la demande telle quelle (ticket, trace, retour de recette) : observé, attendu, périmètre. Issue ou ticket ancien : `git log --since=<date de création> -- <fichiers visés>` avant de reproduire, un commit postérieur peut l'avoir déjà réglé |
+| 1 | Constat | Citer la demande telle quelle (ticket, trace, retour de recette) : observé, attendu, périmètre. Plusieurs bugs dans la demande → « Plusieurs bugs en parallèle » avant tout : un agent `bug-worker` par cause, jamais par lot (deux symptômes d'une même cause connue : un seul agent). Issue ou ticket ancien : `git log --since=<date de création> -- <fichiers visés>` avant de reproduire, un commit postérieur peut l'avoir déjà réglé |
 | 2 | Branche | `fix/<sujet>` depuis `origin/main` à jour (`git fetch origin main`, avec le compte du profil, voir `profile`), jamais sur `main` ni sur la branche d'une autre PR. Arbre pas propre → le dire et s'arrêter |
-| 3 | Cause | `superpowers:systematic-debugging` : reproduire (test, commande, Playwright) avant de corriger, remonter à la cause racine, puis chercher (grep, LSP) tous les appelants du code fautif et les autres occurrences du même défaut ; correctif qui change une liste fermée (codes, valeurs acceptées) : grep de l'ancienne valeur, messages d'erreur et traductions écrits pour l'ancienne liste compris. Non reproductible → rapporter ce qui a été essayé, ne rien corriger à l'aveugle |
+| 3 | Cause | `superpowers:systematic-debugging` : reproduire (test, commande, Playwright) avant de corriger, remonter à la cause racine, puis chercher (grep, LSP) tous les appelants du code fautif et les autres occurrences du même défaut, et décider pour chaque appelant s'il garde l'ancien comportement : un correctif qui change le code partagé (délai, valeur par défaut, erreur levée) change aussi les appelants hors du constat, ce que la description de la PR dit ; correctif qui change une liste fermée (codes, valeurs acceptées) : grep de l'ancienne valeur, messages d'erreur et traductions écrits pour l'ancienne liste compris. Non reproductible → rapporter ce qui a été essayé, ne rien corriger à l'aveugle |
 | 4 | Rouge | Un test qui reproduit le bug au plus près de la cause, lancé et vu échouer pour la bonne raison ; sortie gardée pour le rapport. Bug impossible à tester automatiquement → le dire et décrire la vérification manuelle |
 | 5 | Correctif | À la cause, une seule fois, dans le code partagé ; le même défaut ailleurs se corrige aussi (règle générale plutôt que cas). Rien d'autre : ni refactor ni amélioration en passant. Code front qui touche une API Angular → skill `angular-developer`, comme dans `feature`. Fichier de rendu dans un projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »). Test au vert |
 | 6 | Vérification | Suite complète de tests + analyse statique, sortie lue. Rouge ailleurs → diagnostiquer, pas ignorer |
@@ -60,7 +60,7 @@ dans un worktree → session lancée depuis le worktree.
 
 ## Plusieurs bugs en parallèle
 
-Un agent `bug-worker` par bug (`~/.claude/agents`, sauf agent du projet de même nom, qui prime ; modèle `sonnet`
+Un agent `bug-worker` par cause (`~/.claude/agents`, sauf agent du projet de même nom, qui prime ; modèle `sonnet`
 passé explicitement), lancé avec `isolation: "worktree"` (il part de `main`, ce qui convient à `fix/<sujet>`). Claude
 Code refuse dans ce worktree toute commande dont il ne peut pas vérifier qu'elle y reste : son brief l'impose donc.
 Le brief demande aussi de copier `assets/vendor/` et `vendor/` dans le worktree avant de lancer les tests (git les

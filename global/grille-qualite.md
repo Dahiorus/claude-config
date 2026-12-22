@@ -46,6 +46,9 @@ adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (
   Script shell : 3, 4, 5, 8 et 9 sans objet ; 1 assoupli (un `if` dans une boucle reste, une fonction extraite
   rendrait son résultat par `$( )` ou une globale) ; fichier sans seuil de 200 lignes, découpé seulement s'il mêle
   plusieurs rôles (un `source` de plus est un chemin de plus à résoudre).
+- **État gardé sur une clé** : un correctif qui conserve un état dont l'objet a disparu, sous une clé qui peut
+  revenir (identifiant, plage, position), vérifie chaque usage de cette clé, gabarit compris : le même état peut
+  s'afficher deux fois ou se rattacher à un autre objet.
 - **Texte (skills, spec, docs)** : un nombre annoncé (« deux règles », « 3 commandes ») est égal au nombre d'éléments
   listés.
   Un seuil de taille promis au plan (« fichiers sous 200 lignes ») s'établit sur la somme des lignes réellement
