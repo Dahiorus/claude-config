@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-21.
+Mis à jour le 2026-12-22.
 
 ## Features
 
@@ -243,3 +243,15 @@ Mis à jour le 2026-12-21.
     `docs/domaine.md`. Pertinence : rare, cassé, correctif petit. (PR 253, review, #255)~~
     Fait : la bloquante repart en remarque nouvelle qui cite le fil résolu ; son nouveau fil se lève comme tout
     point ouvert (`review.md` étapes 2 et 3b).
+
+38. **Opus et Sonnet 5.6 sans `autoCompactWindow`** (`settings/base.json`, `modelSettings`) : la doc de Claude Code
+    fait résoudre `opus` et `sonnet` vers la 5.6 depuis la 2.1.354 ; les transcripts du 2026-12-22 montrent
+    `claude-opus-5-6` et `claude-sonnet-5-6`. Reste à ajouter leurs clés avec `autoCompactWindow: 250000`.
+    Pertinence : courant, gêne, correctif trivial — toute session ou agent en 5.6.
+    (hors périmètre de la spec `2026-12-22-modeles-agents-design.md`, R4)
+
+39. **`recette-runner` en Haiku jamais joué sur un cas réel** (`global/agents/recette-runner.md`) : la recette
+    réelle est « à faire par l'utilisateur » à la prochaine `/pr recette` d'un projet web ; un faux « conforme »
+    ramène l'agent à Sonnet. Décision de l'utilisateur le 2026-12-22 (option a). Origine : review Opus M1 de la
+    branche `feat/modeles-agents` (pertinence : non vérifié, cassé, correctif petit — un scénario non
+    conforme jugé conforme laisse passer un défaut).

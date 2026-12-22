@@ -30,7 +30,7 @@ si `git status --short` n'est pas vide, « arbre modifié ».
 
 ## Agents
 
-Un agent `derive-checker` par document, tous lancés dans un même message, avec le modèle **Sonnet** passé
+Un agent `derive-checker` par document, tous lancés dans un même message, avec le modèle **Haiku** passé
 explicitement. L'agent du projet de même nom prime sur celui de `~/.claude/agents`.
 
 Brief, rien de la conversation : le chemin du document, la liste de tous les documents de référence, la racine du

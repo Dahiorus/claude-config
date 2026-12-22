@@ -13,14 +13,14 @@ paths:
   commandes qui produisent l'objet visé (`gh pr create`, `git commit`…), les décomptes qu'elle rend faux (« les deux
   reviews »), l'objet et les exemptions d'un seuil changé, et les phrases de l'ancienne décision (fragments courts,
   chacun sur une ligne, jamais un mot seul comme « hors »), puis relire le titre et la description de la PR (hors du
-  périmètre du script). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application (un renvoi
-  « comme dans `feature` » la recopie, sinon il s'applique partout). Agent dont le rôle change : mettre à jour sa
-  `description`. Bloc commun collé dans plusieurs agents : relire d'abord les interdits de chacun (outils, arbre,
-  lecture à la référence), le bloc doit les respecter tous.
+  périmètre du script). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application. Agent dont le
+  rôle change : mettre à jour sa `description`. Bloc commun collé dans plusieurs agents : relire d'abord les interdits
+  de chacun (outils, arbre, lecture à la référence), le bloc doit les respecter tous.
 - Règle de cas (pile, draft, état…) : rejouer sa condition sur le cas réel visé avant le premier push (la PR du bas
   d'une pile a main pour base).
 - Skill qui gagne un mode ou un état d'objet (draft…) : avant le premier push, écrire ce que fait chaque action du
   skill dans chaque état, entrée et sortie comprises.
 - Skill ou agent neuf, pas encore installé : recette réelle par `claude -p "/<skill>"` dans un dépôt jetable où
   `.claude/skills/<skill>` et `.claude/agents/<agent>.md` lient la branche (`.claude/` dans `.git/info/exclude`),
-  sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`.
+  sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`. Preuve du modèle et
+  de l'effort d'un agent neuf ou modifié : `<session>/subagents/agent-*.jsonl` (`model`, `effort` par tour).

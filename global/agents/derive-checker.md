@@ -1,7 +1,7 @@
 ---
 name: derive-checker
-description: Contrôle d'un document de référence (CLAUDE.md, AGENTS.md, fichier de règles, glossaire) contre le code du dépôt (skill derive) — rend chaque dérive prouvée (fonction absente, modèle incomplet, valeur codée en dur, divergence d'architecture, nom introuvable, logique non documentée), sans rien modifier. Lancer avec model sonnet, passé explicitement.
-model: sonnet
+description: Contrôle d'un document de référence (CLAUDE.md, AGENTS.md, fichier de règles, glossaire) contre le code du dépôt (skill derive) — rend chaque dérive prouvée (fonction absente, modèle incomplet, valeur codée en dur, divergence d'architecture, nom introuvable, logique non documentée), sans rien modifier. Lancer avec model haiku, passé explicitement.
+model: haiku
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

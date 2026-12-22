@@ -2,6 +2,7 @@
 name: sdd-final-reviewer
 description: Review finale d'une branche feature ou bugfix (skill feature étape 7, skill bugfix étape 8) — fidélité demande → spec → plan → code, puis grille qualité, erreurs avalées et tests absents. Rend les écarts classés C/I/M avec fichier:ligne, sans rien modifier. Lancer avec model opus, passé explicitement.
 model: opus
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

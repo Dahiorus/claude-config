@@ -273,7 +273,7 @@ test_derive_checker_states_its_rules() {
   local f="$REPO_SRC/global/agents/derive-checker.md" t
   [[ -f "$f" ]] || fail "derive-checker.md absent"
   t="$(cat "$f")"
-  assert_contains "$t" 'model: sonnet'
+  assert_contains "$t" 'model: haiku'
   assert_contains "$t" 'disallowedTools: Edit, Write, NotebookEdit'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$t" 'git -C <racine> grep -n --untracked'
@@ -357,4 +357,62 @@ test_impeccable_reaches_ui_edits_and_audits() {
     grep -q '`impeccable context` se lance' "$REPO_SRC/$f" || fail "$f : impeccable context absent de l'audit"
     grep -q '`impeccable detect --json`' "$REPO_SRC/$f" || fail "$f : impeccable detect absent de l'audit web"
   done
+}
+
+# Modèle et effort de chaque agent (spec 2026-12-22-modeles-agents) : un changement de modèle ou d'effort se voit ici.
+test_agents_model_and_effort() {
+  local line name model effort f
+  local -a expected=(
+    'bug-worker sonnet -' 'convergence-checker sonnet -' 'derive-checker haiku -' 'diff-explainer sonnet -'
+    'feedback-triager sonnet -' 'frontend-reviewer sonnet high' 'humanizer-writer sonnet -'
+    'lessons-extractor sonnet -' 'pr-reviewer opus -' 'rebase-resolver opus high' 'recette-runner haiku -'
+    'sdd-final-reviewer opus high' 'sdd-implementer sonnet -' 'sdd-task-reviewer haiku low' 'spec-yagni-checker sonnet -'
+    'todo-verifier haiku -'
+  )
+  assert_eq "$(find "$REPO_SRC/global/agents" -name '*.md' | wc -l)" "${#expected[@]}" "nombre d'agents"
+  for line in "${expected[@]}"; do
+    read -r name model effort <<<"$line"
+    f="$REPO_SRC/global/agents/$name.md"
+    [[ -f "$f" ]] || fail "$name.md absent"
+    assert_eq "$(sed -n '2,/^---$/s/^model: //p' "$f")" "$model" "$name : modèle"
+    assert_eq "$(sed -n '2,/^---$/s/^effort: //p' "$f")" "${effort/#-/}" "$name : effort"
+    assert_contains "$(sed -n 's/^description: //p' "$f")" "model $model, passé explicitement" "$name : description"
+  done
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/recette.md")" \
+    '`recette-runner` (modèle `haiku` passé explicitement)'
+  # shellcheck disable=SC2016 # idem
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/merge-deploiement.md")" \
+    '`recette-runner`, modèle `haiku` passé explicitement'
+}
+
+# Les reviews de fin de développement prennent leur effort dans le frontmatter et pr-reviewer n'en reçoit aucun ; seul
+# l'audit impeccable, sans fichier d'agent, le reçoit à l'appel (spec 2026-12-22-modeles-agents, R1).
+test_end_reviews_get_effort_only_from_frontmatter() {
+  local hits
+  # shellcheck disable=SC2016 # motif de grep, backticks littéraux
+  hits="$(git -C "$REPO_SRC" grep -nE \
+    '(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)[^|]*effort[ `:"]*(medium|high|xhigh|max)|effort[ `:"]*(medium|high|xhigh|max)[^|]*(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)' \
+    -- global/skills || true)"
+  assert_eq "$hits" "" "effort passé à l'appel d'une review de fin de développement"
+  # shellcheck disable=SC2016 # backticks littéraux du Markdown
+  assert_contains "$(tr '\n' ' ' <"$REPO_SRC/global/skills/feature/SKILL.md")" \
+    '`general-purpose` (**Sonnet**, effort `high`, passés explicitement)'
+  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" \
+    "l'effort, jamais : il vient du frontmatter de l'agent"
+  assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" \
+    "l'effort jamais : il vient du frontmatter"
+}
+
+# Implémenteur Sonnet, Opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop (spec 2026-12-22-modeles-agents, R5).
+test_implementer_opus_for_delicate_tasks() {
+  local t
+  t="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  assert_contains "$t" 'Exception, **Opus** (modèle passé explicitement) : une tâche que le plan marque « Opus »'
+  # shellcheck disable=SC2016 # accents graves du Markdown
+  assert_contains "$t" 'l'"'"'implémenteur neuf des tours 4-5 du fix loop de `subagent-driven-development` (les tours 1-3 reprennent'
+  # shellcheck disable=SC2016 # accents graves du Markdown
+  assert_contains "$t" 'ligne `**Modèle :** Opus — <raison>` sous son titre : `task-brief` la recopie dans le brief'
+  assert_contains "$(sed -n 's/^description: //p' "$REPO_SRC/global/agents/sdd-implementer.md")" \
+    'opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop'
 }

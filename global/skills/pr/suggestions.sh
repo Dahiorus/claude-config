@@ -14,7 +14,11 @@ git cat-file -e "$sha^{commit}" 2>/dev/null || {
   exit 1
 }
 
-json="$(jq -c . "$json_file")" || { echo "suggestions.sh : JSON illisible : $json_file" >&2; exit 1; }
+# arrays : le fichier de la review (objet) au lieu de la liste donnerait une erreur jq illisible
+json="$(jq -ce arrays "$json_file")" || {
+  echo "suggestions.sh : JSON illisible ou pas un tableau : $json_file (attendu : la liste fusionnée, étape 3b)" >&2
+  exit 1
+}
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
