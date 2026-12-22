@@ -1,6 +1,6 @@
 ---
 name: sdd-implementer
-description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge, implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement.
+description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge, implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement (opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop).
 model: sonnet
 ---
 

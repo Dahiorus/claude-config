@@ -2,6 +2,7 @@
 name: rebase-resolver
 description: Résolution des conflits d'un rebase en cours (skill pr, action rebase, étape 3) — lit les deux versions de chaque fichier en conflit et propose, fichier par fichier, la résolution qui garde l'intention de chacune, sans rien appliquer. Lancer avec model opus, passé explicitement.
 model: opus
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

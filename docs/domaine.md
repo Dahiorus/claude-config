@@ -350,3 +350,26 @@ sans historique)
 Invariants : le skill local garde le nom de l'amont ; chaque ajout local reste nommé dans le
 commentaire de tête ; une reprise ne perd ni le marqueur `<!-- pr-risk-humains -->` que lit `/pr approvals`, ni la
 ligne `Not read:` que lisent les appelants.
+
+## Contexte : Choix du modèle
+
+Responsabilité : dire quel modèle et quel effort fait chaque étape d'un skill ou chaque agent · Dans le code :
+frontmatter `model:` / `effort:` de `global/agents/*.md` et `global/skills/*/SKILL.md`, mentions « modèle passé
+explicitement » des skills, `settings/base.json` (`model`, `env.CLAUDE_CODE_SUBAGENT_MODEL`, `modelSettings`) · Dépend
+de : Claude Code (en amont : il résout un alias vers un modèle)
+
+| Terme | Définition métier | Dans le code | À ne pas dire |
+|---|---|---|---|
+| Alias de modèle | Nom de famille (`opus`, `sonnet`, `haiku`, `fable`) que Claude Code traduit vers le modèle le plus récent de la famille | `model: sonnet`, `model: "haiku"` | version, modèle (seul) |
+| Identifiant de modèle | Nom complet d'une version précise, qui ne suit pas les sorties | `claude-opus-5-5` (clés de `modelSettings`) | alias |
+| Modèle de l'agent | Modèle dans lequel tourne un agent nommé ou une étape d'un skill | `model:` du frontmatter, paramètre `model` de l'appel `Agent` | modèle de la session |
+| Modèle passé explicitement | Modèle que la session donne à l'appel `Agent`, en plus de celui du frontmatter, pour qu'il ne prenne pas `CLAUDE_CODE_SUBAGENT_MODEL` | « modèle `sonnet` passé explicitement » | — |
+| Review de fin de développement | Agent de review lancé à l'étape 7 de `feature` (étape 8 de `bugfix`), ou résolution de rebase : réfléchit à `high` | `sdd-final-reviewer`, `frontend-reviewer`, audit `impeccable`, `rebase-resolver` (`effort: high`) | juge |
+| Effort | Profondeur de réflexion demandée au modèle (`low` à `max`), réglée indépendamment du modèle | `effort:` du frontmatter | thinking, budget |
+
+Invariants : un alias suit seul les sorties d'une famille, un identifiant de modèle non ; le jugement de qualité
+général (`sdd-final-reviewer`, `pr-reviewer`) ne descend jamais sous le modèle qui a écrit le code relu, les reviews
+spécialisées (`frontend-reviewer`, audit `impeccable`) restent en Sonnet. Une review de fin de développement réfléchit
+à `high` (frontmatter `effort:`, ou paramètre `effort` pour un agent sans fichier propre).
+L'implémenteur est en Sonnet, en Opus pour une tâche que le plan marque « Opus » ou aux tours 4-5 du fix loop
+(implémenteur neuf après un contrôle raté).

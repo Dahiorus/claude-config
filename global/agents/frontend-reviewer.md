@@ -2,6 +2,7 @@
 name: frontend-reviewer
 description: Review du frontend Angular d'une branche (skill feature étape 7, skill bugfix étape 8, « Dosage des reviews ») — réactivité, templates, accessibilité, états de l'interface et tests des fichiers Angular touchés, avec le skill angular-developer comme grille. Rend les écarts classés C/I/M avec fichier:ligne, sans rien modifier. Lancer avec model sonnet, passé explicitement.
 model: sonnet
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

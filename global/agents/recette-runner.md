@@ -1,7 +1,7 @@
 ---
 name: recette-runner
-description: Exécution des scénarios de recette d'une PR sur un environnement déjà lancé (skill pr, action recette ; scénarios rejoués après un merge qui déploie). Joue chaque scénario dans le navigateur et rend un tableau conforme / non conforme, sans rien corriger. Lancer avec model sonnet, passé explicitement.
-model: sonnet
+description: Exécution des scénarios de recette d'une PR sur un environnement déjà lancé (skill pr, action recette ; scénarios rejoués après un merge qui déploie). Joue chaque scénario dans le navigateur et rend un tableau conforme / non conforme, sans rien corriger. Lancer avec model haiku, passé explicitement.
+model: haiku
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

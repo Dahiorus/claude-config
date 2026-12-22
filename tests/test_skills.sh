@@ -357,7 +357,7 @@ test_derive_skill_states_its_guards() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   for p in 'name: derive' 'templates/' 'glossaire que désigne le skill `ddd`' \
     'Hors dépôt git, ou aucun document' '`CLAUDE.md` « global » versionné' 'arbre modifié' \
-    'derive-checker' 'modèle **Sonnet**' 'Plus de 10 documents' 'sans accord, rien ne part' \
+    'derive-checker' 'modèle **Haiku**' 'Plus de 10 documents' 'sans accord, rien ne part' \
     'relancée une fois' 'jamais « aucune dérive »' "Rien de ce qui concorde n'apparaît" \
     "ne compte qu'une fois" 'sans proposition' '« Corrections »' 'doc ou code à aligner' \
     "Sans réponse, rien n'est écrit" 'tous lancés dans un même message' \

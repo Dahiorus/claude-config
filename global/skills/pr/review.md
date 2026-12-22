@@ -167,12 +167,12 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
      comme à l'étape 2.
    - **Réserves** : points ouverts « toujours là » ou « non vérifiable ici » qui retiennent l'approbation, de soi ou
      d'un autre relecteur. Agent en échec : la session juge elle-même les points ouverts.
-4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session écrit la
-   liste fusionnée (étape 3b) dans un fichier du scratchpad et lance
-   `bash ~/.claude/skills/pr/suggestions.sh <fichier> <headRefOid>` dans l'arbre de la PR (SHA absent de l'arbre :
-   `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas et
-   écrit `<path>:<line> : <raison>` sur stderr. Elle publie à partir de sa sortie ; code non nul → s'arrêter et
-   rapporter. Remarques nouvelles → une review `COMMENT` :
+4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session lance
+   `bash ~/.claude/skills/pr/suggestions.sh <liste-3b.json> <headRefOid>` dans l'arbre de la PR (SHA absent de
+   l'arbre : `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas
+   et écrit `<path>:<line> : <raison>` sur stderr. Elle relit chaque `suggestion` gardée contre les lignes `startLine`
+   à `line` : un bloc qui récrit aussi des lignes hors de cette plage est retiré. Elle publie à partir de là ; code
+   non nul → s'arrêter et rapporter. Remarques nouvelles → une review `COMMENT` :
    `gh api repos/<owner/repo>/pulls/<n°>/reviews --input <chemin absolu en clair>` avec `event: "COMMENT"`, un
    `body` de synthèse
    (la criticité reste dans le seul commentaire de `pr-risk`, ne pas la répéter ; la synthèse de la critique de

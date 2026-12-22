@@ -127,6 +127,10 @@ test_suggestions_empty_and_invalid() {
   out="$(sg_run '{' "$sha")" || rc=$?
   assert_eq "$out" '' stdout
   ((rc != 0)) || fail "JSON illisible : code 0"
+  rc=0
+  sg_run '{"comments":[]}' "$sha" > /dev/null || rc=$?
+  ((rc != 0)) || fail "objet : code 0"
+  assert_contains "$(cat "$SANDBOX/err")" 'pas un tableau'
 }
 
 test_suggestions_byte_exact_edges() {
