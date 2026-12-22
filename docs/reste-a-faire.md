@@ -257,6 +257,13 @@ Mis à jour le 2026-12-22.
     branche `feat/modeles-agents` (pertinence : non vérifié, cassé, correctif petit — un scénario non
     conforme jugé conforme laisse passer un défaut).
 
+40. **`derive-checker` en Haiku jamais joué sur un cas réel** (`global/agents/derive-checker.md`) : la recette
+    `claude -p` a vérifié qu'il rend un verdict en Haiku, pas que ce verdict est juste. Au premier `/derive` réel,
+    relire dans le code la preuve de chaque dérive rendue, et y vérifier soi-même des affirmations du document que
+    le rapport ne cite pas : une dérive manquée ou inventée ramène l'agent à Sonnet. Décision de l'utilisateur le
+    2026-12-22. Origine : review de la PR #263, question sur `derive-checker.md:4`, d'abord écartée (pertinence :
+    non vérifié, gêne, correctif trivial — une dérive manquée laisse un document périmé passer pour à jour).
+
 41. **`tests/run.sh` lance les tests un par un** : la suite dépasse 2 min à chaque push. Par fichier, 8 à la fois
     (`xargs -P 8`), elle a pris 1 min 24 avec le même total. Lancer les tests en parallèle dans `run.sh`, avec un test
     du chemin d'échec dans `tests/test_runner.sh`, et mettre à jour la durée citée dans `CLAUDE.md`. Avant de
