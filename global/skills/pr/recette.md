@@ -12,6 +12,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    sur la planche (couleur d'icône, bordures), chemin de la planche dans le brief.
    Pour chaque scénario, nommer les données qui le rendent jouable (objet, mode, volume) et les vérifier en base avant
    de le lancer ; données absentes → les créer ou marquer le scénario « non joué, données absentes », jamais conforme.
+   Skill ou agent modifié : un cas assez grand pour que l'agent ne lise pas tout, rejoué aussi avec la version de
+   `main` ; même résultat → l'effet n'est pas démontré, l'écrire dans `recette.md`.
 2. **Environnement** — chercher dans la description de la PR un environnement de recette : lien d'un environnement
    déployé pour la PR, par exemple le bloc ajouté par le déploiement d'une PR titrée `[DEPLOY_PR][<env-id>]`
    (convention de renoshield : `:heavy_check_mark: … http://…-<env-id>…`). Lien présent, déploiement réussi →
