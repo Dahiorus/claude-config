@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-23.
+Mis à jour le 2026-12-24.
 
 ## Features
 
@@ -275,3 +275,9 @@ Mis à jour le 2026-12-23.
     commentaire est publié et signé ; une garde de harnais qui refuserait l'appel bloquerait `pr-risk` dans ces
     projets. Pertinence : rare, cassé, correctif petit — `node`, le module ou la garde bloque la publication.
     (PR #272, recette)
+
+43. **Hook humanizer : faux refus d'une commande `gh` citée en donnée** (`global/humanizer-hook.sh`) : un `sed` ou un
+    `printf` de cas de test qui cite `gh pr comment --body-file` hors heredoc est lu comme une publication et refusé.
+    Contournement : écrire les cas avec Write, ou `# humanizer: sans objet`. Piste : ne lire que les commandes
+    exécutées (arbre `shfmt` de main-guard), avec un test qui échoue avant le correctif et un autre qui garde le refus
+    d'une vraie publication. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR #280, leçons)

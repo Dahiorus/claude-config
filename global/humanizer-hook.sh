@@ -27,11 +27,11 @@ SHORT="${SP}-[[:alpha:]]*"  # option courte, seule, groupée (-cb) ou collée à
 BODY_OPTS="${SP}(--body|--body-file)${END}|${SHORT}[bF]"
 EDIT_OPTS="${SP}(--body|--body-file|--title)${END}|${SHORT}[bFt]"
 CLOSE_OPTS="${SP}--comment${END}|${SHORT}c"
-API_PATH='/(reviews|replies|comments)(/[^/[:space:]"'"'"'?]+)?([?[:space:]"'"'"']|$)'
-MERGE_PATH='/pulls/[^/[:space:]]+/merge(-async)?([?[:space:]"'"'"']|$)'  # merge d'une pile par l'API
+API_PATH='/(reviews|replies|comments)(/[^/[:space:]"'"'"'?]+)?([?)[:space:]"'"'"']|$)'
+MERGE_PATH='/pulls/[^/[:space:]]+/merge(-async)?([?)[:space:]"'"'"']|$)'  # merge d'une pile par l'API
 API_WRITE="${SP}(--field|--raw-field|--input)${END}|${SHORT}[fF]|${SP}(-X|--method)(${SP}+|=)?(POST|PUT)"
 INLINE_BODY="${SP}--body${END}|${SHORT}b"
-STDIN_BODY="${SP}(--body-file|--input|-F)(${SP}+|=)-(${SP}|$)"
+STDIN_BODY="${SP}(--body-file|--input|-F)(${SP}+|=)-([)\"]|${SP}|$)"  # - suivi de ) ou " : dans $(…), bash -c "…"
 API_INLINE_BODY="${SP}(-f|-F|--field|--raw-field)(${SP}+|=)?[\"']?body=([^@]|@-)"  # body=@- : entrée standard
 
 # inline_body <ligne> : la ligne publie un texte écrit dans la commande (ou lu sur l'entrée standard).
@@ -43,7 +43,9 @@ inline_body() {
     return
   fi
   # valeurs entre guillemets vidées : un titre qui cite -b ou --body n'est pas un corps
-  u="$(sed -E "s/\"[^\"]*\"|'[^']*'/''/g" <<<"$l")"
+  # lue aussi sans le guillemet qui ouvre "$(…)" : il s'apparierait avec celui de --body "…"
+  # shortcut: du texte avant $(…) dans les guillemets (echo "PR: $(gh … --body "x")") cache encore le corps
+  u="$(sed -E "s/\"[^\"]*\"|'[^']*'/''/g" <<<"$l"$'\n'"${l//\"\$(/\$(}")"
   [[ "$u" =~ $INLINE_BODY ]] && return 0
   # le --comment/-c de gh pr review est un type de review, pas un corps
   [[ "$u" =~ ${W}gh${SP}+(pr|issue)${SP}+close${END} && "$u" =~ $CLOSE_OPTS ]]
@@ -122,6 +124,8 @@ published_files() {
       --body-file=* | --input=*) v="${w[i]#*=}" ;;
       *=@*) v="${w[i]#*=@}" ;;
     esac
+    # shortcut: fin de $(…) collée au chemin ; un nom qui finit par ) n'est lu entier qu'entre apostrophes
+    while [[ "$v" == *[\)\"] ]]; do v="${v%?}"; done
     [[ -n "$v" && "$v" != - ]] && resolve_path "$v"
   done
   return 0
