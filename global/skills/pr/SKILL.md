@@ -85,7 +85,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
                 puis `pr-risk` et, en Faible, la suite sans relecture humaine (CI, review comments, recette) ;
                 « push draft » : travail interrompu, PR en draft avec l'état du plan
   squash        réécrit en un commit (un par pan fonctionnel si PR volumineuse), push forcé
-  rebase        rebase sur la base de la PR, résout les conflits, push forcé
+  rebase        rebase sur la base de la PR, résout les conflits (commits réunis si l'un peut revenir), push forcé
   recette       déroule la recette (env. de la PR, sinon local), corrige, pousse ; retours en
                 liste numérotée écran + élément + observé + attendu + périmètre
   merge         reliquats faisables traités dans la PR, leçons, squash si besoin, merge en rebase,

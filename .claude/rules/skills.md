@@ -14,8 +14,8 @@ paths:
   reviews »), l'objet et les exemptions d'un seuil changé, et les phrases de l'ancienne décision (fragments courts,
   chacun sur une ligne, jamais un mot seul comme « hors »), puis relire le titre et la description de la PR (hors du
   périmètre du script). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application. Agent dont le
-  rôle change : mettre à jour sa `description`. Bloc commun collé dans plusieurs agents : relire d'abord les interdits
-  de chacun (outils, arbre, lecture à la référence), le bloc doit les respecter tous.
+  rôle ou le brief change : mettre à jour `description`, entrée, lecture et réponse. Bloc commun collé dans plusieurs
+  agents : relire d'abord les interdits de chacun (outils, arbre, lecture à la référence), le bloc les respecte tous.
 - Règle de cas (pile, draft, état…) : rejouer sa condition sur le cas réel visé avant le premier push (la PR du bas
   d'une pile a main pour base).
 - Skill qui gagne un mode ou un état d'objet (draft…) : avant le premier push, écrire ce que fait chaque action du
