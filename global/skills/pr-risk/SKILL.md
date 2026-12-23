@@ -11,8 +11,8 @@ agent: general-purpose
 <!-- Version amont : softwarevidal/harnais@92b0ab4 (plugins/harnais/skills/pr-risk), version amont de référence
 dans `amont/harnais/pr-risk/SKILL.md`. Mise à jour amont, dans claude-config et sur demande (jamais pendant une
 évaluation) : `bash bin/pr-risk-reprise`, puis résoudre les conflits en gardant les ajouts locaux.
-Ajouts locaux : compte gh du profil (§ 1) ; vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le
-commentaire (§ 7) ; marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français, publié et
+Ajouts locaux : compte gh du profil (§ 1) ; vérification de chaque danger (§ 5) ; dossier neuf (`mktemp -d`) pour
+le commentaire (§ 7) ; marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français, publié et
 signé (profil vidal) par `publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire ni la demande de
 relecteurs). -->
 
@@ -211,11 +211,12 @@ No-PR mode: print the terminal verdict, then the comment body below without
 its three marker lines, titled "Risque", for the user to paste into the PR description.
 Post nothing.
 
-PR mode: pick a literal absolute path for the comment body, in the session
-scratchpad when there is one, else `/tmp/pr-risk-<N>.md`. Run
-`rm -f "<path>"`, write the comment body to that file, then post it. Never
-a variable such as `$TMPDIR` in that path: the Write tool does not expand
-it. Put the path in double quotes in the command.
+PR mode: make a new directory for the comment body, because two runs can share
+the scratchpad. Run `mktemp -d "<session scratchpad>/pr-risk-XXXXXX"`, or
+`mktemp -d /tmp/pr-risk-XXXXXX` when there is no scratchpad. Write the comment
+body to `comment.md` in the directory it prints, then post it. Write that path
+as a literal absolute path, never a variable such as `$TMPDIR`: the Write tool
+does not expand it. Put the path in double quotes in the command.
 Its second line is the full `headRefOid` read in step 1, the head you
 assessed: a verdict holds only while that commit is the PR's head. Its third
 line records the human review count, which `/pr approvals` reads as its target.
