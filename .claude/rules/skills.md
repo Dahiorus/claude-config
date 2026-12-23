@@ -16,8 +16,8 @@ paths:
   périmètre du script). Règle de `feature` : la reporter dans `bugfix` avec sa condition d'application. Agent dont le
   rôle ou le brief change : mettre à jour `description`, entrée, lecture et réponse. Bloc commun collé dans plusieurs
   agents : relire d'abord les interdits de chacun (outils, arbre, lecture à la référence), le bloc les respecte tous.
-- Règle de cas (pile, draft, état…) : rejouer sa condition sur le cas réel visé avant le premier push (la PR du bas
-  d'une pile a main pour base).
+- Règle de cas (pile, draft, état…) : avant chaque push qui la change, correctif de review compris, rejouer sa condition
+  sur le cas réel tel que sa source l'écrit (spec, sortie de l'outil ; la PR du bas d'une pile a main pour base).
 - Skill qui gagne un mode ou un état d'objet (draft…) : avant le premier push, écrire ce que fait chaque action du
   skill dans chaque état, entrée et sortie comprises.
 - Skill ou agent neuf, pas encore installé : recette réelle par `claude -p "/<skill>"` dans un dépôt jetable où
