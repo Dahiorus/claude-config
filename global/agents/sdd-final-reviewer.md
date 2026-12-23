@@ -42,7 +42,10 @@ pas de graphe : grep.
   retirer la garde dans le worktree jetable puis lancer le test. Le diff ne contient rien que la spec ne demande,
   hors la tâche de mise à jour de la doc du projet.
 - **Bugfix** : le correctif porte sur la cause, une seule fois, dans le code partagé ; les autres occurrences du
-  même défaut sont corrigées ; le test reproduit le bug au plus près de la cause ; rien d'autre n'a changé.
+  même défaut sont corrigées ; le test reproduit le bug au plus près de la cause ; rien d'autre n'a changé, hors les
+  passages de la doc du projet que le correctif rend obsolètes.
+- **Doc du projet** (AGENTS.md, README, glossaire…), feature comme bugfix : relire contre le code les passages qui
+  décrivent le comportement changé. Un passage que la branche rend faux et laisse tel quel est une omission.
 - Un écart (ajout, omission, règle appliquée à une partie seulement de sa portée) est au moins **I**.
 
 ## 2. Grille qualité

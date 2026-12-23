@@ -416,3 +416,13 @@ test_implementer_opus_for_delicate_tasks() {
   assert_contains "$(sed -n 's/^description: //p' "$REPO_SRC/global/agents/sdd-implementer.md")" \
     'opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop'
 }
+
+# Marqueur de la tâche de doc : écrit par le plan et la convergence, lu par l'implémenteur et le contrôle, qui sans lui
+# refuse la tâche faute de preuve du rouge.
+test_doc_task_marker_shared() {
+  local f
+  for f in global/skills/feature/SKILL.md global/agents/convergence-checker.md \
+    global/agents/sdd-implementer.md global/agents/sdd-task-reviewer.md; do
+    assert_contains "$(cat "$REPO_SRC/$f")" '« rouge attendu : aucun (doc) »'
+  done
+}

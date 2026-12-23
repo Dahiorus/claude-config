@@ -30,6 +30,9 @@ Pour chacun :
   Test d'une garde négative (« n'écrit rien », « ne touche pas », « refuse ») : la retirer toujours, sans attendre
   un doute, car ce test est vert par nature ; sous `set -u`, il doit lire stderr, la garde absente ne laissant
   aucun message.
+- **Doc** (tâche de mise à jour de la doc, « — » à la place du §) : pas de test attendu. Le grep des termes retirés et
+  la relecture, contre le code, des passages de la doc du projet (AGENTS.md, README, glossaire…) qui décrivent le
+  comportement changé en tiennent lieu ; un passage resté faux rend la tâche partielle.
 - **Portée** : une règle appliquée à une partie seulement de sa portée est partielle.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
@@ -59,6 +62,9 @@ pas de graphe : grep.
    - Fichiers : <liste>
    - Test attendu : <nom, ce qu'il vérifie, pourquoi il échoue sans le code>
    ```
+
+   Tâche de doc : « Spec : — », « Test attendu : aucun (doc) » et « rouge attendu : aucun (doc) » (marqueur que
+   lisent `sdd-implementer` et `sdd-task-reviewer`), avec les passages restés faux (`fichier` + phrase).
 
    Titres `### Task <entier>`, jamais « Tâche » ni « Task C1 » : `task-brief` ne les trouverait pas.
 
