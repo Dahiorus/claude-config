@@ -23,7 +23,9 @@ La session qui reçoit n'a aucun contexte : le message doit se comprendre seul.
    - **De** : le nom de cette session, son projet et sa branche.
    - **Fait** : ce qui a changé (PR mergée ou déployée, contrat d'API, spec approuvée), avec les liens des PR et les
      chemins **absolus** des fichiers cités (spec, plan). Rien n'a changé (simple demande) → omettre la ligne.
-   - **Attendu** : ce que la session doit faire, ou « pour information, rien à faire ».
+   - **Attendu** : ce que la session doit faire, ou « pour information, rien à faire ». Demande sur un format que
+     du code lit ou écrit : joindre un diff ou un exemple réel de ce que ce code lit ou écrit, pas sa seule
+     description.
    - **Réponse** : si une action est attendue, « confirme par `SendMessage` à `<nom de cette session>` une fois
      fait ».
 
