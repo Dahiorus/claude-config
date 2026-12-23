@@ -44,5 +44,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    `state` ≠ `OPEN` → corriger dans l'arbre de la PR sans pousser, et le dire.
 6. **Arrêt** — arrêter ce que l'étape 2 a lancé : `TaskStop` sur sa tâche, `docker compose down` pour une pile Docker ;
    à défaut, le PID qui écoute sur le port (`ss -ltnp`, vide pour un processus d'un autre compte ou `docker-proxy`).
-   Jamais `pkill -f <motif>` : il tue aussi le shell dont la ligne de commande contient le motif. Écrire `recette.md` et `lecons.md` (dossier de suivi). Rapport : environnement recetté (lien ou local), scénarios et
-   résultat, correctifs (SHA), ce qui reste.
+   Jamais `pkill -f <motif>` : il tue aussi le shell dont la ligne de commande contient le motif.
+   Écrire `recette.md` et `lecons.md` (dossier de suivi). PR dont la description ne dit plus vrai après la recette
+   (« non essayé », comportement corrigé) → la mettre à jour (`update-desc`) si la PR est à soi, sinon le
+   signaler au rapport. Rapport : environnement recetté (lien ou local), scénarios et résultat, correctifs (SHA), ce
+   qui reste.

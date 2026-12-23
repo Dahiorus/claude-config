@@ -41,11 +41,11 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
 3. `git push` simple (`-u origin <branche>` la première fois). Depuis un worktree, le cwd remis à zéro est le dépôt
    principal sur main et le hook refuse : `git -C <arbre> push origin <branche>` (`-u` la première fois), branche
    écrite en clair, dans un appel à part du commit.
-4. Aucune PR ouverte pour la branche : `gh pr create --body-file <fichier>` (titre = sujet du commit ou de la
-   feature, description comme `update-desc` (`SKILL.md` : fonctionnelle, en français, sans détail d'un autre projet),
-   passée par l'agent `humanizer-writer`, terminée par une ligne `Closes #n` par issue que la PR règle entièrement,
-   prise dans la spec, les commits ou la branche ; une issue réglée en partie est citée sans `Closes`). PR existante :
-   mettre à jour la description si le périmètre a changé (`update-desc`).
+4. Aucune PR ouverte pour la branche : `gh pr create --body-file <chemin absolu en clair>` (titre = sujet du
+   commit ou de la feature, description comme `update-desc` (`SKILL.md` : fonctionnelle, en français, sans détail
+   d'un autre projet), passée par l'agent `humanizer-writer`, terminée par une ligne `Closes #n` par issue que la PR
+   règle entièrement, prise dans la spec, les commits ou la branche ; une issue réglée en partie est citée sans
+   `Closes`). PR existante : mettre à jour la description si le périmètre a changé (`update-desc`).
    Avant `gh pr create`, relire la description contre le diff de la PR (`git diff origin/<base>...HEAD`, trois
    points : avec deux points, un commit de main absent de la branche passe pour retiré par la PR) : chaque
    affirmation s'y retrouve, et chaque commande citée (le grep de l'étape 1 compris) applique les règles
