@@ -55,7 +55,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
      `gh pr view <n°> --comments` pour le commentaire `<!-- pr-risk -->`) et cite ce qu'elle y a lu. Un retour de
      faible pertinence (cas limite du tri de `feature`), sur sa propre PR comme sur celle d'un autre,
      est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;
-     jamais un écart de conformité à la demande.
+     jamais un écart de conformité à la demande, ni un point cosmétique qui viole une règle écrite du projet
+     (« Écarté » du tri de `feature`).
    - « à trancher » (« à trancher » du tri de `feature`, ambigu, changement de comportement non prévu par la spec)
      → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord. La recommandation
      n'est une décision qu'après l'accord de l'utilisateur : avant, aucun fichier ni réponse ne la présente comme
