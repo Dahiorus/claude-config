@@ -468,6 +468,15 @@ test_merge_closed_unmerged_never_repointed() {
   assert_contains "$t" "Elle dit aussi qu'une fois la suppression acceptée, GitHub les ferme ; le rapport les cite fermées."
 }
 
+# Session lancée dans le worktree : ExitWorktree n'en sort pas, worktree et branche locale gardés.
+test_merge_cleanup_keeps_launch_worktree() {
+  local t
+  t="$(cat "$PR_SKILL_DIR/merge.md")"
+  assert_contains "$t" "S'il répond « No-op », la session a été lancée"
+  assert_contains "$t" 'ne pas le retirer ni supprimer la branche locale'
+  assert_contains "$t" 'git worktree remove <chemin> && git branch -D <branche>'
+}
+
 # PR laissée sur une base déjà mergée : repointée avant son merge (spec R1, critère 9).
 test_merge_repoints_merged_base_before_merge() {
   local t p

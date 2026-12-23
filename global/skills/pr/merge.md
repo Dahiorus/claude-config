@@ -90,8 +90,11 @@ Branche gardée pour une nouvelle PR : retirer la marque « livrée » de la sto
 
 1. **Worktrees** — chaque worktree où la branche est extraite (`git worktree list --porcelain`), `pr-<n°>` compris.
    Dépôt principal : `git switch main && git pull --ff-only`. Autre worktree propre : `git worktree remove <chemin>`
-   (session dedans : `ExitWorktree` avec `action: "keep"` d'abord). Pas propre → le laisser et le dire. Puis
-   `git worktree prune`.
+   (session dedans : `ExitWorktree` avec `action: "keep"` d'abord. S'il répond « No-op », la session a été lancée
+   dans ce worktree : ne pas le retirer ni supprimer la branche locale, faire quand même la vérification de
+   l'étape 2, et donner la commande à lancer depuis le dépôt principal une fois la session fermée :
+   `git worktree remove <chemin> && git branch -D <branche>`, sans `git branch -D` si la vérification montre un
+   écart). Pas propre → le laisser et le dire. Puis `git worktree prune`.
 2. **Branche locale** — `git branch -D` une fois vérifié que main contient son contenu (`git diff --quiet origin/main
    <branche> -- $(git diff --name-only origin/main...<branche>)`) : un merge en rebase change les SHA, `-d` refuse.
    Écart → le montrer et demander.

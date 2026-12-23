@@ -116,9 +116,7 @@ ne redéclare aucun nom de premier niveau de ce fichier (constante, fonction, im
 noms et renomme l'ajout. Une redéclaration casse à l'exécution (JS) ou écrase l'ancien test sans erreur (bash,
 Python). Une tâche dont le test vise un symbole
 encore absent l'écrit : « rouge attendu : échec de compilation ». Une tâche dont un test ne contient que des
-assertions négatives l'écrit : « rouge attendu : par mutation (<code à casser>) ». Une phrase de consigne dont dépend
-la sûreté
-d'une garde (repli, refus) reçoit son `assert_contains` dans le plan, jamais un `git grep` ponctuel. Le plan d'un
+assertions négatives l'écrit : « rouge attendu : par mutation (<code à casser>) ». Le plan d'un
 changement de règle métier, de route, de contrat d'API ou de schéma a sa tâche de mise à jour de la doc du projet
 (AGENTS.md, README…), avec le grep des termes retirés : elle ne s'ajoute pas au moment de la PR. Elle figure dans
 la table avec « — » à la place du §, sans être un défaut du plan, et ferme chaque story concernée (le socle, pour
