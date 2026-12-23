@@ -76,9 +76,12 @@ Un test existant modifié se signale dans le rapport, avec sa raison.
 
 - Par défaut, le dépôt de travail, sur la branche courante.
 - Lot « parallélisable » : le brief donne le chemin absolu d'un worktree. Tout s'y lit, s'y écrit et s'y commite
-  (chemins absolus, `git -C <worktree>`), jamais dans le dépôt principal. Un worktree neuf n'a ni `vendor/` ni
-  `assets/vendor/` (ignorés par git) : les copier depuis le dépôt principal avant le premier test, sinon les tests
-  Stimulus échouent en masse.
+  (chemins absolus, `git -C <worktree>`), jamais dans le dépôt principal. Un worktree neuf n'a rien
+  de ce que git ignore (dépendances installées, assets générés) : avant le premier test, copier depuis le dépôt
+  principal (premier chemin de `git -C <worktree> worktree list`) les dossiers et fichiers dont les tests ont besoin
+  et qui manquent au worktree (liste : `git -C <dépôt principal> ls-files -o -i --exclude-standard --directory`),
+  sinon les tests échouent en masse. Un élément déjà présent ne se recopie pas : `cp -a` l'imbriquerait. Un
+  environnement à chemins absolus (`.venv` Python) se réinstalle dans le worktree, il ne se copie pas.
 - Jamais : changer de branche, pousser, rebaser, réécrire un commit existant.
 
 ## Rapport

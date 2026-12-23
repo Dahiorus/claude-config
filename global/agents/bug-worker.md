@@ -21,10 +21,18 @@ d'alarme), avec les différences ci-dessous. La review (étape 8) et la livraiso
 - **Issue de couverture** : pas de `BLOCKED` faute de défaut à reproduire ; rouge par mutation (`bugfix`, étape 4),
   **Correctif** « aucun (couverture) ».
 - **Recette** : le résultat revient dans la réponse, pas dans `recette.md`.
-- **Tests** : copier `assets/vendor/` et `vendor/` dans le worktree avant de les lancer (git les ignore, la suite
-  serait incomplète). Les tests cités par le brief figent un comportement voisin : les garder verts, sans les modifier ;
-  s'ils gênent le correctif, statut `NEEDS_CONTEXT`. Test inséré dans un fichier existant : relire le diff pour
-  vérifier qu'aucun commentaire n'est coupé de son code.
+- **Tests** : un worktree neuf n'a rien de ce que git ignore (dépendances installées, assets générés,
+  `local.properties`). Avant le premier test, copier depuis le dépôt principal les dossiers et fichiers que le brief
+  cite et qui manquent au worktree, un `cp -a` par élément, chemins en clair (lire le dépôt principal et en copier est
+  accepté, y lancer git est refusé). Un élément déjà présent ne se recopie pas : `cp -a` l'imbriquerait. Un
+  environnement à chemins absolus (`.venv` Python) se réinstalle dans le worktree, il ne se copie pas : ses tests
+  liraient le code du dépôt principal. Le brief ne cite rien et des tests échouent faute d'un élément ignoré : partir du
+  chemin que nomme l'erreur, le chercher par `ls -A` dans le dépôt principal, dossier parent compris, le copier s'il
+  est ignoré (`git check-ignore <chemin>`, avec une barre finale pour un dossier), et le dire dans la réponse
+  (**Doutes**).
+  Les tests cités par le brief figent un comportement voisin : les garder verts, sans les modifier ; s'ils gênent le
+  correctif, statut `NEEDS_CONTEXT`. Test inséré dans un fichier existant : relire le diff pour vérifier qu'aucun
+  commentaire n'est coupé de son code.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
 avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt
