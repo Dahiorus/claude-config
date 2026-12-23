@@ -2,7 +2,8 @@
 # PreToolUse Bash : refuse un appel qui publie du texte vers GitHub (PR, issue, commentaire de PR ou d'issue, relecture,
 # push forcé, merge)
 # si le skill humanizer:humanizer n'est pas passé (par la session ou l'agent humanizer-writer) depuis le dernier
-# message tapé par l'utilisateur, et si un fichier publié n'a pas eu son propre passage.
+# message tapé par l'utilisateur (sans message tapé : depuis le début de la session), et si un fichier publié n'a
+# pas eu son propre passage.
 # shortcut: lecture par motif du texte de l'appel ; une commande cachée (variable, alias, eval) n'est pas vue,
 #   un texte hors heredoc (echo "…") qui cite un point de publication fait un faux refus. Passer à l'arbre shfmt de
 #   main-guard si un cas réel le demande.
@@ -180,7 +181,8 @@ note_passage() {
 }
 
 # recent_passage <transcript> <session> : 0 si la dernière entrée retenue est un passage, ou si le passage noté par
-# le hook suit le dernier message tapé ; 3 si le seul passage précède ce message, 1 s'il n'y en a aucun, 2 si jq échoue.
+# le hook suit le dernier message tapé ou s'il n'y a aucun message tapé ; 3 si le seul passage
+# précède ce message, 1 s'il n'y a aucun passage, 2 si jq échoue.
 recent_passage() {
   local all last mark=""
   all="$(jq -Rr 'fromjson? | select(type == "object" and .isSidechain != true)
@@ -192,6 +194,9 @@ recent_passage() {
          and ((.origin.kind // "human") == "human") and (.isCompactSummary != true)
          and (.message.content | type == "string" or all(.[]; .type != "tool_result"))
       then "H \(.timestamp // "")"
+      elif .type == "attachment" and .attachment.type == "queued_command"
+         and .attachment.commandMode == "prompt" and .attachment.origin.kind == "human"
+      then "H \(.timestamp // "")"
       else empty end' "$1")" || return 2
   last="${all##*$'\n'}"
   # borne des fichiers : dernier message tapé ; ~ (après tout chiffre) s'il n'a pas d'horodatage
@@ -201,6 +206,8 @@ recent_passage() {
   mark="$(last_mark "$2")"
   # horodatages ISO 8601 en UTC, même format : l'ordre des chaînes est celui du temps
   [[ "$last" == H\ ?* && -n "$mark" && "$mark" > "${last#H }" ]] && return 0
+  # session lancée par une autre session : aucun message tapé, tout passage noté compte
+  [[ -z "$all" && -n "$mark" ]] && return 0
   [[ -n "$mark" || $'\n'"$all"$'\n' == *$'\nS\n'* ]] && return 3
   return 1
 }

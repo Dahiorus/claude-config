@@ -2,14 +2,14 @@
 paths:
   - "global/skills/**"
   - "global/agents/*.md"
-  - "global/*.md"
+  - "global/*"
   - "CLAUDE.md"
   - ".claude/rules/*.md"
 ---
 
 # Règles et skills
 
-- Règle ajoutée ou changée : avant le premier push, lancer `bin/rule-copies` sur ses formulations, sa conclusion, les
+- Règle ou hook touché : avant le premier push, lancer `bin/rule-copies` sur ses formulations, sa conclusion, les
   commandes qui produisent l'objet visé (`gh pr create`, `git commit`…), les décomptes qu'elle rend faux (« les deux
   reviews »), l'objet et les exemptions d'un seuil changé, et les phrases de l'ancienne décision (fragments courts,
   chacun sur une ligne, jamais un mot seul comme « hors »), puis relire le titre et la description de la PR (hors du
@@ -20,7 +20,7 @@ paths:
   sur le cas réel tel que sa source l'écrit (spec, sortie de l'outil ; la PR du bas d'une pile a main pour base).
 - Skill qui gagne un mode, un état ou un effet : écrire avant le 1er push chaque action par état, entrée et sortie.
 - Phrase de skill ou d'agent dont dépend la sûreté d'une garde (repli, refus) : son `assert_contains` dans la même PR.
-- Skill ou agent neuf, pas encore installé : recette réelle par `claude -p "/<skill>"` dans un dépôt jetable où
+- Skill ou agent neuf, pas encore installé : recette réelle par `claude -p -- "/<skill>"` dans un dépôt jetable où
   `.claude/skills/<skill>` et `.claude/agents/<agent>.md` lient la branche (`.claude/` dans `.git/info/exclude`),
-  sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`. Preuve du modèle et
-  de l'effort d'un agent neuf ou modifié : `<session>/subagents/agent-*.jsonl` (`model`, `effort` par tour).
+  sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`. Juger un agent (modèle,
+  effort, réponse) : `<session>/subagents/agent-*` (`.meta.json` : `agentType` ; `.jsonl` : appel `SubagentHandback`).

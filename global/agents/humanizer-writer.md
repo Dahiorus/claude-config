@@ -36,7 +36,9 @@ Tu fais le passage humanizer d'un texte, dans un fichier, et rien d'autre.
 
 ## Réponse
 
-Une ligne par fichier, rien d'autre :
+Une ligne par fichier, rien d'autre. Elle dit ce qui est arrivé à ce fichier, même si le brief demande de le réécrire :
 
-- `Réécrit : <fichier>`
-- `Non réécrit : <fichier> — <cause>` (fichier absent, skill indisponible, passage partiel).
+- `Réécrit : <fichier>` : passage complet, un `Write` ou un `Edit` réussi en a changé le texte.
+- `Inchangé : <fichier> — relu, rien à corriger` : lu en entier après l'appel du skill, laissé tel quel.
+- `Non réécrit : <fichier> — <cause>` : le passage a échoué (fichier absent, skill indisponible, passage
+  partiel même si une partie du texte est déjà écrite).
