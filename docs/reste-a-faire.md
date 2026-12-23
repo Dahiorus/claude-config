@@ -134,20 +134,19 @@ Mis à jour le 2026-12-23.
     du shell passe le test des skills ; fermer en comparant `gh api user --jq .login` au compte. (spec
     2026-11-18-jeton-session-skills, R7)~~ Fait : `profile.sh require-token` (spec 2026-11-18-jeton-session-skills,
     R8).
-13. **`pr-risk` suit harnais, nos ajouts par-dessus** (décision du 2026-12-21, remplace « divergences à reporter
+13. ~~**`pr-risk` suit harnais, nos ajouts par-dessus**~~ (décision du 2026-12-21, remplace « divergences à reporter
     dans harnais ») : ~~le skill local doit reprendre les mises à jour de `plugins/harnais/skills/pr-risk` puis
     réappliquer nos ajouts ; mécanisme à concevoir, test qui signale une mise à jour amont non reprise.~~ Fait :
     `bin/pr-risk-reprise` (fusion à trois voies avec `amont/harnais/pr-risk/SKILL.md`) et test
     `test_pr_risk_amont_a_jour`. Hors périmètre (spec `2026-12-21-pr-risk-suit-harnais-design`) : les autres
-    fichiers de l'amont (`glossary.md`, scripts `.mjs`, nouveau fichier) ne sont pas suivis. Ce passage n'a pas été
-    rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)
-    Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
-    relecture humaine. (relecture de cette PR)
-    Reste aussi, en profil vidal : le commentaire de `pr-risk` part sans la signature de la règle « GitHub
-    signature » du harnais : signer le fichier, ou trancher que la divergence tient. (relecture de #239 ; le
-    refus du `"$F"` par la garde de harnais devrait avoir disparu avec `publish.sh`, qui ne laisse aucun `gh` dans
-    l'appel : à confirmer au premier `pr-risk` d'une session en profil vidal, une garde qui refuserait l'appel
-    bloquerait `pr-risk` dans ces projets ; pertinence moyenne, merge de #243)
+    fichiers de l'amont (`glossary.md`, scripts `.mjs`, nouveau fichier) ne sont pas suivis. ~~Ce passage n'a pas été
+    rejoué sur une PR qui avait déjà un commentaire de `pr-risk`. (mémoire du projet)~~ Fait : commentaire de #272
+    mis à jour par un second passage.
+    ~~Reste : `push.md` ne compare pas encore `<!-- pr-risk-head: … -->` à la tête de la PR avant la suite sans
+    relecture humaine. (relecture de cette PR)~~ Fait : « Tête jugée » de `push-suite.md`.
+    ~~Reste aussi, en profil vidal : le commentaire de `pr-risk` part sans la signature de la règle « GitHub
+    signature » du harnais : signer le fichier, ou trancher que la divergence tient. (relecture de #239)~~ Fait :
+    `publish.sh` signe en profil vidal. La garde de harnais laisse passer l'appel (rejouée sur le bloc).
 14. ~~**Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle »,
     `agents/bug-worker.md` et `agents/sdd-implementer.md`) : repris tels quels d'un autre projet. À généraliser en
     « dossiers ignorés par git dont les tests ont besoin », et à vérifier que la copie depuis le dépôt principal
@@ -270,3 +269,9 @@ Mis à jour le 2026-12-23.
     du chemin d'échec dans `tests/test_runner.sh`, et mettre à jour la durée citée dans `CLAUDE.md`. Avant de
     commiter, relancer la suite plusieurs fois : les tests de la statusline et du hook graphify (limite de 2 s) peuvent
     devenir instables sous charge. Pertinence : courant, gêne, correctif petit. (PR #265, leçons)
+
+42. **`publish.sh` de `pr-risk` jamais joué en profil vidal** (`global/skills/pr-risk/publish.sh`) : la recette a pris
+    le vrai module de signature, mais un faux `gh`. Au premier `pr-risk` d'un projet vidal, vérifier que le
+    commentaire est publié et signé ; une garde de harnais qui refuserait l'appel bloquerait `pr-risk` dans ces
+    projets. Pertinence : rare, cassé, correctif petit — `node`, le module ou la garde bloque la publication.
+    (PR #272, recette)

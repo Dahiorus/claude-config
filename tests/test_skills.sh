@@ -388,6 +388,48 @@ test_merge_stack_section_extracted() {
   assert_contains "$t" 'merger de bas en haut'
 }
 
+# La suite sans relecture humaine ne part que si la tête de la PR est jugée Faible par notre pr-risk (push-suite.md).
+judged_head() {  # <tête> <commentaire JSON…>
+  local q t="$1"
+  shift
+  q="$(sed -n "/--json headRefOid,comments --jq '/,/ \$t'$/p" "$PR_SKILL_DIR/push-suite.md" |
+    sed -e "1s/.*--jq '//" -e "\$s/'$//")"
+  [[ -n "$q" ]] || fail "requête de la tête jugée introuvable"
+  jq -n --arg t "$t" '{headRefOid: $t, comments: $ARGS.positional}' --jsonargs "$@" | jq -r "$q"
+}
+
+risk_comment() {  # <sha> <relectures> [à soi]
+  jq -n --arg b $'<!-- pr-risk -->\n<!-- pr-risk-head: '"$1"$' -->\n<!-- pr-risk-humains: '"$2"' -->' \
+    --argjson me "${3:-true}" '{viewerDidAuthor: $me, body: $b}'
+}
+
+test_pr_suite_compares_judged_head() {
+  assert_eq "$(judged_head abc "$(risk_comment abc 0)")" "abc" "tête jugée Faible"
+  assert_eq "$(judged_head def "$(risk_comment abc 0)")" "" "verdict sur une autre tête"
+  assert_eq "$(judged_head abc "$(risk_comment abc 1)")" "" "tête jugée Moyen"
+  assert_eq "$(judged_head abc "$(risk_comment abc 0 false)")" "" "commentaire d'un autre"
+  assert_eq "$(judged_head abc)" "" "aucun commentaire"
+  local suite
+  suite="$(cat "$PR_SKILL_DIR/push-suite.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  {
+    assert_contains "$suite" 'avant l'"'"'étape 1 (celle d'"'"'un « Rejeu » comprise) et avant la Fin'
+    assert_contains "$suite" 'doit être celui de `git -C <arbre> rev-parse HEAD`'
+    assert_contains "$suite" 'Autre SHA, sortie vide ou `gh` en échec → arrêt'
+    assert_contains "$suite" 'sinon l'"'"'erreur de `publish.sh` si `pr-risk` n'"'"'a pas publié'
+    assert_contains "$suite" '4. **Fin** — tête jugée vérifiée'
+    assert_contains "$suite" 'à toute étape : erreur de `gh` ou de `publish.sh` corrigée s'"'"'il y en a une, `git -C <arbre> pull --ff-only`, puis `/pr N push`'
+  }
+}
+
+# Le cwd peut être le dépôt principal : la tête d'une PR se lit dans son arbre (switch.md vise l'arbre courant).
+test_pr_skill_reads_head_in_pr_tree() {
+  local hits
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  hits="$(grep -n '`git rev-parse HEAD`' "$PR_SKILL_DIR"/*.md | grep -v '/switch\.md:' || true)"
+  assert_eq "$hits" "" 'tête lue hors de l'"'"'arbre de la PR : écrire git -C <arbre>'
+}
+
 # Chaque fichier de cas est cité, avec sa condition de lecture, dans le fichier principal seul (pas le glob).
 test_pr_case_files_cited_with_condition() {
   local push merge comments

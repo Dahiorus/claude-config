@@ -35,6 +35,9 @@ STUB
   chmod +x "$STUBS/gh"
   printf '#!/usr/bin/env bash\n' > "$SANDBOX/profile.sh"
   export PR_RISK_PROFILE="$SANDBOX/profile.sh"
+  # Profil de la session qui lance les tests : la signature ne doit dépendre que du test.
+  unset CLAUDE_PROFILE
+  export HARNAIS_DIR="$SANDBOX/harnais"
   PATH="$STUBS:$PATH"
   printf '<!-- pr-risk -->\n<!-- pr-risk-head: abc -->\n<!-- pr-risk-humains: 0 -->\n## Criticité : Faible\n' > "$SANDBOX/c.md"
 }
@@ -103,6 +106,59 @@ test_pr_risk_publish_stops_when_search_fails() {
     fail "succès malgré la recherche échouée"
   fi
   assert_not_contains "$(cat "$CALLS_LOG")" "pr comment" "pas de commentaire publié"
+}
+
+# Faux harnais : `node` charge le module donné en dernier argument ; ici il en affiche la signature.
+harnais_signature() {
+  mkdir -p "$HARNAIS_DIR/plugins/harnais/hooks"
+  printf '%s' '🤖 Claude pour Ada' > "$HARNAIS_DIR/plugins/harnais/hooks/signature.mjs"
+  # shellcheck disable=SC2016 # développé par le faux node
+  printf '#!/usr/bin/env bash\ncat "${!#}"\n' > "$STUBS/node"
+  chmod +x "$STUBS/node"
+}
+
+# Le fork de pr-risk n'a pas la règle « GitHub signature » (injectée au SessionStart) : le script signe.
+test_pr_risk_publish_signs_in_vidal_profile() {
+  pr_risk_env
+  harnais_signature
+  local i
+  for i in 1 2; do  # republier le même fichier ne double pas la signature
+    CLAUDE_PROFILE=vidal bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r "$SANDBOX/c.md" >/dev/null
+    assert_eq "$(cat "$SANDBOX/c.md")" \
+      $'<!-- pr-risk -->\n<!-- pr-risk-head: abc -->\n<!-- pr-risk-humains: 0 -->\n## Criticité : Faible\n\n🤖 Claude pour Ada' \
+      "signé, passage $i"
+  done
+}
+
+test_pr_risk_publish_leaves_other_profiles_unsigned() {
+  pr_risk_env
+  harnais_signature
+  CLAUDE_PROFILE=perso bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r "$SANDBOX/c.md" >/dev/null
+  assert_not_contains "$(cat "$SANDBOX/c.md")" "Claude pour" "pas de signature en perso"
+}
+
+test_pr_risk_publish_stops_without_signature() {
+  pr_risk_env
+  harnais_signature
+  local module="$HARNAIS_DIR/plugins/harnais/hooks/signature.mjs" cas err
+  for cas in vide absent; do
+    if [[ $cas == vide ]]; then : > "$module"; else rm "$module"; fi
+    if err="$(CLAUDE_PROFILE=vidal bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r "$SANDBOX/c.md" 2>&1 >/dev/null)"; then
+      fail "publié sans signature : module $cas"
+    fi
+    assert_contains "$err" "signature du harnais introuvable" "module $cas"
+  done
+  assert_not_contains "$(cat "$CALLS_LOG" 2>/dev/null)" "pr comment" "rien de publié"
+}
+
+# Le vrai module, quand harnais est installé : un renommage amont bloquerait pr-risk dans tous les projets vidal.
+test_pr_risk_publish_signs_with_installed_harnais() {
+  pr_risk_env
+  HARNAIS_DIR="$REAL_HOME/.claude/plugins/marketplaces/harnais"
+  [[ -d "$HARNAIS_DIR" ]] && command -v node >/dev/null || return 0
+  # HOME réel : node passe par volta, qui y lit sa configuration.
+  HOME="$REAL_HOME" CLAUDE_PROFILE=vidal bash "$REPO/global/skills/pr-risk/publish.sh" 3 o/r "$SANDBOX/c.md" >/dev/null
+  assert_contains "$(tail -n 1 "$SANDBOX/c.md")" "🤖 Claude" "signature du module installé"
 }
 
 # Aucun skill ni agent ne donne un appel gh dont le fichier est une variable : humanizer-hook le refuse.

@@ -58,14 +58,15 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
    PR et le SHA de merge, passé par l'agent `humanizer-writer` (`gh issue comment <n> --body-file <fichier>`), puis
    `gh issue close <n>` (jamais `--comment`, qui écrit le texte dans la commande : refusé par la garde).
    CI de la PR au vert si le dépôt en a une (`.github/workflows/` non vide) : revérifier toutes
-   les 10 s `gh pr view --json headRefOid,statusCheckRollup` jusqu'à ce que `headRefOid` soit égal à `git rev-parse HEAD`
-   et qu'au moins un check apparaisse, puis lancer `gh pr checks --watch` (juste après un push, il répond « no checks
-   reported » ou suit le run annulé de l'ancien SHA). Toujours aucun check après ~2 min (filtre `on:` du workflow ?) :
-   ne pas merger, rapporter. Puis `gh pr merge --rebase`, jamais `--merge`. Refus « not mergeable », « Head branch
-   is out of date » juste après un push forcé, ou erreur 5xx : la mergeabilité est encore `UNKNOWN`, relancer seul
-   jusqu'à 3 fois à 10 s d'écart avant de rapporter l'échec. Refus « Base branch was modified » (main a bougé
-   pendant le merge) : même relance. Dépôt avec un `Jenkinsfile` à la racine, ou si un push sur main déploie : lire
-   `merge-deploiement.md` (ligne « Lu ») avant de merger : sections « Jenkinsfile » et « Déploiement ».
+   les 10 s `gh pr view <n°> --json headRefOid,statusCheckRollup` jusqu'à ce que `headRefOid` soit égal à
+   `git -C <arbre> rev-parse HEAD` (`<arbre>` : l'arbre de la PR) et qu'au moins un check apparaisse, puis lancer
+   `gh pr checks <n°> --watch` (juste après un push, il répond « no checks reported » ou suit le run annulé de
+   l'ancien SHA). Toujours aucun check après ~2 min (filtre `on:` du workflow ?) : ne pas merger, rapporter. Puis
+   `gh pr merge --rebase`, jamais `--merge`. Refus « not mergeable », « Head branch is out of date » juste après un
+   push forcé, ou erreur 5xx : la mergeabilité est encore `UNKNOWN`, relancer seul jusqu'à 3 fois à 10 s d'écart avant
+   de rapporter l'échec. Refus « Base branch was modified » (main a bougé pendant le merge) : même relance. Dépôt
+   avec un `Jenkinsfile` à la racine, ou si un push sur main déploie : lire `merge-deploiement.md` (ligne « Lu »)
+   avant de merger : sections « Jenkinsfile » et « Déploiement ».
 5. **Nettoyage** — de la branche de la PR et de celles des PR qu'elle a intégrées puis fermées (citées dans la
    description ou les commits) : section « Nettoyage des branches » ci-dessous, sans redemander, main contenant leur
    contenu.

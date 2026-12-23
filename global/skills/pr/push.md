@@ -61,7 +61,7 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    garde la main), action nommée après `push` (`/pr push recette` : elle prend la place de la suite), recette notée
    « à faire par l'utilisateur ». Moyen, Élevé ou « non lancé » (vaut Moyen) → pas de suite : le rapport donne le
    nombre de relectures humaines. Faible (0 relecture humaine) sur le commit en tête → lire `push-suite.md` (ligne
-   « Lu »), qui donne les étapes et les arrêts.
+   « Lu »), qui le vérifie et donne les étapes et les arrêts.
 6. Rapport : commit(s), lien de la PR, grep de l'étape 1, ce qui reste (recette, review), étape atteinte par la
    suite. Terminer par ce rappel, mot pour mot, sauf si la suite a joué la recette, ou atteint « prête à merger »
    après un push automatique (recette locale conforme ou sans recette prévue) :
