@@ -46,10 +46,10 @@ règle du corps en ligne (R4). Chemin relatif
 résolu contre `cwd`, `~/` contre `$HOME`, puis `realpath -m`.
 
 Un point de publication qui envoie au moins un fichier publié passe seulement si **chacun** a une ligne de la marque
-postérieure au dernier message tapé, avec le même chemin réel. Sinon : refus, nouvelle cause « fichier publié sans
-passage », qui nomme le fichier. Chemin fait d'une variable ou d'une substitution du shell (`"$S/pr.md"`) : le hook
-lit la commande avant le shell, le fichier est inconnu ; refus, cause dédiée qui cite le chemin tel qu'écrit et
-demande le chemin absolu en clair (leçon de la PR GECCO #326).
+postérieure au dernier message tapé (n'importe laquelle sans message tapé), avec le même chemin réel. Sinon : refus,
+nouvelle cause « fichier publié sans passage », qui nomme le fichier. Chemin fait d'une variable ou d'une substitution
+du shell (`"$S/pr.md"`) : le hook lit la commande avant le shell, le fichier est inconnu ; refus, cause dédiée qui
+cite le chemin tel qu'écrit et demande le chemin absolu en clair (leçon de la PR GECCO #326).
 
 Le transcript ne compte pas pour un fichier publié (il ne garde pas l'ordre exact avec la marque) : marque effacée
 (`XDG_RUNTIME_DIR` vidé à la déconnexion) → refus, le passage se refait. Même limite qu'aujourd'hui pour l'agent.
@@ -81,8 +81,8 @@ que le fichier publié) ; option non retenue.
 ### R5 : l'agent et le repli disent les chemins dans `args`
 
 - `global/agents/humanizer-writer.md` : le brief peut donner plusieurs fichiers ; l'appel `Skill` cite chacun par
-  son chemin absolu dans `args`, une seule fois pour tous. La réponse donne une ligne `Réécrit :` ou
-  `Non réécrit :` par fichier. Sa `description` devient « réécrit en place le ou les fichiers donnés ».
+  son chemin absolu dans `args`, une seule fois pour tous. La réponse donne une ligne `Réécrit :`, `Inchangé :`
+  ou `Non réécrit :` par fichier. Sa `description` devient « réécrit en place le ou les fichiers donnés ».
 - `global/CLAUDE.md`, § Humanizer : le repli sur le skill direct (agent absent ou `Non réécrit`) appelle le skill
   en mode fichier, le chemin absolu du fichier dans `args`. Un repli sur un texte en ligne note un passage sans
   fichier, qui ne couvre aucun fichier publié.

@@ -67,7 +67,9 @@ comptent pas comme message de l'utilisateur : les retours d'outil (`tool_result`
 contenu de skill chargé), les notifications système et les messages d'un plugin (`origin.kind` autre que
 `human`), le résumé écrit après une compaction (`isCompactSummary`). Claude Code écrit le transcript en différé : le
 hook, déclaré aussi sur le matcher `Skill`, note l'heure de chaque appel `humanizer:humanizer` de la session
-principale, et ce passage compte s'il est postérieur à l'horodatage du dernier message tapé (PR #198).
+principale, et ce passage compte s'il est postérieur à l'horodatage du dernier message tapé (PR #198), ou si la
+session n'a aucun message tapé (lancée par une autre session, PR #277). Un message tapé pendant que Claude travaille
+(pièce jointe `queued_command` d'origine `human`) compte comme message tapé.
 
 **Refus** : `hookSpecificOutput.permissionDecision: "deny"`, raison en français qui cite la consigne : passer le texte
 par `humanizer:humanizer`, reprendre le texte réécrit, relancer l'appel ; elle cite aussi les deux marqueurs et leur sens.

@@ -7,6 +7,9 @@ t_humanizer() { jq -nc '{type:"assistant",message:{content:[{type:"tool_use",nam
 t_tool_result() { jq -nc '{type:"user",message:{content:[{type:"tool_result",content:"ok"}]}}'; }
 t_meta() { jq -nc '{type:"user",isMeta:true,message:{content:[{type:"text",text:"Base directory for this skill"}]}}'; }
 t_notification() { jq -nc '{type:"user",origin:{kind:"task-notification"},message:{content:"<task-notification>"}}'; }
+# Message tapé pendant que Claude travaille : écrit en pièce jointe, pas en ligne « user ».
+t_queued_at() { jq -nc --arg ts "$1" --arg k "${2:-human}" '{type:"attachment",timestamp:$ts,
+  attachment:{type:"queued_command",commandMode:"prompt",origin:{kind:$k},prompt:"a"}}'; }
 t_compact() { jq -nc '{type:"user",isCompactSummary:true,message:{content:"This session is being continued"}}'; }
 
 # Écrit les lignes données (sorties de t_*) dans le transcript du bac à sable.
@@ -384,6 +387,11 @@ test_humanizer_writer_agent_header() {
   assert_contains "$(cat "$f")" "chemin absolu de chaque fichier dans les args"
   assert_contains "$(cat "$f")" "contenir que des textes à publier"
   assert_contains "$(cat "$REPO/global/CLAUDE.md")" "with the file's absolute path as the skill's args"
+  # sans statut à lui, un fichier relu et laissé tel quel était annoncé « Réécrit » (ou « Non réécrit », repli inutile)
+  assert_contains "$(cat "$f")" "\`Inchangé : <fichier> — relu, rien à corriger\` : lu en entier après l'appel du skill"
+  assert_contains "$(cat "$f")" "\`Réécrit : <fichier>\` : passage complet, un \`Write\` ou un \`Edit\` réussi"
+  assert_contains "$(cat "$f")" "\`Non réécrit : <fichier> — <cause>\` : le passage a échoué"
+  assert_contains "$(cat "$f")" "ce qui est arrivé à ce fichier, même si le brief demande de le réécrire"
 }
 
 # run_skill_on <fichier…> : passage de humanizer-writer qui cite ces fichiers dans ses args.
@@ -413,6 +421,27 @@ test_humanizer_file_needs_its_passage() {
   assert_contains "$(reason "$cmd")" ": \$S/f.md (" # tel qu'écrit, sans le cwd devant
   assert_contains "$(reason "$cmd")" "chemin absolu en clair"
   assert_not_contains "$(reason "$cmd")" "propre passage"
+  rm -rf "$d"
+}
+
+# Session lancée par une autre session : aucun message tapé, le passage de l'agent n'est pas dans le transcript.
+test_humanizer_passage_without_typed_prompt() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md" "$d/g.md"
+  transcript "$(t_meta)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "aucun passage"
+  assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "aucun passage, publication sans fichier"
+  run_skill_on "$d/f.md"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "silence" "fichier passé"
+  assert_eq "$(decision "gh pr create --body-file $d/g.md")" "deny" "autre fichier"
+  assert_contains "$(reason "gh pr create --body-file $d/g.md")" "propre passage"
+  transcript "$(t_meta)" "$(t_prompt a)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "message tapé sans horodatage"
+  transcript "$(t_meta)" "$(t_queued_at 2099-01-01T00:00:00.000Z)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "deny" "message tapé pendant un tour, après le passage"
+  transcript "$(t_meta)" "$(t_queued_at 2099-01-01T00:00:00.000Z peer)"
+  assert_eq "$(decision "gh pr create --body-file $d/f.md")" "silence" "message d'une autre session"
   rm -rf "$d"
 }
 

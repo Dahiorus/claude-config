@@ -44,7 +44,8 @@ Nouveau fichier `global/agents/humanizer-writer.md` (lié dans `~/.claude/agents
   rester tel quel : gitmoji, préfixe de gravité, citations `> …`, code, identifiants, et la structure du fichier
   (clés JSON des remarques de `review.md`, bloc ` ```suggestion `, `review.md` l. 90-91). L'agent appelle
   `humanizer:humanizer` en mode fichier, réécrit le fichier en place, et répond en une ligne :
-  `Réécrit : <fichier>` ou `Non réécrit : <fichier> — <cause>`.
+  `Réécrit : <fichier>`, `Inchangé : <fichier> — relu, rien à corriger` (pas de repli) ou
+  `Non réécrit : <fichier> — <cause>` (échec).
 - Plusieurs textes d'une même étape (remarques d'une relecture, réponses de `comments`) vont dans un seul fichier,
   un seul appel : le skill ne se charge qu'une fois.
 
