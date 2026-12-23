@@ -18,6 +18,7 @@ L'invocation vaut demande de réécrire l'historique et de le pousser.
      Chaque commit doit compiler : compiler les intermédiaires (`git rebase --exec '<build>' origin/<base>`).
 2. Arbre final identique à celui du SHA de départ (`git diff <sha>` vide), puis vérification du projet sur le dernier
    commit. Rouge → ne pas pousser, rapporter.
-3. Approbations existantes (`approvals`, `SKILL.md`) → prévenir qu'un push forcé peut les invalider, puis
+3. Approbations existantes (première requête d'`approvals`, `SKILL.md`, sans `pr-risk`) → prévenir qu'un push forcé
+   peut les invalider, puis
    `git push --force-with-lease=<headRefName>:<SHA distant noté> origin <headRefName>`, jamais `--force` seul.
 4. Rapport : découpage en commits (SHA et sujet), résultat de la vérification.
