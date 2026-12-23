@@ -400,6 +400,40 @@ run_skill_on() {
     | .tool_input.args = \"$*\"" >/dev/null
 }
 
+# shellcheck disable=SC2016
+test_humanizer_reads_path_in_command_substitution() {
+  local d
+  d="$(nospace_dir)"
+  touch "$d/f.md" "$d/g.md"
+  transcript "$(t_prompt_at 2000-01-01T00:00:00.000Z a)"
+  run_skill_on "$d/f.md"
+  local form cmd
+  for form in 'u="$(gh issue create --title x --body-file %s)"' 'u=$(gh issue create --title x --body-file %s)' \
+    'u="$(gh issue create --title x --body-file "%s")"' 'u="$(gh issue create --title x --body-file=%s)"' \
+    'u="$(gh api repos/o/r/issues/1/comments -F body=@%s)"' 'echo "$(echo $(gh pr comment 1 --body-file %s))"'; do
+    # shellcheck disable=SC2059
+    printf -v cmd "$form" "$d/f.md"
+    assert_eq "$(decision "$cmd")" "silence" "fichier passé : $form"
+    # shellcheck disable=SC2059
+    printf -v cmd "$form" "$d/g.md"
+    assert_eq "$(decision "$cmd")" "deny" "fichier non passé : $form"
+  done
+  assert_eq "$(decision 'u="$(gh pr comment 1 --body-file -)"')" "deny" "entrée standard dans \$(…)"
+  assert_eq "$(decision 'bash -c "gh pr comment 1 --body-file -"')" "deny" "entrée standard dans bash -c"
+  assert_eq "$(decision 'u="$(gh pr create --title "x" --body "texte")"')" "deny" "corps écrit dans \"\$(…)\""
+  assert_eq "$(decision 'u="$(gh pr comment 1 -b "texte")"')" "deny" "-b dans \"\$(…)\""
+  assert_eq "$(decision "gh pr create --title \"\$(cat t)\" --body-file $d/f.md")" "silence" "titre en \"\$(…)\""
+  assert_contains "$(reason "gh pr comment 1 --body-file '$d/f.md)'")" "$d/f.md)"
+  rm -rf "$d"
+}
+
+# shellcheck disable=SC2016
+test_humanizer_api_path_last_in_command_substitution() {
+  transcript "$(t_prompt a)"
+  assert_eq "$(decision 'u=$(gh api -X POST -F body=@/tmp/g.md repos/o/r/issues/1/comments)')" "deny" "commentaire"
+  assert_eq "$(decision 'u=$(gh api -X PUT repos/o/r/pulls/1/merge)')" "deny" "merge"
+}
+
 test_humanizer_file_needs_its_passage() {
   local d
   d="$(nospace_dir)"
