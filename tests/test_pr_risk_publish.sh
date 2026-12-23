@@ -201,3 +201,19 @@ test_approvals_target_reads_author_marker_only() {
   assert_eq "$(approvals_target '{"headRefOid":"def","author":{"login":"a"},
     "comments":[{"author":{"login":"a"},"body":'"$zero"'}]}')" "2 ancienne-tête" "verdict 0 périmé : 2"
 }
+
+# approvals publie un commentaire : sur sa propre PR hors draft seulement, et jamais depuis rebase ou squash.
+test_approvals_runs_pr_risk_on_own_pr_only() {
+  local d="$REPO_SRC/global/skills/pr" t f
+  t="$(tr -s ' \n' ' ' < "$d/SKILL.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$t" 'sur sa propre PR ouverte, hors draft (`author.login` = `gh api user --jq .login`) → skill `pr-risk`'
+  # shellcheck disable=SC2016
+  assert_contains "$t" 'rien si `gh` échoue : le dire, sans rien lancer.'
+  assert_contains "$t" 'puis seconde requête rejouée une fois ;'
+  assert_contains "$t" "toujours l'un des deux → 2, avec l'erreur. Autre PR ou draft → le dire, 2."
+  for f in rebase squash; do
+    # shellcheck disable=SC2016
+    assert_contains "$(tr -s ' \n' ' ' < "$d/$f.md")" 'première requête d'"'"'`approvals`, `SKILL.md`, sans `pr-risk`'
+  done
+}

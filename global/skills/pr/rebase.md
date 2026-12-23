@@ -24,7 +24,8 @@ L'invocation vaut demande de réécrire la branche et de la pousser.
    Intention ambiguë → montrer le conflit et attendre la décision (rebase laissé en cours).
    Le brief de l'agent donne la base (`origin/<base>`).
 4. Vérification du projet dans l'arbre de la PR. Rouge → ne pas pousser, rapporter, laisser l'arbre en l'état.
-5. Approbations existantes (`approvals`, `SKILL.md`) → prévenir qu'un push forcé peut les invalider, puis pousser :
+5. Approbations existantes (première requête d'`approvals`, `SKILL.md`, sans `pr-risk`) → prévenir qu'un push forcé
+   peut les invalider, puis pousser :
    `git push --force-with-lease=<headRefName>:<SHA distant noté> origin <headRefName> # humanizer: sans objet`
    (aucun texte publié : sans le marqueur, le hook `humanizer-hook.sh` refuse ce push forcé), jamais `--force` seul.
    Commits réunis à l'étape 3 : leur message est un texte publié, pousser sans le marqueur.

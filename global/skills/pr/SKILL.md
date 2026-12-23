@@ -31,9 +31,8 @@ qui demandent du jugement (tri des reliquats, découpage d'une PR volumineuse, c
 plus de 3 retours de `comments`) passent par un agent (modèle `sonnet` passé explicitement ; `opus` pour les
 conflits de rebase et le découpage au squash), qui rend sa décision : la session l'applique. Agents nommés de
 `~/.claude/agents` (sauf agent du projet de même nom, qui prime) : `pr-reviewer` (`review`), `feedback-triager`
-(`comments`, reliquats de `merge`),
-`recette-runner` (`recette`, scénarios rejoués après `merge`), `rebase-resolver` (`rebase`), `lessons-extractor`
-(leçons de `merge`) ; `general-purpose` pour les autres.
+(`comments`, reliquats de `merge`), `recette-runner` (`recette`, scénarios rejoués après `merge`), `rebase-resolver`
+(`rebase`), `lessons-extractor` (leçons de `merge`) ; `general-purpose` pour les autres.
 
 ## Dossier de suivi
 
@@ -48,9 +47,8 @@ existant pour ce sujet, daté (`2026-11-08-x`) ou non, se réutilise ; on n'en c
 - `recette.md` : chaque recette, datée : environnement, scénarios et résultat, correctifs (SHA), ce qui reste ;
 - `ponytail-review.md`, `opus-review.md` : rapport complet de chaque review (`feature` étape 7, `bugfix` étape 8) ;
   `code-review.md`, `security-review.md`, `frontend-review.md`, `impeccable-review.md` pour les angles ajoutés
-  (`feature`, « Dosage des reviews ») ;
-  `convergence-N.md` : sortie du tour N de convergence (`feature` étape 5b). Écrits par le contrôleur à partir de
-  la réponse de l'agent, dont le brief interdit d'écrire dans le dossier de suivi ;
+  (`feature`, « Dosage des reviews ») ; `convergence-N.md` : sortie du tour N de convergence (`feature` étape 5b).
+  Écrits par le contrôleur à partir de la réponse de l'agent, dont le brief interdit d'écrire dans le dossier de suivi ;
 - `lecons.md` : une ligne `- <date> (<action>) [<étiquette>] : <friction ou découverte>` par friction (correction de
   l'utilisateur, commande refusée, piège, consigne oubliée) ou découverte (savoir acquis en route qui aurait fait
   gagner du temps : par exemple commande trouvée, manière de tester qui a marché, convention du code suivie,
@@ -78,7 +76,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   list          liste les PR du dépôt (sans n°) : open par défaut, closed, à relire
   worktrees     retire les worktrees oubliés de tous les dépôts (sans n°)
   view          affiche la PR
-  approvals     compte les approbations (objectif : relectures de `pr-risk`, au moins 1 ; 2 sans lui)
+  approvals     compte les approbations (objectif : `pr-risk`, lancé sur ta PR si absent ou périmé ; au moins 1)
   switch        extrait la branche ici ; arbre pas propre → propose son worktree
   test          lance la vérification du projet dans l'arbre de la PR
   push          pousse les commits tels quels, crée la PR ou met à jour sa description ;
@@ -104,7 +102,7 @@ Exemples : /pr list · /pr list closed · /pr list à relire · /pr worktrees ·
 
 ## Résoudre la PR
 
-`gh pr view <n°|branche> --json number,headRefName,headRefOid,isCrossRepository,state`. Introuvable → le dire et
+`gh pr view <n°|branche> --json number,headRefName,headRefOid,isCrossRepository,state,isDraft`. Introuvable → le dire et
 s'arrêter (PR d'un autre dépôt : lancer `/pr` depuis ce projet). Ne visent pas de PR : `/pr list`,
 `/pr worktrees`, `/pr main switch`, et `push` sur une branche qui n'a pas encore de PR (`/pr push` sans référence
 vise la branche courante, `main` comprise : voir `push.md`).
@@ -133,8 +131,10 @@ vise la branche courante, `main` comprise : voir `push.md`).
     | [.comments[] | select(.author.login == $a) | .body | select(startswith("<!-- pr-risk -->"))] | first // "" | [capture("<!-- pr-risk-humains: (?<n>[0-2]) -->").n] as $n
     | if $n == [] then "absent" elif contains($t) then "\([($n[0] | tonumber), 1] | max) tête" else "2 ancienne-tête" end'
   ```
-  Objectif (seconde requête) : `pr-risk-humains` du 1er commentaire `pr-risk` de l'auteur, que tient `publish.sh`, au
-  moins 1 ; 2 si `absent` ; rien si `gh` échoue : le dire ; `ancienne-tête` → le dire, proposer de relancer `pr-risk`.
+  Objectif (seconde requête) : `pr-risk-humains` du 1er commentaire `pr-risk` de l'auteur, au moins 1 ; 2 si `absent` ;
+  rien si `gh` échoue : le dire, sans rien lancer. `absent` ou `ancienne-tête` sur sa propre PR ouverte, hors draft
+  (`author.login` = `gh api user --jq .login`) → skill `pr-risk` invoqué par la session (brief : `push.md`), attendu,
+  puis seconde requête rejouée une fois ; toujours l'un des deux → 2, avec l'erreur. Autre PR ou draft → le dire, 2.
   Rapport : `1/1 (alice) → prête pour la QA`, `1/2 (alice) — il en manque 1` ; signaler les `CHANGES_REQUESTED` actifs.
 - **`update-desc`** — l'invocation vaut demande de réécrire la description. Sources : le dossier de suivi
   (`recette.md`, `final-review.md`), puis les commits de la PR que la description ne reflète pas encore
