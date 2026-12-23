@@ -8,12 +8,25 @@ L'invocation vaut demande de réécrire la branche et de la pousser.
    par squash ou rebase, ou base mergée puis PR repointée sur `main`) : `git rebase --onto origin/<base> <plus
    récent d'entre eux>`, sinon ils sont rejoués en double ; `git merge-base --fork-point origin/<base> HEAD` le
    donne quand la base est réécrite. Sinon `git rebase origin/<base>`.
-3. Conflits : l'agent `rebase-resolver` (modèle `opus` passé explicitement) lit les deux versions et propose, fichier par fichier, la résolution qui garde
-   l'intention de chacune ; jamais `--ours`/`--theirs` en bloc. Intention ambiguë → montrer le conflit et attendre la décision (rebase laissé en cours).
+3. Conflit sur un fichier que d'autres commits à rejouer touchent (`git log --oneline REBASE_HEAD..ORIG_HEAD --
+   <fichier>` non vide) : il peut y revenir. PR qui finit en un seul commit (taille normale, étape 1 de
+   `squash.md`) → avant de lancer l'agent, noter `git rev-parse HEAD` (il porte les résolutions déjà faites),
+   `git rebase --abort`, `git reset --soft` sur le point de départ de la PR
+   (`--onto` à l'étape 2 : le plus récent des commits qui ne sont pas de la PR, jamais `origin/<base>` ; sinon
+   `git merge-base HEAD origin/<base>`), un commit au message de `squash.md` (passage humanizer compris), puis
+   l'étape 2 de nouveau : un seul arrêt, où reprendre ces résolutions (`git show <HEAD noté>:<fichier>`).
+   Rebase abandonné ensuite : `git rebase --abort`, puis `git reset --hard <SHA local de l'étape 1>` (`--abort` seul
+   laisse le commit réuni) ; refusé en mode auto → donner la commande à lancer avec `!`.
+   PR volumineuse → garder ses commits, l'agent à chaque arrêt.
+   Conflits : l'agent `rebase-resolver` (modèle `opus` passé explicitement) lit les deux versions et propose, fichier
+   par fichier, la résolution qui garde l'intention de chacune ; jamais `--ours`/`--theirs` en bloc.
+   Intention ambiguë → montrer le conflit et attendre la décision (rebase laissé en cours).
    Le brief de l'agent donne la base (`origin/<base>`).
 4. Vérification du projet dans l'arbre de la PR. Rouge → ne pas pousser, rapporter, laisser l'arbre en l'état.
 5. Approbations existantes (`approvals`, `SKILL.md`) → prévenir qu'un push forcé peut les invalider, puis pousser :
    `git push --force-with-lease=<headRefName>:<SHA distant noté> origin <headRefName> # humanizer: sans objet`
    (aucun texte publié : sans le marqueur, le hook `humanizer-hook.sh` refuse ce push forcé), jamais `--force` seul.
-6. Leçons dans `lecons.md`. Rapport : commits rejoués, fichiers en conflit et résolution choisie, résultat des tests,
-   nouveau SHA.
+   Commits réunis à l'étape 3 : leur message est un texte publié, pousser sans le marqueur.
+   Push refusé parce que l'utilisateur a écrit depuis le passage humanizer : repasser le message, amender, repousser.
+6. Leçons dans `lecons.md`. Rapport : commits rejoués (ou réunis en un, étape 3), fichiers en conflit et résolution
+   choisie, résultat des tests, nouveau SHA.
