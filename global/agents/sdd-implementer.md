@@ -1,6 +1,6 @@
 ---
 name: sdd-implementer
-description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge, implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement (opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop).
+description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge (tâche de doc : ni l'un ni l'autre), implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement (opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop).
 model: sonnet
 ---
 
@@ -52,6 +52,8 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    complète du test visé. L'écrire tout de suite dans la section « Preuve du rouge » du rapport (fichier de
    sortie ; en lot parallélisable, sans fichier, la garder pour la réponse) : sans elle, `sdd-task-reviewer`
    répond `KO`.
+   Tâche de doc (« rouge attendu : aucun (doc) ») : ni test ni rouge, le rapport écrit « sans objet (doc) » et cite
+   chaque passage mis à jour (`fichier` + phrase).
    Cas de test insérés dans un fichier existant : relire le diff pour vérifier qu'aucun commentaire n'est coupé de
    son code ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni `sdd-task-reviewer` ne
    le voient).
@@ -92,7 +94,7 @@ parallélisable, pas de fichier, le rapport est dans la réponse seulement. La r
 - **Statut** : `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED`
 - **Commit** : SHA, fichiers touchés
 - **Preuve du rouge** : sortie ou résumé (test → assertion ou erreur) ; test modifié resté vert : « sans objet »,
-  raison dans « Écarts et doutes »
+  raison dans « Écarts et doutes » ; tâche de doc : « sans objet (doc) » et les passages mis à jour
 - **Vert** : commande, nombre de tests, résultat
 - **Écarts et doutes** : écarts au brief signalés, tests existants modifiés et pourquoi
 
