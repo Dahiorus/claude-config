@@ -2,7 +2,7 @@
 name: todo
 description: Use when the user invokes /todo, or asks to show, list, update, clean up or add to the project's « reste à faire » (reste-à-faire, TODO, reliquats, features restantes), or to check which leftovers recent commits or merged PRs have fixed.
 model: sonnet
-argument-hint: "[show|sync [depuis <date|sha>]|add <texte>|done <n°…>]"
+argument-hint: "[show|sync [depuis <date|sha>]|add <texte>|done <n°…|« titre »>]"
 ---
 
 # Todo
@@ -68,7 +68,10 @@ ligne faite, numérotation, sections, date « Mis à jour le ». Sans convention
   lignes voisines, avec le numéro suivant.
   Point tiré de la mémoire ou d'une autre session : le confronter au code, aux skills et aux agents avant de
   l'écrire (déjà couvert ? une cible ? description exacte ?). La mémoire peut porter l'erreur.
-- **`done <n°…>`** — rayer ou retirer ces points, avec la PR si elle est connue.
+- **`done <n°…|« titre »>`** — rayer ou retirer ces points, avec la PR si elle est connue. Un point sans numéro se
+  désigne par son titre. Un numéro peut se répéter d'une section à l'autre : la section nommée fait foi. Titre donné
+  avec le numéro → vérifier qu'il correspond. Point introuvable, ambigu ou titre différent → le dire et
+  ne pas rayer ce point ; les autres points de la demande sont traités.
 
 ## Après une modification
 
