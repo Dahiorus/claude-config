@@ -10,7 +10,8 @@ L'invocation vaut demande de réécrire la branche et de la pousser.
    donne quand la base est réécrite. Sinon `git rebase origin/<base>`.
 3. Conflit sur un fichier que d'autres commits à rejouer touchent (`git log --oneline REBASE_HEAD..ORIG_HEAD --
    <fichier>` non vide) : il peut y revenir. PR qui finit en un seul commit (taille normale, étape 1 de
-   `squash.md`) → avant de lancer l'agent, noter `git rev-parse HEAD` (il porte les résolutions déjà faites),
+   `squash.md`) → avant de lancer l'agent, noter `git -C <arbre> rev-parse HEAD` (`<arbre>` : l'arbre de la PR ; il
+   porte les résolutions déjà faites),
    `git rebase --abort`, `git reset --soft` sur le point de départ de la PR
    (`--onto` à l'étape 2 : le plus récent des commits qui ne sont pas de la PR, jamais `origin/<base>` ; sinon
    `git merge-base HEAD origin/<base>`), un commit au message de `squash.md` (passage humanizer compris), puis

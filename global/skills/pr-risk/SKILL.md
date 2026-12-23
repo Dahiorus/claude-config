@@ -12,8 +12,9 @@ agent: general-purpose
 dans `amont/harnais/pr-risk/SKILL.md`. Mise à jour amont, dans claude-config et sur demande (jamais pendant une
 évaluation) : `bash bin/pr-risk-reprise`, puis résoudre les conflits en gardant les ajouts locaux.
 Ajouts locaux : compte gh du profil (§ 1) ; vérification de chaque danger (§ 5) ; `rm -f` avant d'écrire le
-commentaire (§ 7) ; marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français, publié par
-`publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire, la signature ni la demande de relecteurs). -->
+commentaire (§ 7) ; marqueur `pr-risk-humains` lu par `/pr approvals` (§ 7) ; commentaire en français, publié et
+signé (profil vidal) par `publish.sh` (§ 7, pas les scripts `gh-pr-*.mjs`, le glossaire ni la demande de
+relecteurs). -->
 
 This skill runs in a forked subagent, so the diffs it reads stay out of the
 caller's conversation. You see nothing of that conversation: the target is
@@ -262,10 +263,10 @@ graph LR
 
 Post without asking. Edit the existing comment, never add a second one: auto mode
 refuses to delete a duplicate. Publish with this script, alone in its Bash call: it checks the session token, finds
-your existing comment and edits it, or posts a new one. Never write the `gh` calls yourself: the humanizer hook refuses
-them.
+your existing comment and edits it, or posts a new one. It also adds the GitHub signature in the vidal
+profile: never write it in the file. Never write the `gh` calls yourself: the humanizer hook refuses them.
 
 ```bash
 bash ~/.claude/skills/pr-risk/publish.sh <N> <owner>/<repo> "<literal absolute path of the file>"
 ```
-Print the comment URL.
+Print the comment URL. If the script fails, print its error instead: nothing was published.
