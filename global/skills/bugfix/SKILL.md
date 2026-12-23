@@ -63,9 +63,13 @@ dans un worktree → session lancée depuis le worktree.
 Un agent `bug-worker` par cause (`~/.claude/agents`, sauf agent du projet de même nom, qui prime ; modèle `sonnet`
 passé explicitement), lancé avec `isolation: "worktree"` (il part de `main`, ce qui convient à `fix/<sujet>`). Claude
 Code refuse dans ce worktree toute commande dont il ne peut pas vérifier qu'elle y reste : son brief l'impose donc.
-Le brief demande aussi de copier `assets/vendor/` et `vendor/` dans le worktree avant de lancer les tests (git les
-ignore, et sans eux la suite est incomplète). Il cite aussi les tests déjà écrits qui figent le comportement voisin
-du bug (contrats d'autres PR), pour que le correctif ne les casse pas.
+Le brief donne aussi le chemin du dépôt principal et les dossiers et fichiers ignorés par git dont les tests ont besoin
+(dépendances installées, assets générés, `local.properties`), à copier dans le worktree avant de lancer les tests :
+sans eux la suite est incomplète. Le contrôleur les choisit dans
+`git ls-files -o -i --exclude-standard --directory`, lancé depuis le dépôt principal : l'agent ne peut pas y lancer
+git. Un environnement à chemins absolus (`.venv` Python) se réinstalle, le brief le dit au lieu de le citer.
+Le brief cite aussi les tests déjà écrits qui figent le comportement voisin du bug (contrats d'autres PR), pour que le
+correctif ne les casse pas.
 L'agent fait les étapes 1 à 7, sans le fetch de l'étape 2. Avant de répondre, il commite sur `fix/<sujet>` (commit
 `WIP`, refait à l'étape 9), sinon le worktree disparaît, et rend la branche, le SHA et son rapport. Le contrôleur
 fait la review (étape 8) sur `git diff origin/main...fix/<sujet>`, puis la livraison (étape 9).

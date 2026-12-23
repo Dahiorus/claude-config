@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-22.
+Mis à jour le 2026-12-23.
 
 ## Features
 
@@ -148,10 +148,11 @@ Mis à jour le 2026-12-22.
     refus du `"$F"` par la garde de harnais devrait avoir disparu avec `publish.sh`, qui ne laisse aucun `gh` dans
     l'appel : à confirmer au premier `pr-risk` d'une session en profil vidal, une garde qui refuserait l'appel
     bloquerait `pr-risk` dans ces projets ; pertinence moyenne, merge de #243)
-14. **Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle »,
+14. ~~**Chemins `assets/vendor/` et `vendor/` du brief de `bug-worker`** (`bugfix`, « Plusieurs bugs en parallèle »,
     `agents/bug-worker.md` et `agents/sdd-implementer.md`) : repris tels quels d'un autre projet. À généraliser en
     « dossiers ignorés par git dont les tests ont besoin », et à vérifier que la copie depuis le dépôt principal
-    n'est pas refusée dans le worktree. (reliquat de cette PR)
+    n'est pas refusée dans le worktree. (reliquat de cette PR)~~ Fait : le contrôleur cite les dossiers dans le brief ;
+    `cp -a` est accepté dans le worktree isolé, `git -C <dépôt principal>` y est refusé.
 15. **Règle `pr-risk` de `feature` (« Dosage des reviews »), reçue d'un autre projet par `/notify`** : appliquée telle
     quelle, avec trois écarts à la grille. ~~Vocabulaire d'un projet PHP/SQL (« docblock », « alias », « schéma
     SQL ») à généraliser~~ : c'est celui de `pr-reviewer`, `sdd-final-reviewer` et `pr/review.md`, gardé ; « le dire

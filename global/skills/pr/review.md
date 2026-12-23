@@ -167,7 +167,9 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
      comme à l'étape 2.
    - **Réserves** : points ouverts « toujours là » ou « non vérifiable ici » qui retiennent l'approbation, de soi ou
      d'un autre relecteur. Agent en échec : la session juge elle-même les points ouverts.
-4. Publier au plus une review, jamais `REQUEST_CHANGES`. Avant d'écrire le fichier de la review, la session lance
+4. Publier au plus une review, jamais `REQUEST_CHANGES`. Chaque publication de cette étape est précédée, dans un appel
+   Bash à part, de `bash ~/.claude/profile.sh require-token` : un `cd` annulé (hors des répertoires de travail) change
+   quand même le jeton ; en échec, ne rien publier. Avant d'écrire le fichier de la review, la session lance
    `bash ~/.claude/skills/pr/suggestions.sh <liste-3b.json> <headRefOid>` dans l'arbre de la PR (SHA absent de
    l'arbre : `git fetch origin pull/<n°>/head` d'abord) : le script retire la `suggestion` dont la plage ne tient pas
    et écrit `<path>:<line> : <raison>` sur stderr. Elle relit chaque `suggestion` gardée contre les lignes `startLine`
