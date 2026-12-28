@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Sessions Claude Code vivantes dont le projet correspond à la cible : « nom<TAB>projet<TAB>dossier » par ligne.
 # Le nom d'une session est un titre de conversation (« PR 354 fusion ») : le projet se lit dans son dossier.
-# Égalité du projet d'abord, sinon inclusion dans un sens ou dans l'autre, casse ignorée.
+# Égalité du projet d'abord, sinon inclusion dans un sens ou dans l'autre ; casse, tirets et soulignés ignorés.
 set -euo pipefail
 
 cible="${1:?usage : sessions.sh <projet>}"
 dir="${NOTIFY_SESSIONS_DIR:-$HOME/.claude/sessions}"
-cible="${cible,,}"
+cible="${cible,,}" cible="${cible//[-_]/}"
 egal=() inclus=() lus=0
 
 for f in "$dir"/*.json; do
@@ -21,7 +21,7 @@ for f in "$dir"/*.json; do
   parent="${racine%/*}"
   # Worktree frère : <projet>.worktrees/<nom>
   [[ "$parent" == *.worktrees ]] && projet="${parent##*/}" && projet="${projet%.worktrees}"
-  p="${projet,,}"
+  p="${projet,,}" p="${p//[-_]/}"
   [[ -n "$p" ]] || continue  # dossier « / » : un projet vide serait inclus dans toute cible
   ligne="$nom"$'\t'"$projet"$'\t'"$cwd"
   if [[ "$p" == "$cible" ]]; then egal+=("$ligne")
