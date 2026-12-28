@@ -121,10 +121,12 @@ changement de règle métier, de route, de contrat d'API, de schéma ou de tout 
 tâche de mise à jour de la doc du projet (AGENTS.md, README, glossaire…). Elle met à jour chaque passage que le
 changement rend obsolète, trouvé par le grep des termes retirés et par la relecture des passages qui décrivent le
 comportement changé (une phrase peut devenir fausse sans qu'aucun terme soit retiré), et cite ces passages
-(`fichier` + phrase). Elle ne s'ajoute pas au moment de la PR. Elle figure dans
-la table avec « — » à la place du §, sans être un défaut du plan, et ferme chaque story concernée (le socle, pour
-un changement dans les tâches communes) : la convergence (5b) la vérifie comme les autres lignes, le grep des termes
-retirés et la relecture de la doc contre le code tenant lieu de test. Elle
+(`fichier` + phrase). En PR multiples, la doc d'une PR ne décrit au présent que ce que cette PR et les précédentes
+livrent : une règle d'une story suivante va à la tâche de doc de sa PR. Exception : le glossaire, commité
+avec la spec (étape 1b), garde les termes et invariants de toutes les stories. La tâche de doc ne s'ajoute pas au
+moment de la PR. Elle figure dans la table avec « — » à la place du §, sans être un défaut du plan, et ferme chaque
+story concernée (le socle, pour un changement dans les tâches communes) : la convergence (5b) la vérifie comme les
+autres lignes, le grep des termes retirés et la relecture de la doc contre le code tenant lieu de test. Elle
 l'écrit : « rouge attendu : aucun (doc) », que le brief de l'implémenteur et celui du contrôle recopient.
 Tout grep de vérification (plan, implémentation, review : terme retiré ou renommé, mot de
 la colonne « À ne pas dire » du glossaire, lecteur d'un contrat, copie d'un doublon ou d'une règle) porte sur tout le dépôt (`git grep`), tests, scripts et docs compris, jamais sur une liste de
