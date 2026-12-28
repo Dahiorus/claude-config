@@ -33,11 +33,14 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    découpage mécanique (chaîne de `if`, extraction d'une fonction) : la proposer d'abord comme correctif dans la PR.
    Point que la liste « Ne pas signaler » de la grille exclut (longueur d'un fichier de test, par exemple) : relire
    cette liste avant, pas d'issue. Doublon d'abord (`gh issue list --state open --search "<mots-clés>"`) :
-   trouvé → le citer, pas de nouvelle issue. Montrer la liste (titre, label, origine) et attendre l'accord (« crée
-   tout », numéros) : une issue est visible de l'équipe. Puis `gh issue create --body-file <fichier>` par point :
-   titre court, corps en français (constat avec `fichier:ligne`, impact, piste, origine : PR et spec), label
-   `dette-technique` ou `hors-perimetre` (créé s'il manque : `gh label create <label>`), corps passé par l'agent
-   `humanizer-writer` après l'accord, juste avant la création. La ligne du reste à faire renvoie à `#n`.
+   trouvé → le citer, pas de nouvelle issue. Montrer la liste (titre, label, origine), chaque point offert aussi en
+   correctif dans la PR, et attendre l'accord (« crée tout », « crée 1, 3 », « corrige 2 ») : une issue est visible
+   de l'équipe. Point à corriger : un commit par point, sans issue, sa ligne retirée du reste à faire, son SHA dans
+   `final-review.md` à la place de « reste à faire », puis l'étape 1 rejouée (vérification au vert comprise).
+   Point à créer : `gh issue create --body-file <fichier>`, titre court, corps en français (constat avec
+   `fichier:ligne`, impact, piste, origine : PR et spec), label `dette-technique` ou
+   `hors-perimetre` (créé s'il manque : `gh label create <label>`), corps passé par l'agent `humanizer-writer` après
+   l'accord, juste avant la création. La ligne du reste à faire renvoie à `#n`.
 3. `git push` simple (`-u origin <branche>` la première fois). Depuis un worktree, le cwd remis à zéro est le dépôt
    principal sur main et le hook refuse : `git -C <arbre> push origin <branche>` (`-u` la première fois), branche
    écrite en clair, dans un appel à part du commit.
@@ -80,5 +83,6 @@ d'eux-mêmes, quel que soit le niveau de criticité (`pr-risk`), quand toutes ce
 
 Une condition manque → arrêt, rapport avec `/pr push` prêt à copier. Après un « corrige … », correctifs faits et plus
 aucun « à trancher » → le push part sans redemander. Issues proposées à l'étape 2 : arrêt et accord attendu, comme
-pour un `/pr push` tapé, puis reprise à l'étape 3. `/pr push draft` n'est jamais automatique.
+pour un `/pr push` tapé, correctifs choisis faits et vérifiés (étape 2), puis reprise à l'étape 3.
+`/pr push draft` n'est jamais automatique.
 

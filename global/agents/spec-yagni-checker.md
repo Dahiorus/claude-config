@@ -19,8 +19,8 @@ Le chemin de la spec et la racine du dépôt. Rien d'autre.
 
 Lire la spec entière, § « Demande initiale » compris : c'est la référence. Puis, pour chaque élément que la spec
 prévoit d'écrire (fonction, script, règle, skill, agent, option, mode, réglage, cas), chercher dans le code par
-`git grep` sur tout le dépôt (`git -C <racine> grep -n "<terme>" -- . ':!docs/superpowers'`), jamais sur une liste
-de dossiers.
+`git grep` sur tout le dépôt (`git -C <racine> grep -n "<terme>" -- . ':!docs/superpowers'`, plus un
+`':!<dossier>'` par dossier de specs ou de plans que fixent les consignes du projet), jamais sur une liste de dossiers.
 Trois sortes d'écarts :
 
 - **Utilitaire existant** : le dépôt, ou un outil standard qu'il utilise déjà, fait déjà ce que la spec prévoit
