@@ -18,6 +18,9 @@ test_livraison_auto_push_conditions() {
   assert_contains "$t" "\`/pr push draft\` n'est jamais automatique"
   assert_contains "$t" "Issues proposées à l'étape 2 : arrêt et accord attendu"
   assert_contains "$t" "puis reprise à l'étape 3"
+  # Un correctif choisi à l'étape 2 arrive après la vérification de l'étape 1 : elle se rejoue avant le push.
+  assert_contains "$t" "puis l'étape 1 rejouée (vérification au vert comprise)"
+  assert_contains "$t" "correctifs choisis faits et vérifiés (étape 2)"
   assert_contains "$t" "notée « à faire par l'utilisateur »"
   assert_contains "$t" "le lancement par \`feature\` ou \`bugfix\` aux conditions du § « Push automatique » aussi"
 }

@@ -54,8 +54,9 @@ La grille du projet, sinon `~/.claude/grille-qualite.md`, amendée par les
 conventions de l'`AGENTS.md` du projet. La lire avant de relire le code ; elle dit aussi ce qu'il ne faut pas
 signaler.
 
-- Tout grep de vérification porte sur tout le dépôt : `git grep -nw "<terme>" -- . ':!docs/superpowers'`, puis un
-  second grep sur la spec et le plan de la branche.
+- Tout grep de vérification porte sur tout le dépôt : `git grep -nw "<terme>" -- . ':!docs/superpowers'` (plus
+  un `':!<dossier>'` par dossier de specs ou de plans que fixent les consignes du projet), puis un second grep sur la
+  spec et le plan de la branche.
   Un terme retiré qui est une phrase se cherche par un fragment propre à l'ancienne, tenu sur une ligne
   (`git grep -nF`), pas par un préfixe que la nouvelle formulation garde.
 - Mots de la colonne « À ne pas dire » du glossaire (`docs/domaine.md` ou équivalent) : grep sur les lignes ajoutées

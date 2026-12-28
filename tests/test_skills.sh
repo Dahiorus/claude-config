@@ -110,6 +110,9 @@ test_triage_rates_relevance() {
   assert_contains "$tri" 'Elle se juge dans le contexte du projet'
   assert_contains "$tri" '« non vérifié » tient lieu de probabilité ; « quand ça arrive » dit le chemin supposé'
   assert_contains "$tri" 'sinon « non vérifié », classé comme **rare**, sauf'
+  assert_contains "$tri" "Un chemin n'est établi qu'avec le gabarit ou la fonction lus en entier"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$skill" 'dossier de specs que fixent les consignes du projet (à défaut `docs/superpowers/specs/`)'
   assert_contains "$tri" '- Reproduction : elle ne change pas la classe'
   assert_contains "$tri" 'Jamais non plus un point cosmétique qui viole une règle écrite du projet.'
   assert_contains "$tri" "ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet"
