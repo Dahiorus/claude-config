@@ -36,6 +36,13 @@ test_notify_egalite_avant_inclusion() {
   assert_eq "$(bash "$NOTIFY_SCRIPT" android | cut -f1)" "Écran"
 }
 
+test_notify_ignore_les_tirets_de_la_cible() {
+  notify_env
+  notify_session "$VIVANT1" "Web" "/home/u/IdeaProjects/monprojet"
+  notify_session "$VIVANT2" "Mobile" "/home/u/IdeaProjects/MonProjetMobile"
+  assert_eq "$(bash "$NOTIFY_SCRIPT" monprojet-mobile | cut -f1)" "Mobile"
+}
+
 test_notify_ignore_la_session_courante_et_les_morts() {
   notify_env
   notify_session "$VIVANT1" "Moi" "/home/u/IdeaProjects/claude-config"
