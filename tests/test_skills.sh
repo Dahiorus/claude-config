@@ -639,6 +639,9 @@ test_lecons_pr423_bugfix_et_signature() {
   assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'état gardé sur une clé, règles du texte'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/squash.md")" 'Un message que `final-review.md` note périmé'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/squash.md")" "après le rebase, pas celui d'avant)"
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/rebase.md")" \
+    "ou commit ajouté à l'étape 4 : leur message est un texte publié, pousser sans"
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'signé comme la review `COMMENT`, dans un appel Bash à part'
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'elle, dans un appel Bash à part de la publication'

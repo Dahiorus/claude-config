@@ -7,8 +7,10 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
 1. **Scénarios** — les retours de l'utilisateur, plus la recette prévue par la PR (description, plan commité sur la
    branche). Aucun des deux → déduire les scénarios de la description et du diff, les lister et attendre l'accord.
    Chaque attendu vient de la spec ou de la description ; les éléments qu'il cite (boutons, confirmations,
-   libellés) se lisent dans le code de l'écran concerné, jamais de mémoire. Spec, constat ou description qui renvoie
-   à une maquette ou une planche : un scénario par état qu'elle montre (repos, survol, focus, désactivé), attendu lu
+   libellés) se lisent dans le code de l'écran concerné, jamais de mémoire. Chaque attendu nomme l'écran où il s'observe
+   (page, onglet, étape) : sinon l'agent le cherche ailleurs et rapporte un faux écart.
+   Spec, constat ou description qui renvoie à une maquette ou une planche : un scénario par
+   état qu'elle montre (repos, survol, focus, désactivé), attendu lu
    sur la planche (couleur d'icône, bordures), chemin de la planche dans le brief.
    Pour chaque scénario, nommer les données qui le rendent jouable (objet, mode, volume) et les vérifier en base avant
    de le lancer ; données absentes → les créer ou marquer le scénario « non joué, données absentes », jamais conforme.
@@ -24,8 +26,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    Port déjà pris ou service injoignable : le diagnostiquer, ne pas recetter une autre instance.
 3. **Exécution** — dans l'agent `recette-runner` (modèle `haiku` passé explicitement), pour que snapshots et captures
    restent hors de la session. Un seul agent pour tous les scénarios, pas un par scénario en parallèle : ils partagent
-   le navigateur et l'application. Brief : URL de l'environnement, scénarios numérotés avec leur attendu, chemin de la
-   planche s'il y en a une, consigne ci-dessous. Chaque scénario étape par étape, avec observé et attendu.
+   le navigateur et l'application. Brief : URL de l'environnement, scénarios numérotés avec leur attendu et son écran,
+   chemin de la planche s'il y en a une, consigne ci-dessous. Chaque scénario étape par étape, avec observé et attendu.
    Interface web : un scénario = un seul appel `browser_run_code_unsafe` de Playwright qui enchaîne ses étapes et
    renvoie l'observé de chacune ; snapshot et capture seulement sur un écart, sauf scénario confronté à une maquette :
    capture de chaque état, comparée à la planche. L'agent ne corrige rien et rend un tableau scénario → conforme / non
