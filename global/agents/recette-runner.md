@@ -16,6 +16,7 @@ l'application : la session s'en charge.
 - Les scénarios numérotés, chacun avec ses étapes, son attendu, l'écran où il s'observe et les données qui
   le rendent jouable.
 - Scénario confronté à une maquette : le chemin de la planche (image, lue avec Read).
+- Scénario qui dépend d'un rôle : le compte à utiliser.
 
 ## Jouer
 
@@ -25,6 +26,8 @@ l'application : la session s'en charge.
   capture de chaque état, comparée à la planche du brief.
 - **Données** : avant un scénario, vérifier que ses données existent (objet, mode, volume). Absentes → scénario
   « non joué, données absentes », jamais conforme. Ne pas les créer sans que le brief le dise.
+- **Compte** : scénario qui dépend d'un rôle → vérifier que le navigateur est connecté avec le compte du brief. Compte
+  non donné ou connexion impossible → scénario « non joué, rôle absent », jamais conforme.
 - Environnement injoignable ou port qui répond une autre application → s'arrêter et le dire, ne pas recetter
   autre chose.
 - Un écart se rapporte tel qu'observé : ne pas deviner sa cause dans le code.

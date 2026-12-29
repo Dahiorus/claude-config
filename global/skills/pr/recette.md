@@ -14,6 +14,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    sur la planche (couleur d'icône, bordures), chemin de la planche dans le brief.
    Pour chaque scénario, nommer les données qui le rendent jouable (objet, mode, volume) et les vérifier en base avant
    de le lancer ; données absentes → les créer ou marquer le scénario « non joué, données absentes », jamais conforme.
+   Scénario qui dépend d'un rôle : donner dans le brief le compte qui le porte. Aucun compte →
+   « non joué, rôle absent » ; créer un compte ou accorder un droit demande l'accord de l'utilisateur.
    Skill ou agent modifié : un cas assez grand pour que l'agent ne lise pas tout, rejoué aussi avec la version de
    `main` ; même résultat → l'effet n'est pas démontré, l'écrire dans `recette.md`.
 2. **Environnement** — chercher dans la description de la PR un environnement de recette : lien d'un environnement
@@ -33,7 +35,10 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    capture de chaque état, comparée à la planche. L'agent ne corrige rien et rend un tableau scénario → conforme / non
    conforme, avec pour chaque écart l'observé, l'attendu et le chemin de la capture. Les rejeux de l'étape 4 passent par
    le même agent (`SendMessage`).
-4. **Correctifs** — les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario
+4. **Correctifs** — avant de tenir un écart de l'agent pour un défaut, relire soi-même ce qu'il dit vide ou absent
+   (élément dans la page, ligne en base), avec le compte et les données du scénario. Écart qui ne tient pas → faire
+   rejouer le scénario dans ces conditions, sans rien corriger.
+   Les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario
    déduit se trient comme dans `feature` (« Tri des retours ») : « à corriger » corrigés d'office, « à trancher »
    rapportés. Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Fichier de rendu dans un
    projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).

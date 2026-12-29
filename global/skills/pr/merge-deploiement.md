@@ -17,4 +17,4 @@ Si un push sur main déploie : suivre le run (`gh run watch`, run trouvé par
 `gh run list --branch main --commit <sha>`, jamais filtré sur un nom de workflow accentué) jusqu'au succès ou à
 l'échec, et le rapporter ; succès → rejouer un ou deux scénarios de recette sur l'environnement déployé (agent
 `recette-runner`, modèle `haiku` passé explicitement, comme l'action `recette` du skill `pr`, `recette.md`). Écart
-→ le rapporter, sans revenir en arrière seul.
+→ le relire soi-même (étape 4 de `recette.md`), puis le rapporter s'il tient, sans revenir en arrière seul.

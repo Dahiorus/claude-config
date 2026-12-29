@@ -384,6 +384,9 @@ test_agents_model_and_effort() {
   # shellcheck disable=SC2016 # idem
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/merge-deploiement.md")" \
     '`recette-runner`, modèle `haiku` passé explicitement'
+  assert_contains "$(cat "$REPO_SRC/global/skills/pr/recette.md")" \
+    '« non joué, rôle absent » ; créer un compte ou accorder un droit demande l'"'"'accord'
+  assert_contains "$(cat "$REPO_SRC/global/agents/recette-runner.md")" 'scénario « non joué, rôle absent », jamais conforme'
 }
 
 # Les reviews de fin de développement prennent leur effort dans le frontmatter et pr-reviewer n'en reçoit aucun ; seul
