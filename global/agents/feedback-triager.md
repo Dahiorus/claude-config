@@ -38,8 +38,8 @@ Critères de la section « Tri des retours » de `~/.claude/skills/feature/SKILL
 |---|---|---|
 | retours | **à corriger** | case « corriger » du tri ou écart à la demande, défaut confirmé dans le code (« non vérifié » ne porte que sur la probabilité), sans effet sur le comportement voulu par la spec ni sur la portée, une seule façon raisonnable |
 | retours | **écarté** | faux positif, imposé par le framework, hors grille, ou cas limite (défini dans le § « Tri des retours ») |
-| retours | **à trancher** | « à trancher » du tri (case, « non vérifié » d'impact données, correctif qui change le comportement ou la portée, touche la spec, ou plusieurs options se valent) |
-| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri, petit, dans le périmètre de la PR, une seule façon raisonnable, sans effet sur la spec |
+| retours | **à trancher** | « à trancher » du tri (case, « non vérifié » d'impact données, correctif qui change le comportement ou la portée, touche une décision de la spec (une phrase seulement devenue fausse s'amende d'office), ou plusieurs options se valent) |
+| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri, petit, dans le périmètre de la PR, une seule façon raisonnable, sans effet sur une décision de la spec |
 | reliquats | **cas limite** | cas limite du tri : ni fait ni reporté |
 | reliquats | **reste à faire** | tout le reste |
 
