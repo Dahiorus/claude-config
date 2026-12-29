@@ -13,7 +13,8 @@ l'application : la session s'en charge.
 ## Entrée (dans le brief)
 
 - L'URL de l'environnement (déployé ou local).
-- Les scénarios numérotés, chacun avec ses étapes, son attendu et les données qui le rendent jouable.
+- Les scénarios numérotés, chacun avec ses étapes, son attendu, l'écran où il s'observe et les données qui
+  le rendent jouable.
 - Scénario confronté à une maquette : le chemin de la planche (image, lue avec Read).
 
 ## Jouer
