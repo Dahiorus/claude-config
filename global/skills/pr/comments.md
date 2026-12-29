@@ -51,7 +51,7 @@ L'invocation vaut demande de corriger, pousser et répondre.
      l'action `recette` (`recette.md` du skill `pr`)). Fichier de rendu dans un projet qui a `PRODUCT.md`,
      `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).
    - « écarté » (faux ou hors règle du projet) → raison, qui relit d'abord la source qu'elle invoque (issue, schéma,
-     `origin/main`, avis de `pr-risk` ; `gh issue view <n>`, `git show origin/main:<fichier>`,
+     `origin/<base>`, avis de `pr-risk` ; `gh issue view <n>`, `git show origin/<base>:<fichier>`,
      `gh pr view <n°> --comments` pour le commentaire `<!-- pr-risk -->`) et cite ce qu'elle y a lu. Un retour de
      faible pertinence (cas limite du tri de `feature`), sur sa propre PR comme sur celle d'un autre,
      est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;

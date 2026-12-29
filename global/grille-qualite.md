@@ -2,7 +2,8 @@
 
 Lue au plan, à l'implémentation et en review (`feature`, `bugfix`, `pr`), faute de grille du projet.
 
-But : du code qu'un humain relit sans effort. Entrée de la review : `git diff main...HEAD` et les fichiers qu'il
+But : du code qu'un humain relit sans effort. Entrée de la review : `git diff origin/<base>...HEAD`
+(`<base>` : celle de la PR, la branche principale du dépôt sans PR) et les fichiers qu'il
 touche. Grille du projet (WORKFLOW.md, ou un AGENTS.md qui en tient une complète) si elle existe, sinon celle-ci,
 adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (mapper champ à champ toléré au-delà de
 20 lignes, par exemple) :
@@ -34,7 +35,8 @@ adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (
      paramètre, méthode, test, aide de test) ne reprend un mot de la colonne « À ne pas dire » du glossaire du projet,
      ni le terme du
      glossaire d'une autre notion (`$value` qui porte une notation) ; vérifié par grep de chaque mot de la colonne
-     sur les lignes ajoutées (`git diff main...HEAD -U0 | grep '^+'`), chaque occurrence jugée à son sens (« série »
+     sur les lignes ajoutées (`git diff origin/<base>...HEAD -U0 | grep '^+'`), chaque occurrence jugée
+     à son sens (« série »
      pour une volée), jamais à la lecture ;
   7. fonction ≤ 20 lignes (composant d'interface ≤ 40), fichier ≤ 200 lignes (fichier de test ou de fixtures : pas
      de seuil de taille, découpé seulement s'il mêle plusieurs rôles) ; un fichier déjà au-delà avant la
@@ -57,7 +59,7 @@ adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (
   Un seuil de taille promis au plan (« fichiers sous 200 lignes ») s'établit sur la somme des lignes réellement
   déplacées, commentaires de documentation, imports et annotations compris, mesurée avant de fixer le découpage.
   Une affirmation sur le comportement actuel du code (plan, Review Focus, brief) se vérifie dans
-  `git show origin/main:<fichier>`, pas de mémoire (une garde mal lue avait fait écrire un écart inexistant).
+  `git show origin/<base>:<fichier>`, pas de mémoire (une garde mal lue avait fait écrire un écart inexistant).
   Un chiffre mesuré (lignes d'un fichier, nombre de tests) cité dans la spec ou la PR se remesure après le dernier
   correctif. Un extrait que le plan recopie de la spec (ligne d'état, table, liste ordonnée, message) lui est
   identique, ordre compris : relu contre la spec, pas seulement contre le code ; un code conforme au plan mais pas à

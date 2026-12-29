@@ -646,3 +646,34 @@ test_lecons_pr423_bugfix_et_signature() {
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'signé comme la review `COMMENT`, dans un appel Bash à part'
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'elle, dans un appel Bash à part de la publication'
 }
+
+# Un main local en retard ferait relire les commits d'autres PR.
+test_review_range_reads_remote_base() {
+  local hits
+  hits="$(cd "$REPO_SRC" && grep -rnE '(^|[^/[:alnum:]_-])(main|<base>)\.\.\.?HEAD' global || true)"
+  assert_eq "$hits" "" "plage de review sur le main local"
+}
+
+# Formulations tenues pour sûres au merge : CI attendue hors du délai Bash, build sans tube, marqueur du merge.
+test_merge_waits_ci_in_background_and_names_marker() {
+  local f
+  for f in pr/merge.md pr/merge-deploiement.md release/SKILL.md; do
+    assert_contains "$(cat "$REPO_SRC/global/skills/$f")" 'run_in_background' "$f"
+  done
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  {
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" 'relancer avec le marqueur `# humanizer: déjà relu`'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" 'code 0 → merger, sinon rapporter sans merger'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" '`pull_request_target` ou un `push` sur la branche de la PR'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" 'un déploiement sur push main seul n'"'"'en est pas'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" 'Toujours aucun check, ou un autre `headRefOid`, après ~2 min'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" '`gh pr merge <n°> --rebase --match-head-commit <SHA>`'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge.md")" 'attendre la CI du nouveau SHA avant de relancer'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge-deploiement.md")" 'toujours rien après ~2 min → le rapporter'
+    assert_contains "$(cat "$PR_SKILL_DIR/squash.md")" '`git rebase --abort`, corriger le découpage'
+    assert_contains "$(cat "$PR_SKILL_DIR/push.md")" 'ou `master` sur un dépôt pas encore migré'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge-deploiement.md")" '`gh run watch <id> --exit-status`'
+    assert_contains "$(cat "$PR_SKILL_DIR/merge-pile.md")" 'dont la règle du refus par la garde humanizer vaut aussi ici'
+    assert_contains "$(cat "$PR_SKILL_DIR/squash.md")" 'sans tube dans `<build>`'
+  }
+}

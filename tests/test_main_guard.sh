@@ -253,3 +253,61 @@ test_guard_allows_skill_pushes() {
   done < <(grep -rhoE '`git push[^`]*`' "$REPO/global/skills" "$REPO/global/agents")
   (( n >= 5 )) || fail "seulement $n git push trouvés dans les skills"
 }
+
+# rtk relance la commande reçue : proxy telle quelle, err, summary, test et run par sh -c des mots réunis.
+test_guard_judges_command_relaunched_by_rtk() {
+  make_repo
+  local sub
+  for sub in proxy err summary test run; do
+    assert_eq "$(guard "rtk $sub git push origin main")" deny "rtk $sub"
+    assert_eq "$(guard "rtk $sub 'git push origin main'")" deny "rtk $sub, un seul mot"
+    assert_eq "$(guard "rtk --ultra-compact $sub --skip-env git push origin main")" deny "rtk $sub et options"
+    assert_eq "$(guard "rtk $sub git push origin feat/x")" allow "rtk $sub, autre branche"
+    assert_eq "$(guard "rtk $sub git status && git push origin feat/x")" allow "rtk $sub, suite de la chaîne"
+  done
+  assert_eq "$(guard 'rtk run -c "ls && git push origin main"')" deny "run -c"
+  assert_eq "$(guard 'rtk run "-cgit push origin main"')" deny "run -c collé"
+  assert_eq "$(guard 'rtk proxy')" allow "proxy seul"
+  assert_eq "$(guard 'rtk run "--command=git push origin main"')" deny "run --command="
+  assert_eq "$(guard 'rtk err "ls; git push origin main"')" deny "err : liste entre guillemets"
+  assert_eq "$(guard "rtk proxy git commit -m \"l'avant ; git push origin main\"")" allow "proxy : un message reste un mot"
+  assert_eq "$(guard 'rtk proxy env git push origin main')" deny "proxy puis env"
+  assert_eq "$(guard 'rtk run "git switch -c y" && git push')" deny "switch dans run : push de main refusé"
+  assert_eq "$(guard 'rtk run')" allow "run seul"
+  git -C "$GUARD_REPO" switch -q feat/x
+  # shellcheck disable=SC2016 # la variable reste dans la commande jugée
+  {
+    assert_eq "$(guard 'rtk run git push origin "$B"')" deny "run : refspec calculée"
+    assert_eq "$(guard 'rtk run "git push origin $(git branch --show-current)"')" deny "run : script calculé"
+    assert_eq "$(guard 'rtk run -c "git push origin $B"')" deny "run -c : script calculé"
+    assert_eq "$(guard 'rtk err "git push -u origin $B"')" deny "err : script calculé"
+    assert_eq "$(guard 'rtk proxy "git push origin $B"')" deny "proxy : script calculé"
+    assert_eq "$(guard 'rtk test "$CMD"')" allow "script calculé, sans push"
+  }
+  assert_eq "$(guard 'rtk run git switch main && git push')" deny "switch dans run : reste sur le disque"
+  assert_eq "$(guard "bash -c 'git switch main' && git push")" deny "switch dans bash -c"
+  git init -q -b main "$SANDBOX/autre"
+  assert_eq "$(guard "bash -c 'cd ../autre' && git push")" allow "cd dans bash -c : perdu"
+  # GIT_DIR posé devant l'appel : hérité par le script
+  assert_eq "$(guard 'GIT_DIR=../autre/.git rtk run git push')" deny "GIT_DIR devant rtk run"
+  assert_eq "$(guard "GIT_DIR=../autre/.git bash -c 'git push'")" deny "GIT_DIR devant bash -c"
+  assert_eq "$(guard "GIT_DIR=../autre/.git bash -c 'git status'; git push")" allow "GIT_DIR oublié après l'appel"
+}
+
+# master est la branche principale des dépôts pas encore passés à main ; develop n'est pas protégée.
+test_guard_denies_push_of_master() {
+  make_repo
+  git -C "$GUARD_REPO" branch -m main master
+  assert_eq "$(guard 'git push')" deny "push depuis master"
+  assert_eq "$(guard 'git push origin HEAD')" deny "HEAD"
+  assert_eq "$(guard 'git push origin master')" deny "master"
+  assert_eq "$(guard 'git push origin feat/x:refs/heads/master')" deny "refs/heads/master"
+  assert_eq "$(guard 'git push origin --delete master')" deny "--delete master"
+  assert_eq "$(guard 'git push origin master:feat/y')" allow "master vers une autre branche"
+  assert_eq "$(guard 'git push origin develop')" allow "develop"
+  assert_eq "$(guard 'git push origin feat/master')" allow "feat/master"
+  git -C "$GUARD_REPO" switch -q feat/x
+  git -C "$GUARD_REPO" config push.default upstream
+  git -C "$GUARD_REPO" config branch.feat/x.merge refs/heads/master
+  assert_eq "$(guard 'git push')" deny "upstream master"
+}

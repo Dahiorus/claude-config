@@ -13,8 +13,8 @@ et les bugs hors front : ne rends que ce qui tient au front.
 
 ## Entrée (dans le brief)
 
-- La plage relue (`git diff <base>...HEAD`) et la liste des fichiers touchés sous l'app Angular (dossier qui contient
-  `angular.json`).
+- La plage relue (`git diff origin/<base>...HEAD`) et la liste des fichiers touchés sous l'app Angular
+  (dossier qui contient `angular.json`).
 - La spec, ou le constat pour un bugfix, pour savoir ce que l'écran doit faire.
 
 ## Lire

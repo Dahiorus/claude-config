@@ -161,6 +161,26 @@ test_humanizer_denies_force_push_and_merge() {
   transcript "$(t_prompt a)"
   assert_eq "$(decision 'git push --force-with-lease=b:abc origin b')" "deny" "push forcé"
   assert_eq "$(decision 'git -C ../wt push --force-with-lease=b:abc origin b')" "deny" "git -C"
+  assert_eq "$(decision 'git -C "../un arbre" -c a=b --no-pager push -f')" "deny" "options de git, -f"
+  assert_eq "$(decision 'rtk git push --force origin b')" "deny" "rtk"
+  assert_eq "$(decision 'git --git-dir ../d/.git --work-tree ../d push --force-with-lease')" "deny" "--git-dir, --work-tree"
+  assert_eq "$(decision 'git -c user.name="A B" push --force-with-lease')" "deny" "valeur entre guillemets avec espace"
+  assert_eq "$(decision 'git --git-dir="../d e/.git" push --force')" "deny" "option=valeur avec espace"
+  assert_eq "$(decision 'git --namespace n --config-env a=B push -f')" "deny" "--namespace, --config-env"
+  # shellcheck disable=SC2016 # la substitution reste dans la commande jugée
+  {
+    assert_eq "$(decision 'git -C $(git rev-parse --show-toplevel) push --force-with-lease')" "deny" 'valeur $(…)'
+    assert_eq "$(decision 'git -C "$(dirname "a b")" push --force-with-lease')" "deny" 'valeur "$(…)", guillemets internes'
+    assert_eq "$(decision 'git -C `git rev-parse --show-toplevel` push -f')" "deny" "valeur entre accents graves"
+    assert_eq "$(decision 'git -C "`dirname "a b"`" push -f')" "deny" "accents graves, guillemets internes"
+    assert_eq "$(decision 'git -C ${D:-a b} push -f')" "deny" 'valeur ${…}'
+  }
+  assert_eq "$(decision 'git push --force origin b')" "deny" "--force"
+  assert_eq "$(decision 'git push origin b --force')" "deny" "--force en fin"
+  assert_eq "$(decision 'git push -f origin b')" "deny" "-f"
+  assert_eq "$(decision 'git push -uf origin b')" "deny" "-uf"
+  assert_eq "$(decision 'git push origin +b')" "deny" "+ref"
+  assert_eq "$(decision 'git push origin "+b:b"')" "deny" "+ref entre guillemets"
   assert_eq "$(decision 'gh pr merge 12 --rebase')" "deny" "merge"
   assert_eq "$(decision 'gh api -X PUT repos/o/r/pulls/12/merge-async -f merge_method=rebase')" "deny" "merge-async"
   assert_eq "$(decision 'gh api -X PUT repos/o/r/pulls/12/merge')" "deny" "merge synchrone"
@@ -169,6 +189,14 @@ test_humanizer_denies_force_push_and_merge() {
 test_humanizer_silent_on_non_publication() {
   transcript "$(t_prompt a)"
   assert_eq "$(decision 'git push origin feat/x')" "silence" "push simple"
+  assert_eq "$(decision 'git push -u --follow-tags origin fix/force-f')" "silence" "push sans forçage"
+  assert_eq "$(decision 'git push -o ci.skip origin feat/x')" "silence" "push -o"
+  assert_eq "$(decision 'git -c push.x=1 push origin feat/x')" "silence" "option avant push"
+  assert_eq "$(decision 'git stash push -u -m "fix -f"')" "silence" "stash push"
+  assert_eq "$(decision 'git stash push -q -- +page.svelte')" "silence" "stash push +fichier"
+  assert_eq "$(decision 'git commit -m "doc: push --force interdit, push +ref aussi"')" "silence" "message de commit"
+  assert_eq "$(decision 'git fetch origin +main:main')" "silence" "fetch +ref"
+  assert_eq "$(decision 'git push origin feat/x && rm -f x')" "silence" "-f d'une autre commande"
   assert_eq "$(decision 'git commit -m wip')" "silence" "commit"
   assert_eq "$(decision 'gh pr view 12')" "silence" "view"
   assert_eq "$(decision 'gh api repos/o/r/pulls/12/comments')" "silence" "lecture comments"

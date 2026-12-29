@@ -16,7 +16,10 @@ L'invocation vaut demande de réécrire l'historique et de le pousser.
    - **PR volumineuse** (plus de ~30-40 fichiers modifiés hors fichiers générés) : un commit par pan fonctionnel
      métier, chacun avec son code, ses tests et sa doc, découpage proposé par l'agent Opus (fichiers et message de
      chaque commit). Ordre de dépendance, pas de commit « correctifs de review ».
-     Chaque commit doit compiler : compiler les intermédiaires (`git rebase --exec '<build>' origin/<base>`).
+     Chaque commit doit compiler : compiler les intermédiaires (`git rebase --exec '<build>' origin/<base>`,
+     sans tube dans `<build>` : `… | tail` rend le code de `tail` et un build rouge passe ;
+     `<build>` compile seulement, les tests se jouent à l'étape 2). Rebase arrêté par un build rouge : un changement
+     est rangé dans un commit trop tardif → `git rebase --abort`, corriger le découpage, recompiler ; ne pas pousser.
 2. Arbre final identique à celui du SHA de départ (`git diff <sha>` vide ; branche rebasée à l'étape 1 : le SHA noté
    après le rebase, pas celui d'avant), puis vérification du projet sur le dernier commit. Rouge → ne pas pousser,
    rapporter.

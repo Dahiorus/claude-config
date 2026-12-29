@@ -8,6 +8,7 @@
 #   un texte hors heredoc (echo "…") qui cite un point de publication fait un faux refus. Passer à l'arbre shfmt de
 #   main-guard si un cas réel le demande.
 #   Un | ; & entre guillemets coupe la commande (option d'écriture après un --jq '…|…' non vue).
+#   Une substitution imbriquée avant un push forcé (git -C $(dirname $(pwd) x) push -f) n'est pas lue en entier : il passe.
 # shortcut: un fichier réécrit à la main après son passage passe encore (même chemin) ; une empreinte casserait
 #   review.md, qui ajoute la signature après le passage.
 # shortcut: chemin avec espace mal lu : refus, le fichier semble non passé. Option collée (`-Ff`) non lue : son
@@ -30,6 +31,12 @@ CLOSE_OPTS="${SP}--comment${END}|${SHORT}c"
 API_PATH='/(reviews|replies|comments)(/[^/[:space:]"'"'"'?]+)?([?)[:space:]"'"'"']|$)'
 MERGE_PATH='/pulls/[^/[:space:]]+/merge(-async)?([?)[:space:]"'"'"']|$)'  # merge d'une pile par l'API
 API_WRITE="${SP}(--field|--raw-field|--input)${END}|${SHORT}[fF]|${SP}(-X|--method)(${SP}+|=)?(POST|PUT)"
+# seules des options séparent git de push : « git stash push -f » ou un message de commit qui cite « push -f » sans git
+# n'en sont pas un
+# un mot : espaces entre guillemets (user.name="A B") ou dans $(…), `…` et ${…} compris
+WORD="(\"\\$\([^)]*\)\"|\\$\([^)]*\)|\"\`[^\`]*\`\"|\`[^\`]*\`|\\$\{[^}]*\}|\"[^\"]*\"|'[^']*'|[^[:space:]])+"
+GIT_PUSH="${W}git(${SP}+(-[Cc]|--(git-dir|work-tree|namespace|config-env))${SP}+${WORD}|${SP}+-${WORD})*${SP}+push"
+FORCE_OPT="${SP}[\"']?(--force|-[46dnquv]*f|[+][^[:space:]])"  # --force-with-lease compris, options courtes groupées, +<ref>
 INLINE_BODY="${SP}--body${END}|${SHORT}b"
 STDIN_BODY="${SP}(--body-file|--input|-F)(${SP}+|=)-([)\"]|${SP}|$)"  # - suivi de ) ou " : dans $(…), bash -c "…"
 API_INLINE_BODY="${SP}(-f|-F|--field|--raw-field)(${SP}+|=)?[\"']?body=([^@]|@-)"  # body=@- : entrée standard
@@ -62,7 +69,7 @@ line_is_publication() {
   [[ "$l" =~ ${W}gh${SP}+(pr|issue)${SP}+close${END} && "$l" =~ $CLOSE_OPTS ]] && return 0
   [[ "$l" =~ ${W}gh${SP}+api${END} && "$l" =~ $API_PATH && "$l" =~ $API_WRITE ]] && return 0
   [[ "$l" =~ ${W}gh${SP}+api${END} && "$l" =~ $MERGE_PATH && "$l" =~ $API_WRITE ]] && return 0
-  [[ "$l" =~ ${W}git${SP}+(.*${SP})?push${SP}.*--force-with-lease ]] && return 0
+  [[ "$l" =~ ${GIT_PUSH}(${SP}.*)?$FORCE_OPT ]] && return 0
   return 1
 }
 
@@ -233,7 +240,7 @@ deny() {
   # 1 et 3 : fichiers publiés nommés, le JSON d'une review plutôt que les .md qui le composent ; un chemin fait
   # d'une variable reçoit d'abord sa cause dédiée (4), humanizer-writer ne saurait pas le résoudre
   [[ "$1" != 4 && -n "${2:-}" ]] && cause+=" Fichier publié à confier à l'agent humanizer-writer : $2."
-  local reason="$cause Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur."
+  local reason="$cause Marqueurs, en commentaire dans l'appel : « # humanizer: sans objet » si l'appel n'envoie pas de prose (titre fait d'un identifiant, push forcé d'un rebase) ; « # humanizer: déjà relu » si le texte, déjà passé par humanizer, a été approuvé tel quel par l'utilisateur, ou si le message du commit à merger n'a pas changé depuis son passage."
   jq -n --arg r "$reason" \
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
 }

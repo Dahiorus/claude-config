@@ -3,7 +3,7 @@
 Lu depuis `push.md` pour `/pr push draft` (« pousse en draft »). Travail interrompu : branche avec la spec et le plan
 seuls ou un plan entamé. Les étapes de `push.md` changent ainsi :
 - étape 1 : pas de grep des règles (il se fait au push final) ; vérification au vert seulement si du code a changé
-  depuis `origin/main`. Rouge → le dire et demander : pousser quand même sauve le travail, la description le note
+  depuis `origin/<base>`. Rouge → le dire et demander : pousser quand même sauve le travail, la description le note
   (un hook pre-push qui lance les tests refuse ce push : le dire, `git push --no-verify` seulement sur accord) ;
 - étape 2 passée : reste à faire et issues attendent le push final ;
 - étape 4 : `gh pr create --draft`, description = objectif tiré de la spec, puis une section « État » : tâches du

@@ -51,21 +51,35 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
    et à jour avec `origin/<base>` (`baseRefName` de la PR).
    Squash sauté : marque « livrée » en PR multiples (étape 1 de
    `squash.md`) et message du commit passé par l'agent `humanizer-writer` quand même, push forcé avec bail comme dans
-   `squash.md` si le message change.
+   `squash.md` si le message change. Commit qui n'est pas le dernier : fichier dont la 1re ligne est
+   `amend! <sujet actuel du commit>`, puis une ligne vide et le nouveau message entier ; `git commit --allow-empty -F
+   <fichier>`, puis `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash origin/<base>`.
 4. **Merge** — fichier de `src/` supprimé ou déplacé alors que le déploiement ne supprime pas (rsync sans
    `--delete`) → le signaler avant de merger. Issues réglées entièrement par la PR (spec, commits, branche) absentes de
    `gh pr view --json closingIssuesReferences` → ajouter leur `Closes #n` à la description avant de merger, relue contre le diff comme à l'étape 4 de `push.md` ; après le merge,
    vérifier que chacune est `CLOSED` (`gh issue view <n> --json state`), sinon la commenter, le commentaire citant la
    PR et le SHA de merge, passé par l'agent `humanizer-writer` (`gh issue comment <n> --body-file <fichier>`), puis
    `gh issue close <n>` (jamais `--comment`, qui écrit le texte dans la commande : refusé par la garde).
-   CI de la PR au vert si le dépôt en a une (`.github/workflows/` non vide) : revérifier toutes
-   les 10 s `gh pr view <n°> --json headRefOid,statusCheckRollup` jusqu'à ce que `headRefOid` soit égal à
-   `git -C <arbre> rev-parse HEAD` (`<arbre>` : l'arbre de la PR) et qu'au moins un check apparaisse, puis lancer
-   `gh pr checks <n°> --watch` (juste après un push, il répond « no checks reported » ou suit le run annulé de
-   l'ancien SHA). Toujours aucun check après ~2 min (filtre `on:` du workflow ?) : ne pas merger, rapporter. Puis
-   `gh pr merge --rebase`, jamais `--merge`. Refus « not mergeable », « Head branch is out of date » juste après un
-   push forcé, ou erreur 5xx : la mergeabilité est encore `UNKNOWN`, relancer seul jusqu'à 3 fois à 10 s d'écart avant
-   de rapporter l'échec. Refus « Base branch was modified » (main a bougé pendant le merge) : même relance. Dépôt
+   CI de la PR au vert si le dépôt en a une (un workflow de `.github/workflows/` déclenché par `pull_request`,
+   `pull_request_target` ou un `push` sur la branche de la PR ; un déploiement sur push main seul n'en est pas une) :
+   revérifier toutes les 10 s `gh pr view <n°> --json headRefOid,statusCheckRollup` jusqu'à ce que `headRefOid` soit
+   égal à `git -C <arbre> rev-parse HEAD` (`<arbre>` : l'arbre de la PR) et qu'au moins un check apparaisse, puis
+   lancer
+   `gh pr checks <n°> --watch` en arrière-plan (`run_in_background` : une CI peut dépasser les
+   10 min d'un appel Bash ; juste après un push, il répond « no checks reported » ou suit le run annulé de l'ancien
+   SHA). Toujours aucun check, ou un autre `headRefOid`, après ~2 min : ne pas
+   merger, rapporter (filtre `on:` du workflow ? push pas arrivé ?).
+   Attendre la notification de fin du suivi : code 0 → merger, sinon rapporter sans merger. Puis
+   `gh pr merge <n°> --rebase --match-head-commit <SHA>`, jamais `--merge` (`<SHA>` : le `headRefOid` complet dont la
+   CI vient de finir ; dépôt sans CI : `git -C <arbre> rev-parse HEAD`). Refus « Head branch was modified » : un commit
+   est arrivé entre-temps, reprendre l'attente de la CI sur le nouveau SHA après l'avoir lu.
+   Refusé par la garde humanizer : message du commit passé par l'agent `humanizer-writer` et inchangé depuis →
+   relancer avec le marqueur `# humanizer: déjà relu` ; sinon repasser le message d'abord (« Squash sauté », étape 3)
+   ; s'il change, attendre la CI du nouveau SHA avant de relancer.
+   Jamais `sans objet` : ce message arrive sur la base.
+   Refus « not mergeable », « Head branch is out of date » juste après un push forcé, ou erreur 5xx :
+   la mergeabilité est encore `UNKNOWN`, relancer seul jusqu'à 3 fois à 10 s d'écart avant de rapporter l'échec.
+   Refus « Base branch was modified » (main a bougé pendant le merge) : même relance. Dépôt
    avec un `Jenkinsfile` à la racine, ou si un push sur main déploie : lire `merge-deploiement.md` (ligne « Lu »)
    avant de merger : sections « Jenkinsfile » et « Déploiement ».
 5. **Nettoyage** — de la branche de la PR et de celles des PR qu'elle a intégrées puis fermées (citées dans la
