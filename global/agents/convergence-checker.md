@@ -12,7 +12,8 @@ la qualité : seulement ce qui est fait, partiel ou absent.
 
 ## Entrée (dans le brief)
 
-- Le chemin de la spec et du plan, la plage à lire (`git diff main...HEAD` ou la base donnée).
+- Le chemin de la spec et du plan, la plage à lire (`git diff origin/<base>...HEAD`, `<base>` : celle
+  de la PR, la branche principale du dépôt sans PR).
 - Le numéro du tour `N` et le dernier numéro de tâche du plan.
 - En PR multiples : la story en cours. Seules les exigences des tâches communes et des stories jusqu'à celle-ci
   comptent ; les suivantes sont ignorées.

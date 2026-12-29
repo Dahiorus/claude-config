@@ -105,7 +105,7 @@ Branchés dans `settings/base.json`.
 | Élément | Quand | Rôle |
 |---|---|---|
 | `bash-rewrite-hook.sh` | Avant une commande Bash | Fait passer la commande par `build-brief` ou `rtk`, sauf en mode auto (le mode par défaut) : Claude y écrit `rtk` lui-même |
-| `main-guard-hook.sh` | Avant une commande Bash | Refuse un push vers `main`, ou un push qu'il ne sait pas analyser |
+| `main-guard-hook.sh` | Avant une commande Bash | Refuse un push vers `main` ou `master`, ou un push qu'il ne sait pas analyser |
 | `humanizer-hook.sh` | Avant une commande Bash ou un skill | Refuse une commande qui publie sur GitHub un texte non passé par `humanizer` ; avant un skill, note seulement ce passage |
 | `sonar-secrets` | Avant une lecture, à l'envoi d'un message | Cherche des secrets, si ses scripts sont installés dans `~/.claude/hooks/` |
 | `session-intro.md` | Au démarrage et après `/clear` | Affiche le rappel de méthode |

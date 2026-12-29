@@ -11,16 +11,17 @@ réécriture : une PR peut porter plusieurs commits ; un historique désordonné
 les citer et demander avant de continuer. Sinon toutes les étapes, la description réécrite sans la section « État »
 (`update-desc`), puis `gh pr ready` et `pr-risk` (étape 4). `merge` refuse un draft.
 
-0. **Depuis `main`** — `git fetch origin main` ; ni modification en cours ni commit en avance sur `origin/main`
-   (`git log origin/main..HEAD`) → rien à pousser, le dire et s'arrêter. Sinon `git switch -c <type>/<sujet>` depuis
+0. **Depuis la branche principale** (`<principale>` : `main`, ou `master` sur un dépôt pas encore migré) — `git fetch
+   origin <principale>` ; ni modification en cours ni commit en avance sur `origin/<principale>` (`git log
+   origin/<principale>..HEAD`) → rien à pousser, le dire et s'arrêter. Sinon `git switch -c <type>/<sujet>` depuis
    l'état courant (type d'après le contenu : `feat`, `fix`, `docs`, `chore` ; sujet court en kebab-case), qui emporte
-   commits et modifications, puis `git branch -f main origin/main` pour remettre `main` au niveau du distant (ses
-   commits vivent désormais sur la branche). Modifications en cours : les lister et demander avant de les commiter.
-1. Le diff contre `origin/main` ajoute ou change une règle écrite en texte (skill, doc, `CLAUDE.md`, `AGENTS.md`,
-   spec), ou y fait une exception → `git grep` de ses autres formulations (synonymes compris) dans tout le dépôt et
-   dans la description de la PR, puis alignement commité. Ensuite, vérification au vert dans cette session, sinon la
-   lancer et lire la sortie. Rouge → on ne pousse pas. Ni merge ni rebase de `origin/main` ici : un conflit avec la
-   base se règle à `merge` (étape 3 de `merge.md`).
+   commits et modifications, puis `git branch -f <principale> origin/<principale>` pour la remettre au niveau du distant
+   (ses commits vivent désormais sur la branche). Modifications en cours : les lister et demander avant de les commiter.
+1. Le diff contre `origin/<base>` (`<base>` : celle de la PR, `<principale>` sans PR) ajoute ou change une règle
+   écrite en texte (skill, doc, `CLAUDE.md`, `AGENTS.md`, spec), ou y fait une exception → `git grep` de ses autres
+   formulations (synonymes compris) dans tout le dépôt et dans la description de la PR, puis alignement commité.
+   Ensuite, vérification au vert dans cette session, sinon la lancer et lire la sortie. Rouge → on ne pousse pas. Ni
+   merge ni rebase de `origin/<base>` ici : un conflit avec la base se règle à `merge` (étape 3 de `merge.md`).
 2. **Reste à faire** — le projet en a un (skill `todo`) : y rayer les points que la PR règle et ajouter ses « hors
    périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`
    (définis dans `feature`, « Tri des retours »), avec leur origine et avec leur ligne de pertinence), puis le

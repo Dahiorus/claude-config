@@ -90,7 +90,7 @@ contredit est un écart, trié comme les autres, pas une correction de la paraph
 - **À corriger** : une seule correction raisonnable, sans effet sur le comportement ni la portée. Citer l'endroit et le texte corrigé.
 - **À trancher** : touche le comportement, la portée ou le sens d'un terme. Impact, options, recommandation, prêt à
   devenir un bloc `:::question`.
-- **Écarté** : une ligne de raison. Une raison qui s'appuie sur une source (issue, schéma, `origin/main`) la relit
+- **Écarté** : une ligne de raison. Une raison qui s'appuie sur une source (issue, schéma, `origin/<base>`) la relit
   d'abord et cite ce qu'elle y a lu.
 
 Rapport : la paraphrase en tête pour une spec, puis les trois catégories. Rien à signaler : pour une spec, la

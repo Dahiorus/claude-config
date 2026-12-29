@@ -47,8 +47,8 @@ Chaque point, sauf faux positif, reçoit sa ligne de pertinence (grille et éche
 les deux modes.
 
 - Une correction vise la règle générale, pas le seul cas cité : nommer les autres occurrences (grep sur tout le dépôt).
-- Une raison « écarté » qui s'appuie sur une source (issue, schéma, `origin/main`, avis de `pr-risk`) la relit
-  d'abord (`gh issue view <n>`, `git show origin/main:<fichier>`, `gh pr view <n°> --comments` pour le commentaire
+- Une raison « écarté » qui s'appuie sur une source (issue, schéma, `origin/<base>`, avis de `pr-risk`) la relit
+  d'abord (`gh issue view <n>`, `git show origin/<base>:<fichier>`, `gh pr view <n°> --comments` pour le commentaire
   `<!-- pr-risk -->`) et cite ce qu'elle y a lu.
 - Un point cosmétique ne s'écarte, ni ne se classe « cas limite », qu'après le grep des règles écrites du projet
   (« Écarté » du § « Tri des retours »). Règle violée : « à corriger » ou « à trancher » en mode `retours`,

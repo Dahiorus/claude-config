@@ -37,7 +37,8 @@ suivent le § « Push automatique » de `pr/push.md` ; merger attend toujours un
 `/feature report` (« fais un bilan de la feature ») décrit la branche `feat/…` courante, à n'importe quelle étape,
 sans rien modifier ni commiter. Il tient même après un `/clear`.
 
-**Sources, lues avant d'écrire :** `git log` et `git diff --stat main...HEAD` (commits, fichiers, +/−), état
+**Sources, lues avant d'écrire :** `git log` et `git diff --stat origin/<base>...HEAD` (`<base>` : celle de la
+PR, la branche principale du dépôt sans PR ; commits, fichiers, +/−), état
 poussé/en cours ; la spec et le plan de la branche ; `final-review.md` et `recette.md` du dossier de suivi ; le reste à faire ; la PR (`gh` avec le
 compte du profil du projet ; projet sans profil : compte actif). Le fonctionnel et les refactorings se confirment dans le diff, pas seulement dans
 la spec : ce qui n'a pas été relu se dit à la fin.
@@ -255,7 +256,8 @@ demande, hors la tâche de mise à jour de la doc (voir **Plan**). Un écart (aj
 Le code est généré : la relecture est l'étape où la dépense vaut le plus. Elle se dose sur le risque de la branche.
 
 - Avant de lancer les reviews : `git fetch origin <base>` (compte du profil ; `<base>` : `baseRefName` de la PR, sans PR
-  `main`), puis `git merge-tree --write-tree HEAD origin/<base>`. Conflit : sortie 1 et sortie standard non vide ;
+  la branche principale du dépôt), puis `git merge-tree --write-tree HEAD origin/<base>`.
+  Conflit : sortie 1 et sortie standard non vide ;
   fetch en échec ou autre erreur → la diagnostiquer, sans conclure.
   Conflit, branche jamais poussée → noter le SHA local, puis `git rebase origin/<base>`, sans réunir les commits. À
   chaque arrêt, l'agent `rebase-resolver` propose (modèle `opus` passé explicitement), la session applique ; intention
@@ -275,7 +277,7 @@ Le code est généré : la relecture est l'étape où la dépense vaut le plus. 
   des autres reviews (ils ne lisent pas `recette.md`), sinon ils rapportent comme dangers ce qu'elle a déjà
   réfuté et redécouvrent ses trous.
   Diff de tests seuls (aucun correctif de prod commité) : le dire dans son brief, sinon il suppose un correctif
-  manquant. Chaque danger qu'il rapporte est vérifié dans le code (appelants, `git show origin/main:<fichier>`,
+  manquant. Chaque danger qu'il rapporte est vérifié dans le code (appelants, `git show origin/<base>:<fichier>`,
   schéma SQL) avant d'être relayé dans la description ou `final-review.md` : il déduit parfois d'un docblock
   ou d'un alias sans lire le SQL.
 - **Faible** : rien de plus.
@@ -366,8 +368,8 @@ Seule définition : agents et skills y renvoient sans la recopier.
   Un point jugé cosmétique ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet
   (`AGENTS.md`, `CLAUDE.md`, sous-dossiers compris, `.claude/rules/*.md`) : s'il en viole une, il est « à corriger »
   ou « à trancher ».
-  Une raison qui s'appuie sur une source (issue « qui couvre déjà », schéma, `origin/main`, avis de `pr-risk`) la
-  relit d'abord (`gh issue view <n>`, `git show origin/main:<fichier>`, commentaire `<!-- pr-risk -->` de la PR par
+  Une raison qui s'appuie sur une source (issue « qui couvre déjà », schéma, `origin/<base>`, avis de `pr-risk`) la
+  relit d'abord (`gh issue view <n>`, `git show origin/<base>:<fichier>`, commentaire `<!-- pr-risk -->` de la PR par
   `gh pr view <n°> --comments`) et cite ce qu'elle y a lu ; sans PR, l'avis est celui du dosage (étape 7), en tête
   de `final-review.md`.
 - **À trancher** : case « à trancher », « non vérifié » d'impact **données**, ou case

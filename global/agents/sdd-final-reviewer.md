@@ -15,7 +15,8 @@ docblock, un nom ou la description ne prouvent rien ; sans preuve, pas de remarq
 
 ## Entrée (dans le brief)
 
-- La plage relue : `git diff main...HEAD` (ou la base donnée) et les fichiers qu'il touche.
+- La plage relue : `git diff origin/<base>...HEAD` (`<base>` : celle de la PR, la branche principale
+  du dépôt sans PR) et les fichiers qu'il touche.
 - Feature : la spec (§ « Demande initiale » compris) et le plan. En PR multiples : les stories livrées jusqu'à cette
   PR ; les suivantes sont ignorées.
 - Bugfix : le constat (observé, attendu, périmètre), la cause et le test rouge rapportés.
@@ -60,7 +61,7 @@ signaler.
   Un terme retiré qui est une phrase se cherche par un fragment propre à l'ancienne, tenu sur une ligne
   (`git grep -nF`), pas par un préfixe que la nouvelle formulation garde.
 - Mots de la colonne « À ne pas dire » du glossaire (`docs/domaine.md` ou équivalent) : grep sur les lignes ajoutées
-  (`git diff main...HEAD -U0 | grep '^+'`), chaque occurrence jugée à son sens.
+  (`git diff origin/<base>...HEAD -U0 | grep '^+'`), chaque occurrence jugée à son sens.
 - Règle écrite en texte ajoutée ou changée par le diff (skill, spec, doc, `CLAUDE.md`, `AGENTS.md`) : grep de chacune
   de ses formulations, synonymes compris, dans tout le dépôt et dans la description de la PR. Une copie qui la
   contredit (texte divergent, ou ancienne règle encore appliquée faute de renvoi) est un écart **I**.

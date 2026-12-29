@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-24.
+Mis à jour le 2026-12-29.
 
 ## Features
 
@@ -281,3 +281,15 @@ Mis à jour le 2026-12-24.
     Contournement : écrire les cas avec Write, ou `# humanizer: sans objet`. Piste : ne lire que les commandes
     exécutées (arbre `shfmt` de main-guard), avec un test qui échoue avant le correctif et un autre qui garde le refus
     d'une vraie publication. Pertinence : utile, gêne (un tour de refus), correctif moyen. (PR #280, leçons)
+
+44. **Skills écrits pour `main` seulement** : `/pr push` marche depuis `master`, mais `merge` et `switch` de `pr`,
+    `bugfix`, `release`, `todo` et `explain-diff` citent encore `main` ou `origin/main` en dur
+    (`global/skills/pr/merge.md`
+    étapes 5 et « Nettoyage des branches », `merge-deploiement.md`, `switch.md`). Sur un dépôt resté sur `master`, une
+    PR ordinaire est prise pour une PR empilée et le run de déploiement n'est pas trouvé. Piste : `<principale>`, comme
+    à l'étape 0 de `push.md`. Pertinence : rare, cassé, correctif lourd. (PR #287, « Limites »)
+
+45. **Merge avec CI jamais joué en vrai** (`global/skills/pr/merge.md` étape 4, `merge-deploiement.md`) : l'attente de
+    la CI et du déploiement en arrière-plan, et `--match-head-commit`. Au premier `/pr merge` d'un dépôt qui a une CI,
+    vérifier que le merge attend le code 0 et porte sur le SHA suivi, puis que chaque run de déploiement est suivi.
+    Pertinence : rare, cassé, correctif trivial. (PR #287, recette à blanc)

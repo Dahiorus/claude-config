@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Hook PreToolUse (Bash) : refuse un push vers main (passer par /pr push) ; commit, tag, autre branche et --delete d'une autre branche passent.
+# Hook PreToolUse (Bash) : refuse un push vers main ou master (passer par /pr push) ; commit, tag, autre branche et --delete d'une autre branche passent.
 # shfmt --to-json (mvdan/sh) lit la commande ; jq traduit l'arbre en programme pour une pile d'ensembles d'états
 # (dossier jugé, dépôt basculé, branche prise) ; le push est refusé si un seul état possible vise main.
 # shortcut: alias et fonctions shell, eval, bash -c d'une variable ou avec -o, script lu dans un fichier, un pipe ou un heredoc, xargs, find -exec, exec, trap, watch : la commande lancée n'est pas jugée ; les lire si Claude s'en sert pour pousser.
 # shortcut: alias git (« !… » compris), options abrégées (--mir, --cr), options globales de git autres que -C, -c, --git-dir, --work-tree et --namespace, env -C/-u/-S, sudo -D, GIT_DIR posé par export ou declare (seul GIT_DIR=… devant l'appel est lu) : non reconnus, le push peut passer ; les lire si Claude s'en sert.
 # shortcut: remote.*.push ignoré, branch -m non suivi, boucle jugée en un seul tour, « ! cd … && » lu comme cd : un push vers main peut passer ; les lire si un cas réel le demande.
-# shortcut: "$X" lu comme un mot inconnu, donc jugé comme main (refspec ou dépôt calculé, $(git branch --show-current)), checkout -- <fichier>, switch dans un second dépôt ou dans un dépôt inconnu (git -C "$X"), pushd -n, git -C "", command -v : refus de trop ; les lire si ces refus gênent.
+# shortcut: "$X" lu comme un mot inconnu, donc jugé comme main (refspec ou dépôt calculé, $(git branch --show-current)), checkout -- <fichier>, switch dans un second dépôt ou dans un dépôt inconnu (git -C "$X"), pushd -n, git -C "", command -v, rtk run "$X" ou rtk proxy "$X" à côté d'un push permis : refus de trop ; les lire si ces refus gênent.
 set -uo pipefail
 set -f # aucun glob : les états et les mots sont découpés à la main
 SECONDS=0 # bash reprend SECONDS de l'environnement : le budget part de zéro
@@ -18,9 +18,12 @@ cmd="$(jq -r '.tool_input.command // empty' <<<"$input")" || { echo "main-guard 
 cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
 cwd="${cwd:-$PWD}"
 
-MAIN_MSG="Pas de push vers main : passe par /pr push, qui crée la branche et ouvre la PR."
+MAIN_BRANCH="(main|master)" # master : dépôts pas encore passés à main
+MAIN_MSG="Pas de push vers main ou master : passe par /pr push, qui crée la branche et ouvre la PR."
+RTK_MSG="le script donné à rtk contient une valeur calculée, push refusé faute de pouvoir le lire. Écris-le en clair, ou lance git push sans rtk run."
 RS=$'\x1e' US=$'\x1f' # ensemble : états finis par RS ; état : dossier jugé US dépôt basculé US branche prise
 forks=0
+script_gd="" # GIT_DIR posé devant l'appel qui lance le script jugé
 
 deny() { jq -nc --arg r "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'; exit 0; }
 
@@ -167,7 +170,7 @@ call_one() {
   local state="$1"
   shift
   local -a w=("$@")
-  local n=$# i=0 j x v o here sdir sto gitdir="" ext=""
+  local n=$# i=0 j x v o here sdir sto gitdir="$script_gd" ext=""
   here="${state%%"$US"*}" sto="${state##*"$US"}" sdir="${state#*"$US"}" sdir="${sdir%"$US"*}"
   NEXT="$state$RS"
   while ((i < n)); do # préfixes de lancement
@@ -180,7 +183,14 @@ call_one() {
     esac
     case "${v##*/}" in
       command | builtin) opts ''; continue ;; # builtin du shell courant : son cd compte
-      env | nohup | rtk) opts '' ;;
+      env | nohup) opts '' ;;
+      rtk) opts ''
+        case "${w[i]:-}" in
+          Lproxy) opts ''
+            ((i == n - 1)) && [[ "${w[i]}" == U* ]] && unread "$cmd" "$RTK_MSG"
+            [[ "${w[i]:-}" == L*[[:space:]]* ]] && { script_call "${w[i]:1}"; return; } ;; # un seul mot : rtk le découpe
+          Lrun | Lerr | Lsummary | Ltest) rtk_shell; return ;;
+        esac ;;
       sudo) opts '[ugpCrtThUD]|-user|-group|-prompt|-close-from|-role|-type|-host|-other-user|-command-timeout|-chdir' ;;
       nice) opts 'n|-adjustment' ;;
       time) opts '[fo]|-format|-output' ;;
@@ -222,13 +232,38 @@ cd_state() { # cd/pushd [-LPe@] [--] [dossier] ; cd seul : $HOME
   NEXT="$to$US$sdir$US$sto$RS"
 }
 
+script_call() { # script $1 jugé dans un sous-shell
+  local rest s script_gd="$gitdir"
+  compile "$1" || return
+  push_set "$state$RS"; run ${TOKS[@]+"${TOKS[@]}"}
+  pop_set; rest="$REPLY"; pop_set
+  NEXT="" # son cd se perd, son switch reste sur le disque
+  while [[ -n "$rest" ]]; do s="${rest%%"$RS"*}" rest="${rest#*"$RS"}"; NEXT+="$here$US${s#*"$US"}$RS"; done
+}
+
+rtk_shell() { # rtk run|err|summary|test [options] <mots> : rtk donne les mots réunis à sh -c
+  local s=""
+  for ((i++; i < n; i++)); do # options ; le script de run -c <script> est le mot suivant
+    case "${w[i]}" in
+      L--command=*) s="${w[i]#*=}"; ((i++)); break ;;
+      L-c?*) s="${w[i]:3}"; ((i++)); break ;;
+      L-*) ;;
+      *) break ;;
+    esac
+  done
+  [[ -z "$s" && "${w[i]:-}" == U* ]] && unread "$cmd" "$RTK_MSG"
+  for (( ; i < n; i++)); do
+    # shellcheck disable=SC2016 # la variable reste dans le script jugé
+    [[ "${w[i]}" == L* ]] && s+=" ${w[i]:1}" || s+=' "$inconnu"' # mot calculé : reste inconnu
+  done
+  script_call "$s"
+}
+
 shell_call() { # bash -c '<script>' : jugé dans un sous-shell
   local c=""
   while [[ "${w[j]:-}" == L[-+]?* ]]; do [[ "${w[j]}" =~ ^L-[a-zA-Z]*c ]] && c=1; ((j++)); done
-  if [[ -n "$c" && "${w[j]:-}" == L* ]] && compile "${w[j]:1}"; then
-    push_set "$here$US$sdir$US$sto$RS"; run ${TOKS[@]+"${TOKS[@]}"}; pop_set; pop_set
-  fi
-  NEXT="$state$RS" # sous-shell
+  NEXT="$state$RS"
+  [[ -n "$c" && "${w[j]:-}" == L* ]] && script_call "${w[j]:1}"
 }
 
 git_call() {
@@ -297,7 +332,7 @@ ref_main() { # 0 si la refspec $1 peut viser main
   [[ "$1" == U* || "$v" == : ]] && return 0 # « : » : branches communes
   v="${v#+}" v="${v%:}" # « main: » pousse main vers main
   [[ "$v" == HEAD || "$v" == @ ]] && { branch_of "$dir" "$gd"; v="$REPLY"; }
-  [[ "${v#*:}" =~ ^(refs/heads/|heads/)?(main|HEAD|@)$ || "$v" == *\** ]]
+  [[ "${v#*:}" =~ ^(refs/heads/|heads/)?($MAIN_BRANCH|HEAD|@)$ || "$v" == *\** ]]
 }
 
 default_main() { # push sans refspec : 0 si sa destination peut être main
@@ -310,8 +345,8 @@ default_main() { # push sans refspec : 0 si sa destination peut être main
   case "${mode:-simple}" in
     nothing) return 1 ;;
     matching) return 0 ;;
-    upstream | tracking) [[ -n "$SWITCHED" || "${merge:-refs/heads/$cur}" == refs/heads/main ]] ;; # upstream de la branche prise inconnu
-    *) [[ "$cur" == main ]] ;;
+    upstream | tracking) [[ -n "$SWITCHED" || "${merge:-refs/heads/$cur}" =~ ^refs/heads/$MAIN_BRANCH$ ]] ;; # upstream de la branche prise inconnu
+    *) [[ "$cur" =~ ^$MAIN_BRANCH$ ]] ;;
   esac
 }
 

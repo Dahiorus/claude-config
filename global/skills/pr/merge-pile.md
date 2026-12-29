@@ -7,8 +7,8 @@ nettoyage (PR intégrée comprise).
 ## PR empilées
 
 Pile GitHub : `gh api repos/<owner/repo>/pulls/<n°> --jq .stack` non nul.
-Seule une PR de pile GitHub passe par `merge-async` ; toute autre PR empilée se merge par `gh pr merge --rebase`
-(étape 4), même si sa base n'est pas main ou qu'une PR ouverte la vise.
+Seule une PR de pile GitHub passe par `merge-async` ; toute autre PR empilée se merge par la commande de
+l'étape 4 (`gh pr merge`), même si sa base n'est pas main ou qu'une PR ouverte la vise.
 Base ≠ main dont la PR est déjà mergée (`gh pr list --head <base> --state merged --json baseRefName,mergedAt`,
 la plus récente) et qu'aucune PR ouverte n'a pour tête (`gh pr list --head <base> --state open` vide) :
 repointer d'abord sur la base de cette PR (`gh pr edit <n°> --base <sa base>`), avant le squash (étape 3),
@@ -19,7 +19,8 @@ demander avant de repointer, refus → s'arrêter.
 
 `gh pr merge` et l'API synchrone refusent une PR de pile (« part of a stack ») :
 `gh api -X PUT repos/<owner/repo>/pulls/<n°>/merge-async -f merge_method=rebase -f merge_action=direct_merge
--f sha=<headRefOid complet>`, sur la PR du bas d'abord, à la place de `gh pr merge --rebase` (étape 4).
+-f sha=<headRefOid complet>`, sur la PR du bas d'abord, à la place de `gh pr merge`
+(étape 4, dont la règle du refus par la garde humanizer vaut aussi ici).
 Toujours « enqueued » après quelques minutes : renvoyer la même requête. Merge fini quand
 `gh pr view <n°> --json state,mergeCommit` donne `MERGED` (revérifier toutes les 10 s) : le SHA de merge est
 `mergeCommit.oid`. Issues, déploiement et nettoyage (étape 5) ne partent qu'ensuite, le nettoyage une fois la
