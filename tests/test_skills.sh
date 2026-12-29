@@ -99,6 +99,35 @@ test_quality_grid_guard_catches_folded_citation() {
   rm -rf "$dir"
 }
 
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_conflict_check_before_reviews() {
+  local feature bugfix
+  feature="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  bugfix="$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")"
+  assert_contains "$feature" 'puis `git merge-tree --write-tree HEAD origin/<base>`'
+  assert_contains "$feature" 'Conflit : sortie 1 et sortie standard non vide'
+  assert_contains "$feature" 'Branche déjà poussée : ne pas la réécrire'
+  assert_contains "$bugfix" "D'abord commiter le correctif en \`WIP\`"
+  assert_contains "$feature" 'fetch en échec ou autre erreur → la diagnostiquer, sans conclure'
+  assert_contains "$feature" 'sans réunir les commits'
+  assert_contains "$bugfix" 'Puis le contrôle de conflit avec la base'
+  assert_contains "$bugfix" "Dans l'arbre qui porte \`fix/<sujet>\` (plusieurs bugs : \`git -C <worktree>\` à chaque commande)"
+  assert_contains "$bugfix" 'seuls les commits non poussés sont refaits'
+  assert_contains "$bugfix" 'ne pas faire le `reset`, s'"'"'arrêter et le dire'
+}
+
+test_triage_asks_only_on_spec_decision() {
+  local f text
+  for f in skills/feature/SKILL.md agents/feedback-triager.md; do
+    text="$(cat "$REPO_SRC/global/$f")"
+    assert_contains "$text" "décision de la spec (une phrase seulement devenue fausse s'amende d'office"
+    assert_not_contains "$text" 'touche la spec'
+  done
+  for f in skills/pr/merge.md agents/feedback-triager.md; do
+    assert_contains "$(cat "$REPO_SRC/global/$f")" 'sans effet sur une décision de la spec'
+  done
+}
+
 test_triage_rates_relevance() {
   local skill tri comments
   skill="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
