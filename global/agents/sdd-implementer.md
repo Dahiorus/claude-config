@@ -26,7 +26,7 @@ dit pas ne s'invente pas.
   (`*.html`, `*.twig`, `*.css`, `*.scss`, gabarit de composant, composable Compose, `res/layout/*.xml`) → skill
   `impeccable` : `impeccable context` une fois (directives init ou doctor ignorées ; il n'écrit rien), puis, dans le
   dossier du skill, `reference/craft-floor.md` lu juste avant la première édition. Liste tenue égale à celle du
-  « Dosage des reviews » de `feature`.
+  « Dosage des reviews » de `~/.claude/skills/feature/reviews.md`.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
 avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt

@@ -3,6 +3,12 @@
 # Les variables définies ici sont utilisées par les fichiers test_*.sh.
 # shellcheck disable=SC2034
 
+FEATURE_DIR="$REPO_SRC/global/skills/feature"
+
+# Texte sur une ligne : une phrase recoupée à 120 colonnes reste trouvable.
+flat() { tr -s '\n ' ' ' <"$1"; }
+feature_all() { cat "$FEATURE_DIR"/*.md | tr -s '\n ' ' '; }
+
 # Crée un bac à sable jetable (chemin avec espaces) contenant une copie du repo.
 setup_sandbox() {
   # Lancés par un hook git (pre-push), les tests héritent de GIT_DIR : leurs dépôts jetables viseraient le vrai.

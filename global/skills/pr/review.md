@@ -89,7 +89,7 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    (appelant non trouvé, valeur possible non vérifiée) : `confirme: false`, pertinence « non vérifié », non-bloquant
    ou question, publiée sous « À vérifier » (étape 4) ; sans cas concret, pas de remarque (« envisager… »).
    Pas de remarque de goût sans règle du projet derrière.
-   Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`,
+   Gravité plafonnée par la pertinence : § « Tri des retours » de `~/.claude/skills/feature/tri.md`,
    « Gravité des reviews » (à lire là-bas).
    Une remarque sur le même point qu'une remarque déjà faite (même fichier, ligne proche ou même symbole, même
    problème) n'est pas rendue, résolue ou non. Sont nouvelles : une remarque résolue dont le code a régressé, et une

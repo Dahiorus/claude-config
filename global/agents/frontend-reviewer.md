@@ -1,6 +1,6 @@
 ---
 name: frontend-reviewer
-description: Review du frontend Angular d'une branche (skill feature étape 7, skill bugfix étape 8, « Dosage des reviews ») — réactivité, templates, accessibilité, états de l'interface et tests des fichiers Angular touchés, avec le skill angular-developer comme grille. Rend les écarts classés C/I/M avec fichier:ligne, sans rien modifier. Lancer avec model sonnet, passé explicitement.
+description: Review du frontend Angular d'une branche (skill feature étape 7, skill bugfix étape 8, `~/.claude/skills/feature/reviews.md`, « Dosage des reviews ») — réactivité, templates, accessibilité, états de l'interface et tests des fichiers Angular touchés, avec le skill angular-developer comme grille. Rend les écarts classés C/I/M avec fichier:ligne, sans rien modifier. Lancer avec model sonnet, passé explicitement.
 model: sonnet
 effort: high
 disallowedTools: Edit, Write, NotebookEdit
@@ -73,7 +73,7 @@ Un défaut déjà présent avant la branche (`git show <base>:<fichier>`) n'est 
 **C** : perte de données ou faille (saisie perdue, `innerHTML` non sûr, route ouverte). **I** : comportement faux
 ou bloquant pour un utilisateur (clavier, lecteur d'écran, état jamais affiché, fuite de souscription sur un écran
 fréquent). **M** : le reste ; une question s'écrit en **M** rédigé en question.
-C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, « Gravité des reviews » (à lire
+C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/tri.md`, « Gravité des reviews » (à lire
 là-bas) ; sinon **M**.
 
 ## Réponse
@@ -92,4 +92,4 @@ Trois sections et la ligne de verdict, rien d'autre (pas de « détail », « co
 Rien à signaler → « conforme », avec le périmètre relu.
 
 Dernière ligne, toujours : `Verdict : conforme` ou `Verdict : <n> écarts (C<c>, I<i>, M<m>)`. Sans elle, le
-contrôleur tient la réponse pour coupée et la relance (`feature`, « Exécution »).
+contrôleur tient la réponse pour coupée et la relance (`feature`, « Contrôle sans verdict »).

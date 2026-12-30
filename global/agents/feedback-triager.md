@@ -32,7 +32,7 @@ pas de graphe : grep.
 
 ## Classer
 
-Critères de la section « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, à lire là-bas. En bref :
+Critères de la section « Tri des retours » de `~/.claude/skills/feature/tri.md`, à lire là-bas. En bref :
 
 | Mode | Classe | Quand |
 |---|---|---|

@@ -13,26 +13,25 @@ nomme, jamais déduites, hors la suite sans relecture humaine de `push.md` (elle
 `view` par défaut. Plusieurs actions à la suite (`/pr 81 squash update-desc`, `/pr push recette`) s'exécutent dans
 l'ordre, arrêt au premier échec ; chaque action attend la fin de la précédente, agents compris (`review comments` :
 `comments` ne lit les fils qu'une fois la review publiée ; sur sa propre PR, la paire reprend selon l'étape 6 de
-`comments.md`). Le texte libre qui suit les actions est une consigne pour elles (« en mode boîte
-noire », « la partie front », « de amercadal »). La PR est cherchée dans le dépôt courant uniquement, sauf
-`worktrees`, qui parcourt tous les dépôts avec un jeton par dépôt pris dans le script.
-Le compte gh vient du profil du projet par le jeton de session que le plugin `profile` exporte : les commandes
-`gh`, `git push`, `git fetch` et `git pull` partent sans préfixe. Avant la première d'entre elles, et après tout
-`cd` vers un autre dépôt, lancer `bash ~/.claude/profile.sh require-token` : s'il échoue, rapporter sa sortie et
-s'arrêter. Un `cd` ne change le jeton qu'à l'appel Bash suivant. Projet sans profil : compte actif. Jamais
-`gh auth switch`. Sur un dépôt privé, un `fetch` sans jeton répond « Repository not found » et laisse `origin/main`
-périmée. En session `EnterWorktree`, Claude Code refuse `git -c …` et `VAR=… git/gh …` : ce skill n'en écrit pas.
-Le classifieur du mode auto peut refuser `gh pr merge` et le push forcé de `rebase` et `squash` : donner alors
-d'emblée la commande à lancer avec `!`. Seul `switch` change la branche de l'arbre
-courant, et seulement s'il est propre : les autres actions travaillent dans l'arbre de la PR, le travail en cours n'est
-pas touché. Ce skill porte toutes les étapes d'une PR, qu'elle vienne de `feature`, de `bugfix` ou de `release` ;
-`feature` reste la référence pour le tri des retours ; la grille qualité est `~/.claude/grille-qualite.md`. Les étapes
-qui demandent du jugement (tri des reliquats, découpage d'une PR volumineuse, conflits de rebase, leçons, tri de
-plus de 3 retours de `comments`) passent par un agent (modèle `sonnet` passé explicitement ; `opus` pour les
-conflits de rebase et le découpage au squash), qui rend sa décision : la session l'applique. Agents nommés de
-`~/.claude/agents` (sauf agent du projet de même nom, qui prime) : `pr-reviewer` (`review`), `feedback-triager`
-(`comments`, reliquats de `merge`), `recette-runner` (`recette`, scénarios rejoués après `merge`), `rebase-resolver`
-(`rebase`), `lessons-extractor` (leçons de `merge`) ; `general-purpose` pour les autres.
+`comments.md`). Le texte libre qui suit les actions est une consigne pour elles (« en mode boîte noire », « la partie
+front », « de amercadal »). La PR est cherchée dans le dépôt courant uniquement, sauf `worktrees`, qui parcourt tous les
+dépôts avec un jeton par dépôt pris dans le script. Le compte gh vient du profil du projet par le jeton de session que
+le plugin `profile` exporte : les commandes `gh`, `git push`, `git fetch` et `git pull` partent sans préfixe. Avant la
+première d'entre elles, et après tout `cd` vers un autre dépôt, lancer `bash ~/.claude/profile.sh require-token` : s'il
+échoue, rapporter sa sortie et s'arrêter. Un `cd` ne change le jeton qu'à l'appel Bash suivant. Projet sans profil :
+compte actif. Jamais `gh auth switch`. Sur un dépôt privé, un `fetch` sans jeton répond « Repository not found » et
+laisse `origin/main` périmée. En session `EnterWorktree`, Claude Code refuse `git -c …` et `VAR=… git/gh …` : ce skill
+n'en écrit pas. Le classifieur du mode auto peut refuser `gh pr merge` et le push forcé de `rebase` et `squash` : donner
+alors d'emblée la commande à lancer avec `!`. Seul `switch` change la branche de l'arbre courant, et seulement s'il est
+propre : les autres actions travaillent dans l'arbre de la PR, le travail en cours n'est pas touché. Ce skill porte
+toutes les étapes d'une PR, qu'elle vienne de `feature`, de `bugfix` ou de `release` ; `~/.claude/skills/feature/tri.md`
+reste la référence pour le tri des retours ; la grille qualité est `~/.claude/grille-qualite.md`. Les étapes qui
+demandent du jugement (tri des reliquats, découpage d'une PR volumineuse, conflits de rebase, leçons, tri de plus de 3
+retours de `comments`) passent par un agent (modèle `sonnet` passé explicitement ; `opus` pour les conflits de rebase et
+le découpage au squash), qui rend sa décision : la session l'applique. Agents nommés de `~/.claude/agents` (sauf agent
+du projet de même nom, qui prime) : `pr-reviewer` (`review`), `feedback-triager` (`comments`, reliquats de `merge`),
+`recette-runner` (`recette`, scénarios rejoués après `merge`), `rebase-resolver` (`rebase`), `lessons-extractor` (leçons
+de `merge`) ; `general-purpose` pour les autres.
 
 ## Dossier de suivi
 
@@ -47,8 +46,9 @@ existant pour ce sujet, daté (`2026-11-08-x`) ou non, se réutilise ; on n'en c
 - `recette.md` : chaque recette, datée : environnement, scénarios et résultat, correctifs (SHA), ce qui reste ;
 - `ponytail-review.md`, `opus-review.md` : rapport complet de chaque review (`feature` étape 7, `bugfix` étape 8) ;
   `code-review.md`, `security-review.md`, `frontend-review.md`, `impeccable-review.md` pour les angles ajoutés
-  (`feature`, « Dosage des reviews ») ; `convergence-N.md` : sortie du tour N de convergence (`feature` étape 5b).
-  Écrits par le contrôleur à partir de la réponse de l'agent, dont le brief interdit d'écrire dans le dossier de suivi ;
+  (`~/.claude/skills/feature/reviews.md`, « Dosage des reviews ») ; `convergence-N.md` : sortie du tour N de convergence
+  (`feature` étape 5b). Écrits par le contrôleur à partir de la réponse de l'agent, dont le brief interdit d'écrire dans
+  le dossier de suivi ;
 - `lecons.md` : une ligne `- <date> (<action>) [<étiquette>] : <friction ou découverte>` par friction (correction de
   l'utilisateur, commande refusée, piège, consigne oubliée) ou découverte (savoir acquis en route qui aurait fait
   gagner du temps : par exemple commande trouvée, manière de tester qui a marché, convention du code suivie,

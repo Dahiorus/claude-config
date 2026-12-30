@@ -37,13 +37,12 @@ L'invocation vaut demande de corriger, pousser et répondre.
      Ni l'un ni l'autre : rien, sans mention (dépôt ou PR non analysés).
      L'un des deux : lire `comments-sonar.md` (ligne « Lu »), qui lit les issues ; chaque issue est un retour.
    Aucun retour → « aucun retour en attente », suivi de la mention Sonar s'il y en a une, et s'arrêter.
-2. Pour chaque retour : vérifier le commentaire dans le code, puis le trier comme dans `feature` (« Tri des retours »).
-   Plus de 3 retours (fils, points hors fil et issues Sonar) : la vérification et le tri passent par l'agent
-   `feedback-triager`
-   (mode `retours`, modèle `sonnet` passé explicitement), qui reçoit les retours (id, `path`, `line`, texte ; pour un
-   point hors fil, son origine, commentaire ou review et id, et son rattachement), les critères du tri ci-dessous, le
-   chemin de la grille du projet et la description de la PR (spec liée comprise), et rend, pour chacun, son tri, la
-   preuve (`fichier:ligne`) et la correction envisagée ; la session corrige.
+2. Pour chaque retour : vérifier le commentaire dans le code, puis le trier comme dans `~/.claude/skills/feature/tri.md`
+   (« Tri des retours »). Plus de 3 retours (fils, points hors fil et issues Sonar) : la vérification et le tri passent
+   par l'agent `feedback-triager` (mode `retours`, modèle `sonnet` passé explicitement), qui reçoit les retours (id,
+   `path`, `line`, texte ; pour un point hors fil, son origine, commentaire ou review et id, et son rattachement), les
+   critères du tri ci-dessous, le chemin de la grille du projet et la description de la PR (spec liée comprise), et
+   rend, pour chacun, son tri, la preuve (`fichier:ligne`) et la correction envisagée ; la session corrige.
    Les issues Sonar comptent dans ce seuil ; l'agent reçoit pour chacune sa `key`, l'origine « issue Sonar », son
    rattachement et son texte.
    Tri :

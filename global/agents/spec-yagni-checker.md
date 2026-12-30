@@ -63,4 +63,4 @@ Trois parties, dans cet ordre : **À corriger**, **À trancher**, **Écarté** ;
 Chaque écart donne sa sorte (utilitaire existant, option spéculative, optimisation prématurée), le § de la spec et
 sa preuve. Rien à signaler : la seule ligne `Verdict : rien à signaler`.
 Sinon, dernière ligne : `Verdict : <c> à corriger, <t> à trancher, <e> écartés`. Sans elle, le contrôleur tient la
-réponse pour coupée et la relance (`feature`, « Exécution »).
+réponse pour coupée et la relance (`feature`, « Contrôle sans verdict »).

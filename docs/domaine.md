@@ -88,7 +88,7 @@ mergées n'est pas relu ; les `fichier:ligne` des remarques viennent toujours du
 Responsabilité : traiter ce que les relecteurs ont écrit sur une PR (corriger, écarter, faire trancher) et leur
 répondre · Dans le code : `global/skills/pr/comments.md` · Dépend de : Relecture de PR (en amont : ses remarques sur
 un fichier hors du diff et ses points « À vérifier » arrivent dans le `body` de sa review, avec `fichier:ligne`), tri
-de `feature` (§ « Tri des retours »), Profils (soi = compte du profil)
+(§ « Tri des retours » de `~/.claude/skills/feature/tri.md`), Profils (soi = compte du profil)
 · Dépend aussi de : SonarQube Cloud (issues Sonar, par le MCP `sonarqube`)
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
@@ -231,16 +231,17 @@ passe, sauf un corps en ligne, qui se juge sur la seule commande.
 
 Responsabilité : faire contrôler une spec ou un plan avant qu'ils s'ouvrent dans Plannotator, pour que l'utilisateur
 n'y tranche que ce qui reste ; nommer le contrôle qui n'a rendu aucun verdict (validation fonctionnelle, contrôle de
-tâche, convergence, reviews) · Dans le code : `global/skills/feature/SKILL.md` (§ « Validation fonctionnelle »,
-étapes 1 et 2, § « Exécution »), `global/skills/bugfix/SKILL.md` (étape 8), `global/skills/ddd/SKILL.md`
-(§ `revue`), `global/agents/spec-yagni-checker.md`, `global/agents/sdd-task-reviewer.md`,
-`global/agents/convergence-checker.md`, `global/agents/sdd-final-reviewer.md`, `global/agents/frontend-reviewer.md`
+tâche, convergence, reviews) · Dans le code : `global/skills/feature/SKILL.md` (§ « Contrôle sans verdict »),
+`conception.md` (§ « Validation fonctionnelle », étapes 1 et 1b), `plan.md` (étape 2), `execution.md`, `reviews.md`,
+`global/skills/bugfix/SKILL.md` (étape 8), `global/skills/ddd/SKILL.md` (§ `revue`),
+`global/agents/spec-yagni-checker.md`, `global/agents/sdd-task-reviewer.md`, `global/agents/convergence-checker.md`,
+`global/agents/sdd-final-reviewer.md`, `global/agents/frontend-reviewer.md`
 · Dépend de :
 Plannotator (en aval : « à trancher » → blocs `:::question`)
 
 | Terme | Définition métier | Dans le code | À ne pas dire |
 |---|---|---|---|
-| Validation fonctionnelle | Contrôle d'une spec ou d'un plan, sans la conversation ni l'avis de l'auteur, avant leur première ouverture dans Plannotator | § « Validation fonctionnelle » | relecture (c'est celle d'une PR) |
+| Validation fonctionnelle | Contrôle d'une spec ou d'un plan, sans la conversation ni l'avis de l'auteur, avant leur première ouverture dans Plannotator | § « Validation fonctionnelle » de `conception.md` | relecture (c'est celle d'une PR) |
 | Revue métier | Contrôle qu'une spec ou un plan répond au besoin et parle le langage du glossaire | `ddd revue` | review (c'est celle de l'étape 7) |
 | Écart | Point relevé par la validation fonctionnelle (`ddd revue`, `spec-yagni-checker`), trié à corriger, à trancher ou écarté | rapport de `ddd revue`, réponse de `spec-yagni-checker` | finding, remarque (c'est celle d'une PR) |
 | Contrôle YAGNI | Contrôle d'une spec contre le code du dépôt, à la recherche d'un utilitaire existant, d'une option spéculative ou d'une optimisation prématurée | `spec-yagni-checker` | relecteur YAGNI, revue YAGNI |
@@ -248,9 +249,9 @@ Plannotator (en aval : « à trancher » → blocs `:::question`)
 | Option spéculative | Option, mode, réglage ou cas que la spec ajoute sans que la demande initiale le demande | — | évolutivité |
 | Optimisation prématurée | Cache, parallélisme ou détour écrit pour la vitesse sans lenteur constatée ni volume qui l'exige | — | performance |
 | Review finale | Relecture du code de la branche à l'étape 7 (`ponytail-review` et `sdd-final-reviewer`, Opus), après l'implémentation | `final-review.md` | revue métier |
-| Tri des retours | Vérification dans le code de chaque point d'une review, d'une recette ou d'un relecteur, puis classement à corriger, écarté ou à trancher ; commun à `feature`, `bugfix` et `pr` (`comments`, `recette`) | § « Tri des retours » de `feature`, agent `feedback-triager`, `final-review.md` | triage |
+| Tri des retours | Vérification dans le code de chaque point d'une review, d'une recette ou d'un relecteur, puis classement à corriger, écarté ou à trancher ; commun à `feature`, `bugfix` et `pr` (`comments`, `recette`) | § « Tri des retours » de `~/.claude/skills/feature/tri.md`, agent `feedback-triager`, `final-review.md` | triage |
 | Pertinence | Ce que vaut un point pour l'utilisateur du code : probabilité (courant, rare, théorique, jugée dans le contexte du projet), impact réel (données, cassé, gêne, cosmétique) et coût du correctif (trivial, petit, lourd), avec le chemin qui y mène | ligne `Pertinence :` de chaque point trié et de chaque remarque de `pr-reviewer` | gravité (poids pour le merge), criticité (danger de la PR), sévérité |
-| Cas limite | Point de faible pertinence, écarté même au correctif facile ; jamais un impact données ni un écart de fidélité. Définition unique : § « Tri des retours » de `feature` | écarté « cas limite » | edge case |
+| Cas limite | Point de faible pertinence, écarté même au correctif facile ; jamais un impact données ni un écart de fidélité. Définition unique : § « Tri des retours » de `~/.claude/skills/feature/tri.md` | écarté « cas limite » | edge case |
 | Surqualité | Correction d'un cas limite, ou correctif lourd hors des cases « corriger » de la grille, dont le coût (code, review, délai des features suivantes) dépasse ce qu'il évite | — | robustesse, sur-ingénierie |
 | Point non retenu | « À trancher » que l'utilisateur n'a pas retenu, point hors périmètre ou reliquat, reporté au reste à faire avec sa pertinence, sauf s'il est de faible pertinence (il reste dans `final-review.md`) ; jamais un écarté | « points non retenus » de `final-review.md` | reliquat (plus large) |
 | Contrôle non lancé | Contrôle (validation fonctionnelle, contrôle de tâche, convergence, review finale, review de `bugfix`, contrôle d'un document de référence (`derive-checker`)) qui n'a rendu aucun verdict deux fois de suite (erreur, délai, réponse vide ou coupée, ou sans la ligne de verdict que son agent ou son skill définit) : on ne sait rien du document ou du code relu | « non lancé » dans le rapport du contrôleur | aucun défaut, aucun point, rien à signaler, conforme, convergé (ce sont des verdicts) |
@@ -280,7 +281,8 @@ compacte la sortie avant le plafond)
 
 Invariants : le plafond ne vaut que pour Bash, `Read` garde son défaut (25 000 tokens) ; une sortie lue par un
 programme (`| wc -l`, `| jq`, redirection, `$(…)`) n'est pas plafonnée ; un fichier d'action du skill `pr` (lu via sa
-table « Actions à fichier ») se lit par `Read`, jamais par `cat`.
+table « Actions à fichier ») ou un fichier d'étape du skill `feature` (colonne « Lire » de son cycle) se lit par
+`Read`, jamais par `cat`.
 
 ## Contexte : Ménage des worktrees
 
