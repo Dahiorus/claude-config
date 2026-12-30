@@ -21,7 +21,8 @@ de travail pour que le sandbox laisse écrire, avec les fichiers ignorés que le
 `isolation: "worktree"` part de `main` et disparaît si l'agent s'arrête sans commit. Le brief donne le chemin absolu du
 worktree : l'implémenteur y lit, écrit et commite (chemins absolus, `git -C <dossier>`), jamais dans le dépôt principal.
 Il rend son rapport dans sa réponse, le contrôleur l'écrit dans le dossier de suivi. Puis leurs commits se reportent sur
-la branche dans l'ordre du plan (`cherry-pick`) et le contrôle Haiku passe sur le résultat, tâche par tâche ; son brief
+la branche dans l'ordre du plan (`cherry-pick`) et le contrôle Haiku passe sur le résultat, tâche par tâche, un seul
+agent à la fois (deux contrôles dans le même arbre corrompent les sorties de build) ; son brief
 dit que les SHA du rapport de worktree diffèrent après le report et donne le nouveau SHA de chaque tâche. Conflit au
 report ou fichier touché hors de sa liste → reprendre les tâches restantes du lot une par une. Dans tous les cas, en fin
 de lot : `git worktree remove --force <dossier>` et `git branch -D wt/task-<n>` (le `cherry-pick` change les SHA, `-d`

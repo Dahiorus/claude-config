@@ -33,7 +33,8 @@ Pour chacun :
   aucun message.
 - **Doc** (tâche de mise à jour de la doc, « — » à la place du §) : pas de test attendu. Le grep des termes retirés et
   la relecture, contre le code, des passages de la doc du projet (AGENTS.md, README, glossaire…) qui décrivent le
-  comportement changé en tiennent lieu ; un passage resté faux rend la tâche partielle.
+  comportement changé en tiennent lieu ; un passage resté faux rend la tâche partielle. Exception, en PR multiples :
+  ce que le glossaire dit d'une story d'une PR suivante n'est pas un passage faux (`feature/plan.md`).
 - **Portée** : une règle appliquée à une partie seulement de sa portée est partielle.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`

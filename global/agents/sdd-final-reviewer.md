@@ -48,6 +48,9 @@ pas de graphe : grep.
   passages de la doc du projet que le correctif rend obsolètes.
 - **Doc du projet** (AGENTS.md, README, glossaire…), feature comme bugfix : relire contre le code les passages qui
   décrivent le comportement changé. Un passage que la branche rend faux et laisse tel quel est une omission.
+  Exception, en PR multiples : le glossaire porte les termes et invariants de toutes les stories (`feature/plan.md`).
+  Ce qu'il dit d'une story d'une PR suivante n'est pas un écart ; ce qu'il dit d'une story de cette PR ou d'une
+  précédente se relit contre le code.
 - Un écart (ajout, omission, règle appliquée à une partie seulement de sa portée) est au moins **I**.
 
 ## 2. Grille qualité

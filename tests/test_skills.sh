@@ -605,6 +605,19 @@ test_reviewers_replay_in_a_fresh_dir() {
   done
 }
 
+# Deux contrôles dans le même arbre corrompent les sorties de build.
+test_task_controls_run_one_at_a_time() {
+  assert_contains "$(flat "$REPO_SRC/global/skills/feature/execution.md")" 'un seul agent à la fois'
+}
+
+# Le glossaire garde toutes les stories (feature/plan.md) : les deux agents qui le relisent contre le code le savent.
+test_glossary_ahead_of_code_is_not_a_gap() {
+  local f
+  for f in sdd-final-reviewer convergence-checker; do
+    assert_contains "$(flat "$REPO_SRC/global/agents/$f.md")" "dit d'une story d'une PR suivante n'est pas un"
+  done
+}
+
 test_impeccable_audit_has_verdict_line() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(flat "$FEATURE_DIR/reviews.md")" \
