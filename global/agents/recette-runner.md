@@ -24,7 +24,11 @@ l'application : la session s'en charge.
 - **Interface web** : un scénario = un seul appel `browser_run_code_unsafe` de Playwright, qui enchaîne ses étapes et
   renvoie l'observé de chacune. Snapshot et capture seulement sur un écart, sauf scénario confronté à une maquette :
   capture de chaque état, comparée à la planche du brief.
-- **Données** : avant un scénario, vérifier que ses données existent (objet, mode, volume). Absentes → scénario
+- Un scénario qui a un écran se joue par clics et saisies, jamais par un appel d'API (`page.request`, `fetch`). Écran
+  introuvable → « non conforme », la recherche faite dans « Observé ». Scénario sans écran selon le brief → le jouer
+  par l'API et l'écrire dans « Observé ».
+- **Données** : avant un scénario, vérifier que ses données existent (objet, mode, volume) et sont
+  dans l'état qu'il demande (ni terminé ni verrouillé s'il le modifie). Sinon → scénario
   « non joué, données absentes », jamais conforme. Ne pas les créer sans que le brief le dise.
 - **Compte** : scénario qui dépend d'un rôle → vérifier que le navigateur est connecté avec le compte du brief. Compte
   non donné ou connexion impossible → scénario « non joué, rôle absent », jamais conforme.

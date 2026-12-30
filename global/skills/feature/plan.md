@@ -47,12 +47,16 @@ d'une couche à l'autre (garde de type, `?? throw`, valeur inconnue → 422) a s
 reprend un refus existant. Un test d'un refus que le plan retire passe par le composant réel qui le jugeait (vraie base
 pour une lecture) : si le refus dépendait d'un paramètre que le plan supprime, une doublure ne peut plus reproduire ce
 refus, et le test reste vert même quand le composant réel refuse encore. Un test existant que le plan rend faux est
-nommé dans la tâche qui le casse. Un test ajouté à
+nommé dans la tâche qui le casse. Une valeur par défaut ou un repli retiré peut laisser vert un test qui s'appuyait
+dessus (attendu `null` ou vide) : le plan cherche ces tests et les nomme, à réécrire ou à supprimer,
+dans la tâche qui fait le retrait. Un test ajouté à
 un fichier de test existant ne redéclare aucun nom de premier niveau de ce fichier (constante, fonction, import, classe)
 : le plan relit ces noms et renomme l'ajout. Une redéclaration casse à l'exécution (JS) ou écrase l'ancien test sans
 erreur (bash, Python). Une tâche dont le test vise un symbole encore absent l'écrit : « rouge attendu : échec de
 compilation ». Une tâche dont un test ne contient que des assertions négatives l'écrit : « rouge attendu : par mutation
-(<code à casser>) ». Le plan d'un changement de règle métier, de route, de contrat d'API, de schéma ou de tout autre
+(<code à casser>) ». Résultat qui peut venir de plusieurs sources (paramètre, réglage, défaut) : le test donne à chacune
+une valeur différente, sinon il reste vert quand le code lit la mauvaise.
+Le plan d'un changement de règle métier, de route, de contrat d'API, de schéma ou de tout autre
 comportement que la doc décrit a sa tâche de mise à jour de la doc du projet (AGENTS.md, README, glossaire…). Elle met à
 jour chaque passage que le changement rend obsolète, trouvé par le grep des termes retirés et par la relecture des
 passages qui décrivent le comportement changé (une phrase peut devenir fausse sans qu'aucun terme soit retiré), et cite
