@@ -44,7 +44,10 @@ figé toute donnée tirée au hasard. Un test cité comme preuve d'un critère, 
 échoue quand on retire le code qu'il couvre (garde, branche) : le plan relit chaque test contre le code qu'il couvre
 (code existant pour une caractérisation, code du plan pour un critère). Chaque refus que le code du plan pose ou déplace
 d'une couche à l'autre (garde de type, `?? throw`, valeur inconnue → 422) a son test dans la même tâche, même s'il
-reprend un refus existant. Un test existant que le plan rend faux est nommé dans la tâche qui le casse. Un test ajouté à
+reprend un refus existant. Un test d'un refus que le plan retire passe par le composant réel qui le jugeait (vraie base
+pour une lecture) : si le refus dépendait d'un paramètre que le plan supprime, une doublure ne peut plus reproduire ce
+refus, et le test reste vert même quand le composant réel refuse encore. Un test existant que le plan rend faux est
+nommé dans la tâche qui le casse. Un test ajouté à
 un fichier de test existant ne redéclare aucun nom de premier niveau de ce fichier (constante, fonction, import, classe)
 : le plan relit ces noms et renomme l'ajout. Une redéclaration casse à l'exécution (JS) ou écrase l'ancien test sans
 erreur (bash, Python). Une tâche dont le test vise un symbole encore absent l'écrit : « rouge attendu : échec de
