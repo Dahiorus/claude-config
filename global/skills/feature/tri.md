@@ -50,7 +50,11 @@ Seule définition : agents et skills y renvoient sans la recopier.
   écrite du projet (correctif trivial ou petit), défaut confirmé dans le code (« non
   vérifié » ne porte que sur la probabilité), correctif sans effet sur le comportement voulu par la spec ni sur la
   portée, une seule façon raisonnable de faire. Corrigé d'office,
-  un commit par point ou groupe cohérent, SHA reporté.
+  un commit par point ou groupe cohérent, SHA reporté. La session corrige elle-même, ce que l'utilisateur retient
+  compris ; aux étapes 6 et 7 de `feature`, un correctif **lourd** devient une tâche ajoutée au plan, confiée à un
+  `sdd-implementer` (`execution.md`, étape 4, contrôle compris). Titrée `### Task <N> : …` à la suite de la
+  numérotation, elle a sa ligne dans la table de traçabilité (l'id du point à la place du § s'il n'en a pas). Ensuite,
+  vérification (étape 5) et scénarios touchés de la recette, comme après tout correctif (`reviews.md`, étape 7).
 - **Écarté** : faux positif, écart imposé par le framework, hors grille, ou **cas limite**, même au correctif facile.
   Une ligne de raison, rien à faire.
   Un point jugé cosmétique ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet

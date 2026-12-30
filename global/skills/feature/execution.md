@@ -42,7 +42,8 @@ fichier de la portée ; en PR multiples, seulement ceux des tâches communes et 
 sont ignorées). Il ne touche ni au code ni à la spec : chaque exigence absente ou partielle devient une tâche ajoutée à
 la fin de la story en cours (en fin de plan pour une PR unique), sous « Convergence N » (N : numéro du tour), titrée
 `### Task <N> : …` à la suite de la numérotation du plan (`plan.md`, étape 2), avec le § de spec et le test attendu,
-commitée par le contrôleur. Ce test échoue sans le code qu'il couvre (voir **Plan** dans `plan.md`). Tâche de doc : « —
+et reçoit sa ligne dans la table de traçabilité ; le contrôleur commite les deux.
+Ce test échoue sans le code qu'il couvre (voir **Plan** dans `plan.md`). Tâche de doc : « —
 » à la place du §, « rouge attendu : aucun (doc) » à la place du test. Avant d'écrire ces tâches, relire `plan.md`.
 Tâches ajoutées → retour à l'étape 4 pour elles seules, puis 5 et 5b. Rien à ajouter → « convergé », plan inchangé.
 Toujours pas convergé après 3 tours → s'arrêter et rapporter les écarts restants. Sa sortie va dans `convergence-N.md`
@@ -52,8 +53,10 @@ dans sa réponse, le contrôleur les écrit et commite le plan
 ## Étape 6 — Recette
 
 Si le plan en prévoit une : la faire soi-même dans le navigateur (Playwright), les données de chaque scénario
-vérifiées, puis un appel par scénario, comme dans `/pr recette` (`~/.claude/skills/pr/recette.md`, étapes 1 et 3),
-résultat dans `recette.md` du dossier de suivi (skill `pr`, « Dossier de suivi »). Skill ou agent modifié : la
+vérifiées, puis un appel par scénario, comme dans `/pr recette` (`~/.claude/skills/pr/recette.md`, étapes 1 et 3)
+mais sans l'agent `recette-runner`, application lancée et arrêtée comme à ses étapes 2 et 6, résultat dans
+`recette.md` du dossier de suivi (skill `pr`, « Dossier de suivi »).
+Skill ou agent modifié : la
 recette est un agent neuf qui l'exécute sur un cas réel, et elle se
 relance sur le texte final après les correctifs de review, avant `/pr push`. Avant la review, un skill modifié passe
 aussi une recette à blanc : un agent neuf dit ce qu'il ferait dans chaque situation de la spec, sans rien pousser ; son

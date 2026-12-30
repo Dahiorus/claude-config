@@ -32,7 +32,8 @@ Obligatoire, avant toute remarque, même sur un diff qui semble simple :
 - Les conventions de l'`AGENTS.md` du projet priment : un projet qui reste en `NgModule` ou en formulaires réactifs
   n'est pas signalé pour ça.
 - Rien ne se modifie dans le dépôt de travail : ni édition, ni commit, ni `git switch`. Pour lancer un test ou lire
-  une autre révision, un `git worktree add` hors du dépôt de travail, supprimé à la fin.
+  une autre révision, un `git worktree add` hors du dépôt de travail, dans un dossier neuf (`mktemp -d`), supprimé
+  à la fin.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
 avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt

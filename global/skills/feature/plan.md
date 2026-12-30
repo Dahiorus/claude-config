@@ -36,7 +36,8 @@ enchaîner
 
 **Plan** — une table de traçabilité en tête : chaque exigence de la spec (§) → tâche → test qui la prouve ; pour chaque
 fichier touché, les usages trouvés à l'étape 1b, ce qu'ils deviennent et le test qui fige ce qu'il garde inchangé, sinon
-la caractérisation à ajouter au §5. Une exigence sans test, ou une tâche sans exigence, est un défaut du plan. Les tests
+la caractérisation à ajouter au §5. Une exigence sans test, ou une tâche sans exigence (hors correctif lourd de
+`tri.md`), est un défaut du plan. Les tests
 du plan couvrent les cas combinés des critères d'acceptation. Un test affirme le critère tel que la spec l'écrit, sans
 en garder une partie : un cas « sur A et sur B » a un cas pour A et un pour B ; un cas combiné (« invalide et trop long
 ») a son propre test, ou un jeu de données par combinaison ; « octet pour octet » compare la sortie entière, après avoir
