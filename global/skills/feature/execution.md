@@ -51,9 +51,10 @@ dans sa réponse, le contrôleur les écrit et commite le plan
 
 ## Étape 6 — Recette
 
-Si le plan en prévoit une : la faire soi-même dans le navigateur (Playwright), un appel par scénario comme dans
-`/pr recette` (`~/.claude/skills/pr/recette.md`, étape 3), résultat dans `recette.md` du dossier de suivi (skill `pr`, «
-Dossier de suivi »). Skill ou agent modifié : la recette est un agent neuf qui l'exécute sur un cas réel, et elle se
+Si le plan en prévoit une : la faire soi-même dans le navigateur (Playwright), les données de chaque scénario
+vérifiées, puis un appel par scénario, comme dans `/pr recette` (`~/.claude/skills/pr/recette.md`, étapes 1 et 3),
+résultat dans `recette.md` du dossier de suivi (skill `pr`, « Dossier de suivi »). Skill ou agent modifié : la
+recette est un agent neuf qui l'exécute sur un cas réel, et elle se
 relance sur le texte final après les correctifs de review, avant `/pr push`. Avant la review, un skill modifié passe
 aussi une recette à blanc : un agent neuf dit ce qu'il ferait dans chaque situation de la spec, sans rien pousser ; son
 brief donne le chemin du `SKILL.md` de la branche (le skill installé peut venir d'une autre) et ne souffle pas la règle

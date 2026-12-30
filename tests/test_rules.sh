@@ -388,6 +388,12 @@ test_agents_model_and_effort() {
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/recette.md")" \
     '« non joué, rôle absent » ; créer un compte ou accorder un droit demande l'"'"'accord'
   assert_contains "$(cat "$REPO_SRC/global/agents/recette-runner.md")" 'scénario « non joué, rôle absent », jamais conforme'
+  for f in global/agents/recette-runner.md global/skills/pr/recette.md; do
+    assert_contains "$(flat "$REPO_SRC/$f")" "se joue par clics et saisies, jamais par un appel d'API"
+    assert_contains "$(flat "$REPO_SRC/$f")" 'introuvable → « non conforme »'
+    assert_contains "$(flat "$REPO_SRC/$f")" 'ni terminé ni verrouillé s'
+    assert_contains "$(flat "$REPO_SRC/$f")" '« non joué, données absentes », jamais conforme'
+  done
 }
 
 # Les reviews de fin de développement prennent leur effort dans le frontmatter et pr-reviewer n'en reçoit aucun ; seul
