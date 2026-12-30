@@ -23,6 +23,10 @@ ligne faite, numérotation, sections, date « Mis à jour le ». Sans convention
 
 ## Actions
 
+Point écrit ou reformulé dans le fichier, quelle que soit l'action : ce que Claude y affirme du code se vérifie dans le
+code (écritures et lectures, pas un nom) ; un usage, une portée ou une priorité que l'utilisateur n'a pas dits se
+demandent.
+
 - **`show`** — les points ouverts (ni rayés, ni cochés `[x]`), groupés par section, numéros d'origine conservés s'il y en a, une
   ligne chacun : titre et résumé. Puis le total. Pas de vérification du code.
 - **`sync [depuis <date|sha>]`** — vérifier chaque point ouvert contre le code, puis mettre le fichier à jour.
