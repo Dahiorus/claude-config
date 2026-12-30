@@ -584,6 +584,27 @@ test_merge_repoint_base_outside_deleted_batch() {
   assert_contains "$t" 'Base elle-même dans le lot supprimé : remonter sa chaîne `baseRefName` jusqu'"'"'à une branche gardée, main au bout.'
 }
 
+# Le push automatique suit les correctifs de review : sans ces phrases, il partirait sur un code non revérifié.
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_review_fixes_are_reverified() {
+  local reviews; reviews="$(flat "$FEATURE_DIR/reviews.md")"
+  assert_contains "$reviews" 'Une fois tous les correctifs faits, relancer aussi la vérification (étape 5)'
+  assert_contains "$reviews" 'au-delà de la réponse, la rouvrir (`--gate`)'
+  assert_contains "$(flat "$REPO_SRC/global/skills/bugfix/SKILL.md")" \
+    'une fois tous les correctifs faits, relancer la vérification (étape 6)'
+}
+
+# Le contrôleur et l'agent lisent chacun leur fichier : la consigne du dossier neuf vit dans les trois.
+test_reviewers_replay_in_a_fresh_dir() {
+  local f
+  for f in skills/feature/reviews.md agents/sdd-final-reviewer.md agents/frontend-reviewer.md; do
+    # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+    assert_contains "$(flat "$REPO_SRC/global/$f")" 'dans un dossier neuf'
+    # shellcheck disable=SC2016
+    assert_contains "$(flat "$REPO_SRC/global/$f")" '(`mktemp -d`)'
+  done
+}
+
 test_impeccable_audit_has_verdict_line() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(flat "$FEATURE_DIR/reviews.md")" \

@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-29.
+Mis à jour le 2026-12-30.
 
 ## Features
 
@@ -179,12 +179,12 @@ Mis à jour le 2026-12-29.
     `Not read:`) : à revérifier à chaque montée de version du plugin, sinon faux « non lancé ». (reliquat de #188)~~
     Fait : `test_external_controls_keep_end_markers` lit le skill `pr-risk` et le cache de ponytail, vérifié au
     lancement des tests. (#190)
-22. **`Recommended:` désigné par sa lettre dans les `:::question`** : Plannotator ne reconnaît que le libellé entier du
-    choix (skill `plannotator`, « Asking the reviewer questions ») ; « Recommended: A. » s'affiche comme une option de
-    plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter dans
+22. ~~**`Recommended:` désigné par sa lettre dans les `:::question`** : Plannotator ne reconnaît que le libellé entier
+    du choix (skill `plannotator`, « Asking the reviewer questions ») ; « Recommended: A. » s'affiche comme une option
+    de plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter dans
     `~/.claude/skills/feature/conception.md` (étape 1) : recopier le libellé, jamais la lettre ; garde possible (test ou
     hook) sur un `Recommended:` qui ne reprend aucun `- [ ]` du bloc. (défaut ancien, vu en recette Plannotator le
-    2026-11-24)
+    2026-11-24)~~ Fait : règle à l'étape 1 de `conception.md` ; garde non écrite, une seule phrase demande ce bloc.
 23. ~~**`install` ne retire pas les liens orphelins de `~/.claude`** : après un revert ou la suppression d'un fichier
     de `global/`, le lien mort se retire à la main. Vu pour le skill `profile` et pour le retour arrière de la grille
     qualité.~~ (#197, leçons de la PR de la grille qualité)
@@ -196,10 +196,14 @@ Mis à jour le 2026-12-29.
     le transcript prend alors le relais.~~ (PR du passage noté à l'appel du skill)
     Fait : `agent_id` et `agent_type` présents dans l'entrée d'un appel `Skill` de sous-agent (sondage du 30/11,
     spec `2026-11-30-humanizer-writer-design.md`).
-25. **Sorties Bash : 43 % de la croissance de contexte** (analyse du 30/11) : plafond `BASH_MAX_OUTPUT_LENGTH` à
+25. ~~**Sorties Bash : 43 % de la croissance de contexte** (analyse du 30/11) : plafond `BASH_MAX_OUTPUT_LENGTH` à
     12 000 posé (#202). Reste : mesurer le gain net (`mesure2.py`, dossier de suivi non versionné
     `.superpowers/sdd/2026-12-01-sorties-bash-read/`), dû depuis le 2026-12-09, puis rayer ce point. Retiré : « avec
-    `Read` » dans les agents de review, aucun ne lit un fichier de skill de plus de 12 000 caractères.
+    `Read` » dans les agents de review, aucun ne lit un fichier de skill de plus de 12 000 caractères.~~
+    Fait : mesuré le 2026-12-30 sur les transcripts depuis le 2026-12-02 (`gain.py` : caractères évités ;
+    `part-bash.py` : part de Bash ; les deux dans ce dossier de suivi). Sessions principales : 14 M de caractères
+    évités, relectures déduites (environ 5 % de la croissance). La part de Bash n'a pas baissé : 51 % avant et après,
+    mesurés depuis le 2026-11-25, sur un autre échantillon que les 43 % du titre.
 27. ~~**Hook humanizer : un passage noté couvre toute la session** (`global/humanizer-hook.sh`) : la marque est unique
     par session et sans lien avec le fichier réécrit. Un seul passage, de l'agent `humanizer-writer` ou du skill
     direct, laisse partir les textes publiés ensuite sans qu'ils soient passés. Piste : noter le chemin du fichier
@@ -301,23 +305,26 @@ Mis à jour le 2026-12-29.
     Pertinence : gêne, correctif lourd — règles moins bien suivies une fois le contexte compacté. (dette ancienne,
     § 7 de la spec `2026-12-29-decoupage-skill-feature-design`)
 
-47. **Cas sans réponse dans `feature` et `bugfix`** (textes anciens, repris tels quels par le découpage). Pertinence :
-    courant, gêne, correctif petit — l'agent devine, en général juste. (recette à blanc du découpage de `feature`)
-    - Après un correctif de review, rien ne dit de relancer la vérification, ni, hors skill ou agent, la recette si le
-      correctif change ce qu'elle a joué (`feature/reviews.md`, `bugfix` étape 8) ; seul
-      `pr/push.md` exige une vérification au vert.
-    - Étapes 6 et 7 : qui corrige, la session ou un `sdd-implementer` ? Qui joue la recette, la session (étape 6) ou
-      `recette-runner` (`pr/recette.md`, étape 3) ?
-    - Étape 7 : une spec amendée après un « à trancher » retourne-t-elle dans Plannotator ?
-    - Étape 1b : la spec se commite, sans dire que c'est sur `feat/…`. Étape 2 : les corrections de `ddd revue`
-      sur le plan se commitent-elles sans annotation ?
-    - Étape 5b : la tâche ajoutée entre-t-elle dans la table de traçabilité ?
-    - ~~`progress.md` et les briefs vont dans deux dossiers différents : le dire au même endroit.~~ Faux positif :
-      `feature/execution.md`, « PR multiples, briefs et paquets de review », le dit.
-    - Agent dont seul un renvoi change : faut-il la recette en session neuve ?
-    - ~~`bugfix` : le rapport de l'étape 8 précède-t-il le push de l'étape 9 ?~~ Faux positif : « Rapport à la fin de
-      l'étape 8 ».
+47. ~~**Cas sans réponse dans `feature` et `bugfix`** (textes anciens, repris tels quels par le découpage). Pertinence :
+    courant, gêne, correctif petit — l'agent devine, en général juste. (recette à blanc du découpage de `feature`)~~
+    Fait (décisions du 2026-12-30) :
+    - Après les correctifs de review : vérification relancée, et scénarios de recette touchés rejoués
+      (`feature/reviews.md`, `bugfix` étape 8).
+    - Étapes 6 et 7 : la session corrige ; un correctif lourd devient une tâche de `sdd-implementer`
+      (`feature/tri.md`). La session joue aussi la recette (`feature/execution.md`, étape 6).
+    - Spec amendée après un « à trancher » : Plannotator seulement si l'amendement dépasse la réponse
+      (`feature/reviews.md`).
+    - Spec commitée sur `feat/<sujet>` ; corrections de `ddd revue` sur le plan commitées avant l'ouverture
+      (`feature/conception.md`).
+    - Tâche de convergence : une ligne dans la table de traçabilité (`feature/execution.md`, étape 5b).
+    - `progress.md` et les briefs, rapport de `bugfix` avant le push : faux positifs. Agent dont seul un renvoi change :
+      recette en session neuve, comme tout agent modifié.
 
 48. **`pr/SKILL.md` au plafond de 200 lignes** : un renvoi allongé oblige à recouper tout le paragraphe, et un rebase
     le fait passer à 201 (commit refusé). Piste : sortir une section dans son fichier (`## Aide`). Pertinence :
     courant, gêne, correctif petit. (leçons de plusieurs PR depuis le 24/11)
+
+49. **`todo sync` : points ouverts listés à la main avant les lots** (`global/skills/todo/SKILL.md`, `sync`) : un point
+    ouvert a été oublié dans les lots des `todo-verifier`. Piste : un script du skill, avec son test, qui rend les
+    points ouverts (un point rayé en partie compris), lancé avant de répartir ; `show` s'en sert aussi. Pertinence :
+    limité, gêne, correctif petit. (leçon de la PR #292)

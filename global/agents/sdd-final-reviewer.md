@@ -25,7 +25,8 @@ docblock, un nom ou la description ne prouvent rien ; sans preuve, pas de remarq
 ## Où rejouer
 
 Pour lancer un test, muter du code ou lire une autre révision : un dépôt jetable ou un `git worktree add` hors du
-dépôt de travail, supprimé à la fin. Jamais `git switch`, jamais d'édition ni de commit dans le dépôt de travail.
+dépôt de travail, dans un dossier neuf (`mktemp -d`), supprimé à la fin. Jamais `git switch`, jamais d'édition ni de
+commit dans le dépôt de travail.
 Ne rien écrire dans le dossier de suivi (`.superpowers/sdd/…`) : le contrôleur écrit `opus-review.md` à partir de ta
 réponse.
 

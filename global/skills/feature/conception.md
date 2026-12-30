@@ -11,7 +11,8 @@ fixent les consignes du projet (à défaut `docs/superpowers/specs/`), avec les 
 arguments `<fichier de la spec> --gate --json`, mode approbation) : appliquer chaque annotation, rouvrir jusqu'à
 l'approbation. Les questions de clarification du brainstorming ne se posent pas dans le chat : la spec est rédigée tout
 de suite, chaque point que seul l'utilisateur peut trancher y devient un bloc `:::question` à l'endroit qu'il touche,
-avec contexte, choix et `Recommended:` (syntaxe et règles : skill `plannotator`, § « Asking the reviewer questions »).
+avec contexte, choix et `Recommended:` (syntaxe et règles : skill `plannotator`, § « Asking the reviewer questions »),
+qui recopie le libellé entier d'un choix, jamais sa lettre.
 Les réponses reviennent en tête du retour : remplacer chaque bloc par la décision en prose, adapter la spec, rouvrir ;
 une question `Skipped` garde son bloc au tour suivant. Une affirmation de la spec sur le comportement d'un outil ou d'un
 code existant (cause d'un échec, sortie d'une commande) se rejoue avant d'être écrite, jamais de mémoire
@@ -20,8 +21,10 @@ code existant (cause d'un échec, sortie d'une commande) se rejoue avant d'être
 
 Dès `"decision": "approved"`, **sans demander** : (a) relire les annotations et les réponses aux questions jointes à
 l'approbation, appliquer chacune à la spec (aucun bloc `:::question` ni renvoi à une question (« 3e question ») ne reste
-: une question non répondue prend la recommandation, notée comme telle) et commiter, avec le glossaire mis à jour par
-`ddd` ; une annotation qui change le comportement ou la portée → rouvrir Plannotator (`--gate`) ; (b) vérifier chaque
+: une question non répondue prend la recommandation, notée comme telle) et commiter
+sur la branche `feat/<sujet>` (absente : la créer ici, depuis la branche principale à jour du distant), avec le
+glossaire mis à jour par `ddd` ;
+une annotation qui change le comportement ou la portée → rouvrir Plannotator (`--gate`) ; (b) vérifier chaque
 fichier de la section « Portée » : il existe, la signature ou le champ cité correspond au code actuel ; (c) chercher
 dans tout le dépôt (grep, LSP) les usages de chaque symbole, route, champ ou concept modifié (liste fermée changée
 (étendue, réduite, renommée) : codes, listes copiées, mais aussi messages d'erreur et traductions écrits pour l'ancienne
@@ -79,6 +82,8 @@ chemin de la spec et la racine du dépôt pour seule entrée, part en arrière-p
 `ddd revue spec` au message suivant. Les deux tournent en même temps ; aucun écart ne s'applique avant le retour
 des deux. Un plan n'y passe pas. Les « à corriger » de `ddd revue` et, pour une spec, du contrôle YAGNI
 s'appliquent avant l'ouverture, leurs « à trancher » deviennent des blocs `:::question` à l'endroit qu'ils touchent.
+Plan déjà commité : ces corrections ont leur propre commit, avant l'ouverture, car il peut être
+approuvé sans annotation.
 Un point relevé par les deux donne une seule correction ou un seul bloc ; un « à trancher » posé sur un passage
 qu'un « à corriger » de l'autre réécrit porte sur le texte corrigé. Le rapport du contrôle YAGNI reste dans la
 conversation, comme celui de `ddd revue`. Les réouvertures suivantes ne les relancent pas, sauf si les annotations
