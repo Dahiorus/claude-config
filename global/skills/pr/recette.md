@@ -38,8 +38,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
 4. **Correctifs** — avant de tenir un écart de l'agent pour un défaut, relire soi-même ce qu'il dit vide ou absent
    (élément dans la page, ligne en base), avec le compte et les données du scénario. Écart qui ne tient pas → faire
    rejouer le scénario dans ces conditions, sans rien corriger.
-   Les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario
-   déduit se trient comme dans `feature` (« Tri des retours ») : « à corriger » corrigés d'office, « à trancher »
+   Les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario déduit se trient comme
+   dans `~/.claude/skills/feature/tri.md` (« Tri des retours ») : « à corriger » corrigés d'office, « à trancher »
    rapportés. Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Fichier de rendu dans un
    projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).
    Intention ambiguë ou changement de comportement non prévu par la spec → « à trancher ». Puis contrôle des copies

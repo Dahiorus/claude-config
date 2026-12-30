@@ -152,12 +152,13 @@ Mis à jour le 2026-12-29.
     « dossiers ignorés par git dont les tests ont besoin », et à vérifier que la copie depuis le dépôt principal
     n'est pas refusée dans le worktree. (reliquat de cette PR)~~ Fait : le contrôleur cite les dossiers dans le brief ;
     `cp -a` est accepté dans le worktree isolé, `git -C <dépôt principal>` y est refusé.
-15. **Règle `pr-risk` de `feature` (« Dosage des reviews »), reçue d'un autre projet par `/notify`** : appliquée telle
-    quelle, avec trois écarts à la grille. ~~Vocabulaire d'un projet PHP/SQL (« docblock », « alias », « schéma
-    SQL ») à généraliser~~ : c'est celui de `pr-reviewer`, `sdd-final-reviewer` et `pr/review.md`, gardé ; « le dire
-    dans son brief » alors que `pr-risk` se lance sans argument (« Dosage des reviews », première puce) : dire comment
-    lui passer l'information ; la vérification des dangers avant de les relayer manque aussi à `pr/push.md`
-    (étape 4) et à `pr/review.md` (étape 3), qui lancent aussi `pr-risk`. (relecture de cette PR)
+15. **Règle `pr-risk` de `feature` (« Dosage des reviews » de `~/.claude/skills/feature/reviews.md`), reçue d'un autre
+    projet par `/notify`** : appliquée telle quelle, avec trois écarts à la grille. ~~Vocabulaire d'un projet PHP/SQL
+    (« docblock », « alias », « schéma SQL ») à généraliser~~ : c'est celui de `pr-reviewer`, `sdd-final-reviewer` et
+    `pr/review.md`, gardé ; « le dire dans son brief » alors que `pr-risk` se lance sans argument
+    (« Dosage des reviews » de `~/.claude/skills/feature/reviews.md`, première puce) : dire comment lui passer
+    l'information ; la vérification des dangers avant de les relayer manque aussi à `pr/push.md` (étape 4) et à
+    `pr/review.md` (étape 3), qui lancent aussi `pr-risk`. (relecture de cette PR)
 16. ~~**Règles de l'audit du `CLAUDE.md` restées en prose** (2026-11-21) : deux contrôles proposés n'ont pas été
     écrits. Agents qui citent `git grep` sans `git -C <racine>` : trois exceptions (`todo-verifier` et
     `sdd-task-reviewer` cherchent dans une révision ; le brief de `sdd-final-reviewer` ne donne pas de racine, sa
@@ -178,11 +179,12 @@ Mis à jour le 2026-12-29.
     `Not read:`) : à revérifier à chaque montée de version du plugin, sinon faux « non lancé ». (reliquat de #188)~~
     Fait : `test_external_controls_keep_end_markers` lit le skill `pr-risk` et le cache de ponytail, vérifié au
     lancement des tests. (#190)
-22. **`Recommended:` désigné par sa lettre dans les `:::question`** : Plannotator ne reconnaît que le libellé entier
-    du choix (skill `plannotator`, « Asking the reviewer questions ») ; « Recommended: A. » s'affiche comme une
-    option de plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter
-    dans `feature` (étape 1, ligne 20) : recopier le libellé, jamais la lettre ; garde possible (test ou hook) sur un
-    `Recommended:` qui ne reprend aucun `- [ ]` du bloc. (défaut ancien, vu en recette Plannotator le 2026-11-24)
+22. **`Recommended:` désigné par sa lettre dans les `:::question`** : Plannotator ne reconnaît que le libellé entier du
+    choix (skill `plannotator`, « Asking the reviewer questions ») ; « Recommended: A. » s'affiche comme une option de
+    plus « A. » marquée Recommended, et « Accept recommended » choisit cette option vide. Règle à ajouter dans
+    `~/.claude/skills/feature/conception.md` (étape 1) : recopier le libellé, jamais la lettre ; garde possible (test ou
+    hook) sur un `Recommended:` qui ne reprend aucun `- [ ]` du bloc. (défaut ancien, vu en recette Plannotator le
+    2026-11-24)
 23. ~~**`install` ne retire pas les liens orphelins de `~/.claude`** : après un revert ou la suppression d'un fichier
     de `global/`, le lien mort se retire à la main. Vu pour le skill `profile` et pour le retour arrière de la grille
     qualité.~~ (#197, leçons de la PR de la grille qualité)
@@ -293,3 +295,29 @@ Mis à jour le 2026-12-29.
     la CI et du déploiement en arrière-plan, et `--match-head-commit`. Au premier `/pr merge` d'un dépôt qui a une CI,
     vérifier que le merge attend le code 0 et porte sur le SHA suivi, puis que chaque run de déploiement est suivi.
     Pertinence : rare, cassé, correctif trivial. (PR #287, recette à blanc)
+
+46. **`bugfix/SKILL.md` et `pr/review.md` encore denses** : cellules de tableau de plusieurs centaines de mots dans le
+    premier, 264 lignes dans le second (seuil 200). Piste : le même découpage que `feature`, un fichier par moment.
+    Pertinence : gêne, correctif lourd — règles moins bien suivies une fois le contexte compacté. (dette ancienne,
+    § 7 de la spec `2026-12-29-decoupage-skill-feature-design`)
+
+47. **Cas sans réponse dans `feature` et `bugfix`** (textes anciens, repris tels quels par le découpage). Pertinence :
+    courant, gêne, correctif petit — l'agent devine, en général juste. (recette à blanc du découpage de `feature`)
+    - Après un correctif de review, rien ne dit de relancer la vérification, ni, hors skill ou agent, la recette si le
+      correctif change ce qu'elle a joué (`feature/reviews.md`, `bugfix` étape 8) ; seul
+      `pr/push.md` exige une vérification au vert.
+    - Étapes 6 et 7 : qui corrige, la session ou un `sdd-implementer` ? Qui joue la recette, la session (étape 6) ou
+      `recette-runner` (`pr/recette.md`, étape 3) ?
+    - Étape 7 : une spec amendée après un « à trancher » retourne-t-elle dans Plannotator ?
+    - Étape 1b : la spec se commite, sans dire que c'est sur `feat/…`. Étape 2 : les corrections de `ddd revue`
+      sur le plan se commitent-elles sans annotation ?
+    - Étape 5b : la tâche ajoutée entre-t-elle dans la table de traçabilité ?
+    - ~~`progress.md` et les briefs vont dans deux dossiers différents : le dire au même endroit.~~ Faux positif :
+      `feature/execution.md`, « PR multiples, briefs et paquets de review », le dit.
+    - Agent dont seul un renvoi change : faut-il la recette en session neuve ?
+    - ~~`bugfix` : le rapport de l'étape 8 précède-t-il le push de l'étape 9 ?~~ Faux positif : « Rapport à la fin de
+      l'étape 8 ».
+
+48. **`pr/SKILL.md` au plafond de 200 lignes** : un renvoi allongé oblige à recouper tout le paragraphe, et un rebase
+    le fait passer à 201 (commit refusé). Piste : sortir une section dans son fichier (`## Aide`). Pertinence :
+    courant, gêne, correctif petit. (leçons de plusieurs PR depuis le 24/11)

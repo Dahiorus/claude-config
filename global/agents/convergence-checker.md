@@ -70,4 +70,4 @@ pas de graphe : grep.
    Titres `### Task <entier>`, jamais « Tâche » ni « Task C1 » : `task-brief` ne les trouverait pas.
 
 Dernière ligne, toujours : `Verdict : convergé` ou `Verdict : <n> écarts`. Sans elle, le contrôleur tient la
-réponse pour coupée et la relance (`feature`, « Exécution »).
+réponse pour coupée et la relance (`feature`, « Contrôle sans verdict »).

@@ -74,7 +74,7 @@ signaler.
 Erreur avalée et test absent, avec les règles de l'étape 2 de `~/.claude/skills/pr/review.md` : les lire là-bas.
 Correspondance des gravités : bloquant → **I** (**C** si l'échec perd ou corrompt des données), non-bloquant → **M**,
 question → **M** rédigé en question.
-C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/SKILL.md`, « Gravité des reviews » (à lire
+C ou I : plafond du § « Tri des retours » de `~/.claude/skills/feature/tri.md`, « Gravité des reviews » (à lire
 là-bas ; un écart de fidélité du §1, copie de règle du §2 comprise, y est un écart à la demande) ; sinon **M**.
 
 ## Réponse
@@ -89,4 +89,4 @@ Le rapport complet, dans la réponse :
 Rien à signaler → « conforme », avec le périmètre relu.
 
 Dernière ligne, toujours : `Verdict : conforme` ou `Verdict : <n> écarts (C<c>, I<i>, M<m>)`. Sans elle, le
-contrôleur tient la réponse pour coupée et la relance (`feature`, « Exécution »).
+contrôleur tient la réponse pour coupée et la relance (`feature`, « Contrôle sans verdict »).

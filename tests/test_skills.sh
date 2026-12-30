@@ -102,7 +102,7 @@ test_quality_grid_guard_catches_folded_citation() {
 # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
 test_conflict_check_before_reviews() {
   local feature bugfix
-  feature="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  feature="$(flat "$FEATURE_DIR/reviews.md")"
   bugfix="$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")"
   assert_contains "$feature" 'puis `git merge-tree --write-tree HEAD origin/<base>`'
   assert_contains "$feature" 'Conflit : sortie 1 et sortie standard non vide'
@@ -118,11 +118,12 @@ test_conflict_check_before_reviews() {
 
 test_triage_asks_only_on_spec_decision() {
   local f text
-  for f in skills/feature/SKILL.md agents/feedback-triager.md; do
+  for f in skills/feature/tri.md agents/feedback-triager.md; do
     text="$(cat "$REPO_SRC/global/$f")"
     assert_contains "$text" "décision de la spec (une phrase seulement devenue fausse s'amende d'office"
     assert_not_contains "$text" 'touche la spec'
   done
+  assert_not_contains "$(feature_all)" 'touche la spec'
   for f in skills/pr/merge.md agents/feedback-triager.md; do
     assert_contains "$(cat "$REPO_SRC/global/$f")" 'sans effet sur une décision de la spec'
   done
@@ -130,9 +131,9 @@ test_triage_asks_only_on_spec_decision() {
 
 test_triage_rates_relevance() {
   local skill tri comments
-  skill="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  skill="$(cat "$FEATURE_DIR/conception.md")"
   comments="$(cat "$REPO_SRC/global/skills/pr/comments.md")"
-  tri="$(sed -n '/^## Tri des retours/,/^## Grille qualité/p' "$REPO_SRC/global/skills/feature/SKILL.md")"
+  tri="$(cat "$FEATURE_DIR/tri.md")"
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$tri" '`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`'
   assert_contains "$tri" '**courant** (un usage normal y passe)'
@@ -147,7 +148,7 @@ test_triage_rates_relevance() {
   assert_contains "$tri" "ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet"
   assert_contains "$comments" 'ni un point cosmétique qui viole une règle écrite du projet'
   assert_contains "$(cat "$REPO_SRC/global/agents/feedback-triager.md")" '- Un point cosmétique ne s'"'"'écarte, ni ne se classe « cas limite »'
-  assert_not_contains "$tri" 'elle, il est **rare**'
+  assert_not_contains "$(feature_all)" 'elle, il est **rare**'
   assert_contains "$tri" 'Courant × cassé n'"'"'y suffit qu'"'"'avec le défaut constaté'
   local repro='Un **courant** ou un **cassé** sans reproduction lancée (test, commande, scénario) ne compte pas'
   local f
@@ -168,17 +169,17 @@ test_triage_rates_relevance() {
 « À vérifier »'
   # l'agent ne voit pas les fils Copilot : sa bloquante sur le même point reste (étape 3b)
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" 'faites, hors fils Copilot (l'"'"'étape 3b les applique)'
-  assert_not_contains "$tri" "$repro"
-  assert_not_contains "$tri" 'la lancer soi-même'
+  assert_not_contains "$(feature_all)" "$repro"
+  assert_not_contains "$(feature_all)" 'la lancer soi-même'
   assert_contains "$tri" 'Le relecteur ne lance pas de reproduction'
   assert_contains "$tri" 'Lancer un test existant ou la vérification de sa grille reste permis'
   assert_contains "$tri" 'Un impact **données** ou **cassé** au chemin non établi se remonte quand même'
   assert_contains "$tri" 'Le test de non-régression absent d'"'"'un correctif reste'
   assert_contains "$tri" '**théorique** (aucun usage'
-  assert_contains "$tri" '**données** (perte, corruption, fuite, sécurité)'
+  assert_contains "$tri" '**données** (perte, saisie non enregistrée comprise, corruption, fuite, sécurité)'
   assert_contains "$tri" '**trivial** (quelques lignes, ni branche ni test ajoutés)'
   assert_contains "$tri" '- **À trancher** : case « à trancher », « non vérifié » d'"'"'impact **données**, ou case'
-  assert_not_contains "$tri" '« non vérifié » de gêne ou cosmétique'
+  assert_not_contains "$(feature_all)" '« non vérifié » de gêne ou cosmétique'
   assert_contains "$tri" 'puis une ligne pour tous les cas limites'
   assert_contains "$comments" 'une ligne pour tous les cas limites écartés (leurs ids)'
   assert_contains "$tri" '**courant** (le bug est arrivé), toujours « à corriger » quels que soient l'"'"'impact et le coût, jamais un cas limite.'
@@ -193,8 +194,8 @@ test_triage_rates_relevance() {
   assert_contains "$tri" 'ni reste à faire ni issue'
   assert_contains "$tri" 'une ligne par point corrigé d'"'"'office (id, pertinence, coût, SHA)'
   assert_contains "$tri" 'sauf cas limite établi'
-  assert_not_contains "$tri" '2-3 lignes : impact concret, options, recommandation'
-  assert_contains "$skill" '| « Le correctif est facile, je le fais » |'
+  assert_not_contains "$(feature_all)" '2-3 lignes : impact concret, options, recommandation'
+  assert_contains "$tri" '| « Le correctif est facile, je le fais » |'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$tri" '(`Pertinence : <impact>, correctif <coût> — <où>`) ; un faux positif'
 }
@@ -218,8 +219,8 @@ test_leftovers_drop_edge_cases() {
   assert_not_contains "$triager" 'à trancher : impact, options, recommandation |'
   assert_contains "$triager" '| retours | **à corriger** | case « corriger » du tri'
   assert_contains "$triager" 'case « corriger » du tri ou écart à la demande, défaut confirmé dans le code'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'défaut confirmé dans le code (« non'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" '- **À corriger** : case « corriger » ou écart de fidélité ou de conformité'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'défaut confirmé dans le code (« non'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" '- **À corriger** : case « corriger » ou écart de fidélité ou de conformité'
   assert_contains "$triager" 'sans effet sur le comportement voulu par la spec ni sur la portée'
   assert_contains "$triager" '| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri'
   assert_contains "$comments" 'jamais un écart'
@@ -233,9 +234,9 @@ test_leftovers_drop_edge_cases() {
     assert_not_contains "$f" 'remarque sans probabilité non triviale'
   done
   assert_contains "$triager" 'Chaque point, sauf faux positif, reçoit sa ligne de pertinence'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'Seule définition : agents et skills y renvoient'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" 'ou sort de ce que la branche touche. Jamais un impact **données**.'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" '(copie de règle qui la contredit comprise)'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'Seule définition : agents et skills y renvoient'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'ou sort de ce que la branche touche. Jamais un impact **données**.'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" '(copie de règle qui la contredit comprise)'
   assert_contains "$triager" '| retours | **à trancher** | « à trancher » du tri'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$comments" '« à trancher » du tri de `feature`'
@@ -254,7 +255,7 @@ test_review_remarks_carry_relevance() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$reviewer" '`texte` commence par sa ligne de pertinence'
   local tri
-  tri="$(sed -n '/^## Tri des retours/,/^## Grille qualité/p' "$REPO_SRC/global/skills/feature/SKILL.md")"
+  tri="$(flat "$FEATURE_DIR/tri.md")"
   assert_contains "$tri" 'C ou I exigent un impact **données**, une probabilité **courant** avec un impact **cassé**, ou un écart à la demande'
   assert_contains "$tri" 'Le test de non-régression absent d'"'"'un correctif reste'
   assert_contains "$review" 'la ligne de pertinence'
@@ -585,17 +586,17 @@ test_merge_repoint_base_outside_deleted_batch() {
 
 test_impeccable_audit_has_verdict_line() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" \
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" \
     'Son brief exige une dernière ligne `Verdict : <n> points`'
 }
 
 test_recette_rules_in_feature_and_bugfix() {
   local f
-  for f in feature bugfix; do
-    assert_contains "$(cat "$REPO_SRC/global/skills/$f/SKILL.md")" \
+  for f in feature/execution.md bugfix/SKILL.md; do
+    assert_contains "$(flat "$REPO_SRC/global/skills/$f")" \
       "un skill modifié passe aussi une recette à blanc : un agent neuf dit ce qu'il ferait"
     # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
-    assert_contains "$(cat "$REPO_SRC/global/skills/$f/SKILL.md")" \
+    assert_contains "$(flat "$REPO_SRC/global/skills/$f")" \
       'Un agent modifié se recette dans une session neuve (`claude -p`)'
   done
 }
@@ -676,4 +677,57 @@ test_merge_waits_ci_in_background_and_names_marker() {
     assert_contains "$(cat "$PR_SKILL_DIR/merge-pile.md")" 'dont la règle du refus par la garde humanizer vaut aussi ici'
     assert_contains "$(cat "$PR_SKILL_DIR/squash.md")" 'sans tube dans `<build>`'
   }
+}
+
+test_feature_cycle_matches_files() {
+  local listed files
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  listed="$(grep -E '^\| [0-9]+b? \||^`/feature report` →' "$FEATURE_DIR/SKILL.md" | sed 's/.*| \([^|]*\) |$/\1/' |
+    grep -oE '`[a-z]+\.md`' | tr -d '`' | sort -u)"
+  files="$(find "$FEATURE_DIR" -maxdepth 1 -name '*.md' ! -name SKILL.md -printf '%f\n' | sort)"
+  assert_eq "$listed" "$files" "colonne « Lire » et fichiers du dossier"
+}
+
+test_feature_skill_stays_short() {
+  local f
+  (( $(wc -c <"$FEATURE_DIR/SKILL.md") <= 14000 )) || fail "feature/SKILL.md dépasse 14 000 octets"
+  for f in "$FEATURE_DIR"/*.md; do
+    (( $(wc -l <"$f") <= 200 )) || fail "$f dépasse 200 lignes"
+  done
+}
+
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_feature_step_files_read_with_read() {
+  local t; t="$(flat "$FEATURE_DIR/SKILL.md")"
+  assert_contains "$t" 'se lit en entier, par `Read`, jamais par `cat`, avant sa première action'
+  assert_contains "$t" 'relire celui de l'"'"'étape en cours, jamais agir de mémoire'
+  assert_contains "$t" 'Fichier introuvable → le dire et s'"'"'arrêter.'
+}
+
+# shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+test_feature_internal_references_name_their_file() {
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'Avant d'"'"'écrire ces tâches, relire `plan.md`.'
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'Avant d'"'"'amender, relire `conception.md` (spec) ou `plan.md` (plan).'
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'avant d'"'"'amender, relire `conception.md` (spec) ou `plan.md` (plan).'
+  assert_contains "$(flat "$FEATURE_DIR/report.md")" 'du dossier de suivi (`~/.claude/skills/pr/SKILL.md`, « Dossier de suivi »)'
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" '**trier les points** (`tri.md`)'
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'est coupé (`~/.claude/skills/feature/SKILL.md`, « Contrôle sans verdict »)'
+  # Session relancée par « corrige … » : elle ne lit pas execution.md, où vit la règle de la recette relancée.
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'Skill ou agent modifié : après les correctifs, relancer la recette sur le texte final, avant `/pr push` (`execution.md`, étape 6).'
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'y compris après un `/clear` : relire `final-review.md`)'
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'Avant de corriger, relire `execution.md` (« Règles de l'"'"'exécution »).'
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'Écart trouvé par la recette : lire `tri.md` avant de le classer.'
+  assert_contains "$(flat "$FEATURE_DIR/plan.md")" 'relire `conception.md`, « Validation fonctionnelle », avant de la lancer'
+  assert_contains "$(flat "$FEATURE_DIR/SKILL.md")" '(liste du § « Dosage des reviews » de `reviews.md`)'
+}
+
+# Une section partie de feature/SKILL.md se cite par le chemin de son fichier, sinon le lecteur ne la trouve pas.
+# shortcut: un renvoi coupé par un retour à la ligne échappe au test, à revoir si un cas réel le demande.
+test_feature_no_stale_reference() {
+  local hits
+  # shellcheck disable=SC2016 # motif de grep, accents graves littéraux
+  hits="$(git -C "$REPO_SRC" grep -nE \
+    '`feature`?[^|`]{0,12}« ?(Exécution|Tri des retours|Dosage des reviews)|(Tri des retours|Dosage des reviews) ?»[^|]{0,8}`(~/\.claude/skills/)?feature(/SKILL\.md)?`|feature \(« Exécution' \
+    -- global tests docs/domaine.md ':!tests/test_skills.sh' || true)"
+  assert_eq "$hits" "" "renvoi vers une section partie de feature/SKILL.md"
 }

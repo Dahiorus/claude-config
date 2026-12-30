@@ -172,7 +172,7 @@ test_agents_with_root_run_git_from_it() {
 }
 
 # Un contrôle finit sa réponse par une ligne `Verdict :` : sans elle, le contrôleur la tient pour coupée, la relance
-# puis l'écrit « non lancé » (feature, « Exécution »).
+# puis l'écrit « non lancé » (feature, « Contrôle sans verdict »).
 # shortcut: vérifie la présence de « dernière ligne » et de `Verdict : `, pas leur lien, à revoir sur un cas réel.
 test_controls_define_final_verdict_line() {
   local f
@@ -184,7 +184,7 @@ test_controls_define_final_verdict_line() {
   done
 }
 
-# feature (« Exécution ») tient pour coupée une réponse de pr-risk sans `Not read:`, et de ponytail-review sans
+# feature (« Contrôle sans verdict ») tient pour coupée une réponse de pr-risk sans `Not read:`, et de ponytail-review sans
 # `Verdict:` ni `Looks good. Ship.` : un skill qui change sa formule de fin donnerait des « non lancé » à tort (#190).
 # shortcut: ponytail se lit dans le cache du plugin installé, au lancement des tests (pre-push) et non à
 # `claude plugin update` ; plugin absent du poste, seul pr-risk est vérifié. Vérif dans `update` si un cas le demande.
@@ -198,7 +198,7 @@ test_external_controls_keep_end_markers() {
     [[ -n "$dir" ]] || continue
     f="$dir/skills/ponytail-review/SKILL.md"
     { grep -qF 'Verdict:' "$f" && grep -qF 'Looks good. Ship.' "$f"; } ||
-      fail "$f : Verdict: ou Looks good. Ship. absent, revoir feature (« Exécution ») et docs/domaine.md"
+      fail "$f : Verdict: ou Looks good. Ship. absent, revoir feature (« Contrôle sans verdict ») et docs/domaine.md"
   done <<<"$dirs"
 }
 
@@ -335,11 +335,12 @@ test_exploring_agents_locate_with_graphify() {
 # au 14/12) et les audits lancent `context`, plus `detect` sur le web (1 audit sur 6 lançait `context`, aucun `detect`).
 # shellcheck disable=SC2016 # backticks Markdown littéraux
 test_impeccable_reaches_ui_edits_and_audits() {
-  local f
+  local f t
   for f in global/skills/feature/SKILL.md global/agents/sdd-implementer.md; do
-    grep -q 'craft-floor.md` lu juste avant' "$REPO_SRC/$f" || fail "$f : craft-floor avant l'édition d'interface absent"
-    grep -q '`impeccable context` une fois' "$REPO_SRC/$f" || fail "$f : impeccable context avant l'édition absent"
-    grep -q 'PRODUCT.md`, `DESIGN.md` ou `.impeccable/`' "$REPO_SRC/$f" || fail "$f : condition projet impeccable absente"
+    t="$(flat "$REPO_SRC/$f")"
+    grep -q 'craft-floor.md` lu juste avant' <<<"$t" || fail "$f : craft-floor avant l'édition d'interface absent"
+    grep -q '`impeccable context` une fois' <<<"$t" || fail "$f : impeccable context avant l'édition absent"
+    grep -q 'PRODUCT.md`, `DESIGN.md` ou `.impeccable/`' <<<"$t" || fail "$f : condition projet impeccable absente"
   done
   for f in global/skills/bugfix/SKILL.md global/skills/pr/comments.md global/skills/pr/recette.md; do
     grep -q 'skill `impeccable`, comme dans `feature` (« Interface »)' "$REPO_SRC/$f" ||
@@ -349,13 +350,13 @@ test_impeccable_reaches_ui_edits_and_audits() {
   done
   local pat
   for pat in '`*.html`' '`*.twig`' '`*.css`' '`*.scss`' 'gabarit de composant' 'composable Compose' '`res/layout/*.xml`'; do
-    { grep -qF "$pat" "$REPO_SRC/global/skills/feature/SKILL.md" &&
+    { grep -qF "$pat" <<<"$(flat "$FEATURE_DIR/reviews.md")" &&
       grep -qF "$pat" "$REPO_SRC/global/agents/sdd-implementer.md"; } ||
       fail "fichier de rendu $pat absent de la liste de feature ou de sdd-implementer"
   done
-  for f in global/skills/feature/SKILL.md global/skills/pr/review.md; do
-    grep -q '`impeccable context` se lance' "$REPO_SRC/$f" || fail "$f : impeccable context absent de l'audit"
-    grep -q '`impeccable detect --json`' "$REPO_SRC/$f" || fail "$f : impeccable detect absent de l'audit web"
+  for f in global/skills/feature/reviews.md global/skills/pr/review.md; do
+    grep -q '`impeccable context` se lance' <<<"$(flat "$REPO_SRC/$f")" || fail "$f : impeccable context absent de l'audit"
+    grep -q '`impeccable detect --json`' <<<"$(flat "$REPO_SRC/$f")" || fail "$f : impeccable detect absent de l'audit web"
   done
 }
 
@@ -398,10 +399,16 @@ test_end_reviews_get_effort_only_from_frontmatter() {
     '(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)[^|]*effort[ `:"]*(medium|high|xhigh|max)|effort[ `:"]*(medium|high|xhigh|max)[^|]*(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)' \
     -- global/skills || true)"
   assert_eq "$hits" "" "effort passé à l'appel d'une review de fin de développement"
+  # Même garde sur les phrases coupées par la recoupe à 120 colonnes : une ligne par paragraphe ou par puce.
+  # shellcheck disable=SC2016 # idem
+  hits="$(awk 'FNR == 1 || /^$/ || /^- / || /^\|/ { print "" } { printf "%s ", $0 }' "$FEATURE_DIR"/*.md | grep -E \
+    '(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)[^|.]*effort[ `:"]*(medium|high|xhigh|max)|effort[ `:"]*(medium|high|xhigh|max)[^|.]*(sdd-final-reviewer|frontend-reviewer|rebase-resolver|pr-reviewer)' \
+    || true)"
+  assert_eq "$hits" "" "effort passé à l'appel d'une review, phrase sur plusieurs lignes"
   # shellcheck disable=SC2016 # backticks littéraux du Markdown
-  assert_contains "$(tr '\n' ' ' <"$REPO_SRC/global/skills/feature/SKILL.md")" \
+  assert_contains "$(flat "$FEATURE_DIR/reviews.md")" \
     '`general-purpose` (**Sonnet**, effort `high`, passés explicitement)'
-  assert_contains "$(cat "$REPO_SRC/global/skills/feature/SKILL.md")" \
+  assert_contains "$(flat "$FEATURE_DIR/SKILL.md")" \
     "l'effort, jamais : il vient du frontmatter de l'agent"
   assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" \
     "l'effort jamais : il vient du frontmatter"
@@ -410,12 +417,12 @@ test_end_reviews_get_effort_only_from_frontmatter() {
 # Implémenteur Sonnet, Opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop (spec 2026-12-22-modeles-agents, R5).
 test_implementer_opus_for_delicate_tasks() {
   local t
-  t="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  t="$(flat "$FEATURE_DIR/execution.md")"
   assert_contains "$t" 'Exception, **Opus** (modèle passé explicitement) : une tâche que le plan marque « Opus »'
   # shellcheck disable=SC2016 # accents graves du Markdown
   assert_contains "$t" 'l'"'"'implémenteur neuf des tours 4-5 du fix loop de `subagent-driven-development` (les tours 1-3 reprennent'
   # shellcheck disable=SC2016 # accents graves du Markdown
-  assert_contains "$t" 'ligne `**Modèle :** Opus — <raison>` sous son titre : `task-brief` la recopie dans le brief'
+  assert_contains "$(flat "$FEATURE_DIR/plan.md")" 'ligne `**Modèle :** Opus — <raison>` sous son titre : `task-brief` la recopie dans le brief'
   assert_contains "$(sed -n 's/^description: //p' "$REPO_SRC/global/agents/sdd-implementer.md")" \
     'opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop'
 }
@@ -424,8 +431,8 @@ test_implementer_opus_for_delicate_tasks() {
 # refuse la tâche faute de preuve du rouge.
 test_doc_task_marker_shared() {
   local f
-  for f in global/skills/feature/SKILL.md global/agents/convergence-checker.md \
+  for f in global/skills/feature/plan.md global/skills/feature/execution.md global/agents/convergence-checker.md \
     global/agents/sdd-implementer.md global/agents/sdd-task-reviewer.md; do
-    assert_contains "$(cat "$REPO_SRC/$f")" '« rouge attendu : aucun (doc) »'
+    assert_contains "$(flat "$REPO_SRC/$f")" '« rouge attendu : aucun (doc) »'
   done
 }

@@ -86,11 +86,11 @@ test_livraison_auto_suite_skips() {
 
 test_livraison_auto_feature_bugfix_point_to_push() {
   local feature bugfix
-  feature="$(cat "$REPO_SRC/global/skills/feature/SKILL.md")"
+  feature="$(flat "$FEATURE_DIR/SKILL.md")"
   bugfix="$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")"
   assert_contains "$feature" "« Push automatique » de \`pr/push.md\`"
   assert_contains "$feature" "merger attend toujours une demande explicite"
-  assert_not_contains "$feature" "attendent toujours une demande explicite"
+  assert_not_contains "$(feature_all)" "attendent toujours une demande explicite"
   assert_contains "$bugfix" "« Push automatique » de \`pr/push.md\`"
   assert_contains "$bugfix" "ou merger sans demande explicite"
   assert_contains "$bugfix" "puis, sans « à trancher » en attente, le commit de l'étape 9 et le"
