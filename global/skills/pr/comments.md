@@ -57,7 +57,7 @@ L'invocation vaut demande de corriger, pousser et répondre.
      est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;
      jamais un écart de conformité à la demande, ni un point cosmétique qui viole une règle écrite du projet
      (« Écarté » du tri de `feature`), ni une régression courante ou rare que la spec ne demande pas, ni un
-     commentaire que la branche a rendu faux (« Cas limite » du même tri).
+     commentaire ou un passage de doc que la branche a rendu faux (« Cas limite » du même tri).
    - « à trancher » (« à trancher » du tri de `feature`, ambigu, changement de comportement non prévu par la spec)
      → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord. La recommandation
      n'est une décision qu'après l'accord de l'utilisateur : avant, aucun fichier ni réponse ne la présente comme

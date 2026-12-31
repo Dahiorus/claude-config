@@ -61,7 +61,8 @@ demandent.
      de la suppression. Un « fait » se relit contre le libellé du point avant de rayer : la preuve doit porter sur
      l'objet que le point vise, pas sur un voisin ni sur le défaut qu'il signale.
   3. Specs et PR mergées depuis le point de départ : leurs « hors périmètre » et reliquats absents du fichier sont des
-     ajouts à proposer. Ils sont souvent dans le corps des règles plutôt que dans une section :
+     ajouts à proposer, si « Report » de `~/.claude/skills/feature/tri.md` les retient.
+     Ils sont souvent dans le corps des règles plutôt que dans une section :
      `grep -in "hors périmètre\|reliquat"` sur les specs ajoutées ou modifiées par ces commits. Idem pour les
      `TODO`, `FIXME` et `shortcut:` ajoutés par ces commits (`git diff <sha>..origin/main | grep -E '^\+.*(TODO|FIXME|shortcut:)'`,
      avec une date : `<sha>` = `git rev-list -1 --before=<date> origin/main`), sans doublon avec un point existant.

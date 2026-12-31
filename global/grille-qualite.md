@@ -40,8 +40,7 @@ adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (
      pour une volée), jamais à la lecture ;
   7. fonction ≤ 20 lignes (composant d'interface ≤ 40), fichier ≤ 200 lignes (fichier de test ou de fixtures : pas
      de seuil de taille, découpé seulement s'il mêle plusieurs rôles) ; un fichier déjà au-delà avant la
-     branche ne se signale que s'il grossit de plus de deux lignes, et part au reste à faire plutôt qu'en découpage
-     imposé ;
+     branche ne se signale pas, même s'il grossit : ni découpage, ni reste à faire, ni issue ;
   8. ≤ 4 dépendances par constructeur ;
   9. pas d'état mutable exposé : objets immuables, flux en lecture seule, *Tell, don't ask*.
 

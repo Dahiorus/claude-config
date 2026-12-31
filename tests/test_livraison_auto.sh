@@ -67,7 +67,7 @@ test_livraison_auto_suite_steps() {
   assert_contains "$t" "aucun scénario prévu (plan, \`recette.md\`) : rien"
   assert_contains "$t" "après un push automatique (recette locale conforme"
   assert_contains "$t" "--json title,body"
-  assert_contains "$t" "Correctif de \`recette\` poussé : un tour de \`review comments\`"
+  assert_contains "$t" "Correctif de \`recette\`, ou correctif lourd de \`comments\` seul, poussé : un tour de \`review comments\`"
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/review.md")" "Sautée dans la suite sans relecture humaine"
 }
 

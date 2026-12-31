@@ -14,7 +14,9 @@ grille qualité. Grille du projet ou non, elle cherche aussi les erreurs avalée
 `/pr review` (`~/.claude/skills/pr/review.md`, étape 2) ; ses gravités deviennent I pour bloquant (C si l'échec perd ou
 corrompt des données), M pour non-bloquant, M rédigé en question pour question. Écrire les deux dans `final-review.md`
 du dossier de suivi (skill `pr`, « Dossier de suivi », qui définit `<sujet>` et fait réutiliser un dossier existant :
-celui de `feat/<sujet>-p<n>` pour les PR suivantes d'une feature en PR multiples, un fichier par story), numérotées une
+celui de `feat/<sujet>-p<n>` pour les PR suivantes d'une feature en PR multiples, un fichier par story), avec en tête,
+une fois le verdict d'Opus rendu, `Relue par Opus : <SHA complet du commit relu>` (`push-suite.md` du skill `pr` la lit
+pour ne pas relire deux fois ; sans verdict, pas de ligne), numérotées une
 fois pour toutes (`P1…` pour ponytail, `C1…`, `I1…`, `M1…` par gravité pour Opus), puis **trier les points** (`tri.md`)
 une fois toutes les reviews lancées rendues (aucun commit de correctif pendant que l'une d'elles tourne : elle relit les
 commits en route) : corriger d'office les « à corriger », rapporter comme `tri.md` (« à trancher », corrigés d'office,
@@ -34,9 +36,9 @@ si l'amendement change le comportement ou la portée au-delà de la réponse, la
 d'écrire le code, comme à l'étape 1b.
 Le plan amendé après son approbation, lui, ne repasse pas dans Plannotator.
 Les points non retenus
-(`tri.md`) restent dans `final-review.md` : `/pr push` les reporte au reste à faire et en issues, sauf ceux de faible
-pertinence. Enfin, noter les leçons de la session dans `lecons.md`, avec leur étiquette (format : skill `pr`, « Dossier
-de suivi »)
+(`tri.md`) restent dans `final-review.md` : `/pr push` ne reporte au reste à faire et en issues que ceux que « Report »
+de `tri.md` retient. Enfin, noter les leçons de la session dans `lecons.md`, avec leur étiquette (format : skill `pr`,
+« Dossier de suivi »)
 
 **Review finale** — avant la grille qualité, Opus vérifie la chaîne : chaque phrase de la demande initiale est couverte
 par la spec, chaque exigence de la spec (en PR multiples : celles des tâches communes et des stories livrées jusqu'à

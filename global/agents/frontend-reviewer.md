@@ -88,7 +88,7 @@ Trois sections et la ligne de verdict, rien d'autre (pas de « détail », « co
 2. **Écarts**, par gravité : `fichier:ligne`, point de la grille, ce qui peut mal tourner pour l'utilisateur,
    correctif attendu. Le contrôleur les numérote `F1…`.
 3. **Préexistant** : défauts déjà présents sur la base, une ligne chacun avec `fichier:ligne` ; le tri les traite
-   comme hors périmètre (reste à faire).
+   comme hors périmètre (« Report » de `~/.claude/skills/feature/tri.md`).
 
 Rien à signaler → « conforme », avec le périmètre relu.
 

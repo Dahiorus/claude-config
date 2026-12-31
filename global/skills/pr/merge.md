@@ -13,8 +13,9 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
    `baseRefName`, au brief) les trie comme dans `~/.claude/skills/feature/tri.md` (« Tri des retours ») : faisable ici
    (petit, dans le périmètre, une seule façon raisonnable, sans effet sur une décision de la spec, ni cas limite ni
    « à trancher » : table de l'agent) → le faire dans la PR, un commit par point, vérification du projet au vert ; sinon
-   → reste à faire, avec sa raison en une ligne et sa ligne de pertinence ; reliquat de faible pertinence (cas limite) →
-   ni fait ni reporté, compté au rapport. Rien de faisable → passer.
+   → reste à faire, avec sa raison en une ligne et sa ligne de pertinence ; reliquat de faible pertinence (cas limite)
+   ou que « Report » de `tri.md` ne retient pas → ni fait ni reporté, compté au rapport ; déjà au reste à faire avant la
+   PR, ou noté « reporté à la demande de l'utilisateur » dans `final-review.md`, il y reste. Rien de faisable → passer.
 2. **Leçons** — avant le squash, pour qu'elles partent dans la PR et pas dans une PR à part. Sans attendre de demande,
    l'agent `lessons-extractor` (modèle `sonnet` passé explicitement ; brief : dossier de suivi, racine, arbre de la PR,
    description de la PR, projet `claude-config` ou non) lit le `lecons.md` et le `final-review.md` du dossier de suivi,
@@ -89,9 +90,9 @@ PR empilée (base ≠ main, ou visée par une PR ouverte : `gh pr list --base <h
 6. **Mémoire** — n'y écrire qu'un piège (comportement inattendu et son contournement) ou une décision de
    l'utilisateur (choix à ne pas reproposer, avec sa raison) apparus dans la PR ; jamais n° de PR, SHA, date ou état
    du déploiement, que git et GitHub gardent. Rien de nouveau → rien. Ce qui reste à faire va dans le reste à faire
-   versionné s'il existe ; sinon un bug ou un point hors périmètre devient une issue, proposée puis créée après accord
-   comme à l'étape **Issues** de `push.md`, sans l'offre de correctif, la PR étant mergée (label `hors-perimetre`, ou
-   `bug` pour un bug). Jamais dans la mémoire.
+   versionné s'il existe ; sinon un problème retenu par « Report » de `tri.md`, ou un point que l'utilisateur demande
+   de reporter, devient une issue, proposée puis créée après accord comme à l'étape **Issues** de `push.md`, sans
+   l'offre de correctif, la PR étant mergée (label `hors-perimetre`, ou `bug` pour un bug). Jamais dans la mémoire.
 7. Leçons du squash, du merge et du nettoyage dans `lecons.md` : la PR suivante les lira. Rapport : une
    ligne par étape faite (SHA, lien de PR, état du déploiement) et ce qui n'a pas été fait, avec la raison.
    PR du dessus listée en tête de `merge.md`, repointée ou signalée au nettoyage (PR intégrée comprise) : lire
