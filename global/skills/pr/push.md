@@ -25,10 +25,15 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
 2. **Reste à faire** — le projet en a un (skill `todo`) : y rayer les points que la PR règle et ajouter ses « hors
    périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`
    (définis dans `~/.claude/skills/feature/tri.md`, « Tri des retours »), avec leur origine et avec leur ligne de
-   pertinence), puis le commiter avec la PR ; chaque point reporté y reçoit, dans `final-review.md`, la mention « reste
-   à faire ». Un point non retenu de faible pertinence ne va ni au reste à faire ni en issue : il reste dans
-   `final-review.md` (faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »). Rien à changer →
-   passer.
+   pertinence). Un point non retenu de faible pertinence ne va ni au reste à faire ni en issue : il reste dans
+   `final-review.md` (faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »). Contrôler ensuite
+   chaque point que la branche ajoute ou reformule, commité avant ce push compris : ce qu'il affirme du code se vérifie
+   dans le code (`~/.claude/skills/todo/SKILL.md`, « Actions »), puis il se confronte, maquettes citées comprises, aux
+   autres points, aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées). Inexact, déjà livré ou en
+   double d'un autre point → le corriger ou le retirer ; suivi par une issue ouverte → le garder, avec renvoi à `#n` ;
+   contredit par une spec → demander ce qui fait foi. Puis commiter le fichier avec la PR, corrections du contrôle
+   comprises ; chaque point reporté et gardé reçoit, dans `final-review.md`, la mention « reste à faire ». Aucun point
+   à rayer, à ajouter ni à contrôler → passer.
    **Issues** — dépôt aux issues activées (`gh repo view --json hasIssuesEnabled`) : chaque point ajouté qui est de
    la dette (§7 de la spec, `shortcut:`, review non retenue) ou un problème hors périmètre découvert pendant le
    développement devient une issue proposée, sauf deux cas. Dette locale à une méthode que la PR touche, au
@@ -86,5 +91,6 @@ d'eux-mêmes, quel que soit le niveau de criticité (`pr-risk`), quand toutes ce
 Une condition manque → arrêt, rapport avec `/pr push` prêt à copier. Après un « corrige … », correctifs faits et plus
 aucun « à trancher » → le push part sans redemander. Issues proposées à l'étape 2 : arrêt et accord attendu, comme
 pour un `/pr push` tapé, correctifs choisis faits et vérifiés (étape 2), puis reprise à l'étape 3.
+Point contredit par une spec (étape 2) : même arrêt, puis réponse appliquée et reprise de l'étape 2.
 `/pr push draft` n'est jamais automatique.
 
