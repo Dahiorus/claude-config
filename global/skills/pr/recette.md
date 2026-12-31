@@ -40,6 +40,7 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    renvoie l'observé de chacune ; snapshot et capture seulement sur un écart, sauf scénario confronté à une maquette :
    capture de chaque état, comparée à la planche. Un scénario qui a un écran se joue par clics et saisies, jamais par
    un appel d'API (`page.request`, `fetch`) ; écran introuvable → « non conforme ».
+   Largeur mobile, recette jouée sans l'agent comprise : « Largeur mobile » de `~/.claude/agents/recette-runner.md`.
    L'agent ne corrige rien et rend un tableau scénario → conforme / non
    conforme, avec pour chaque écart l'observé, l'attendu et le chemin de la capture. Les rejeux de l'étape 4 passent par
    le même agent (`SendMessage`).
