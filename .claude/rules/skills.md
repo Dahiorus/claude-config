@@ -19,7 +19,7 @@ paths:
 - Règle de cas (pile, draft, état…) : avant chaque push qui la change, correctif de review compris, rejouer sa condition
   sur le cas réel tel que sa source l'écrit (spec, sortie de l'outil ; la PR du bas d'une pile a main pour base).
 - Skill qui gagne un mode, un état ou un effet : écrire avant le 1er push chaque action par état, entrée et sortie.
-- Phrase de skill ou d'agent dont dépend la sûreté d'une garde (repli, refus) : son `assert_contains` dans la même PR.
+- Phrase de skill ou d'agent portant une garde (repli, refus) : son `assert_contains`, rouge sans elle, dans la même PR.
 - Skill ou agent neuf, pas encore installé : recette réelle par `claude -p -- "/<skill>"` dans un dépôt jetable où
   `.claude/skills/<skill>` et `.claude/agents/<agent>.md` lient la branche (`.claude/` dans `.git/info/exclude`),
   sans `install` ; les hooks de `~/.claude` y demandent `--settings '{"disableAllHooks":true}'`. Juger un agent (modèle,

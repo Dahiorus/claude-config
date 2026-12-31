@@ -44,12 +44,17 @@ Corriger un cas limite, ou faire un correctif lourd hors des cases « corriger �
 **Cas limite** : case « cas limite » de la grille, ou remarque sans probabilité dont le correctif n'est pas trivial
 ou sort de ce que la branche touche. Jamais un impact **données**.
 Jamais non plus un point cosmétique qui viole une règle écrite du projet.
+Jamais non plus un commentaire que la branche a rendu faux : il se corrige, même hors des fonctions qu'elle touche.
+Jamais non plus une régression **courante** ou **rare** que la spec ne demande pas : si le même chemin marchait dans
+`git show origin/<base>:<fichier>`, le point est « à corriger » (case « corriger », ou correctif trivial ou petit) ou
+« à trancher » (lourd hors case « corriger », ou condition de « À corriger » non remplie), même si sa case dit autre
+chose. Une régression **théorique** suit la grille.
 Seule définition : agents et skills y renvoient sans la recopier.
 
 - **À corriger** : case « corriger » ou écart de fidélité ou de conformité, ou point cosmétique qui viole une règle
-  écrite du projet (correctif trivial ou petit), défaut confirmé dans le code (« non
-  vérifié » ne porte que sur la probabilité), correctif sans effet sur le comportement voulu par la spec ni sur la
-  portée, une seule façon raisonnable de faire. Corrigé d'office,
+  écrite du projet (correctif trivial ou petit), ou régression que « Cas limite » y classe, ou commentaire que la
+  branche a rendu faux, défaut confirmé dans le code (« non vérifié » ne porte que sur la probabilité), correctif sans
+  effet sur le comportement voulu par la spec ni sur la portée, une seule façon raisonnable de faire. Corrigé d'office,
   un commit par point ou groupe cohérent, SHA reporté. La session corrige elle-même, ce que l'utilisateur retient
   compris ; aux étapes 6 et 7 de `feature`, un correctif **lourd** devient une tâche ajoutée au plan, confiée à un
   `sdd-implementer` (`execution.md`, étape 4, contrôle compris). Titrée `### Task <N> : …` à la suite de la
@@ -68,7 +73,7 @@ Seule définition : agents et skills y renvoient sans la recopier.
   « corriger » dont le correctif change le comportement voulu par la spec ou la portée, touche une
   décision de la spec (une phrase seulement devenue fausse s'amende d'office, étape 7), ou laisse plusieurs options
   qui se valent, ou point cosmétique qui viole une règle écrite du projet et dont le correctif est
-  lourd. Sa ligne de pertinence, puis une ligne : options, recommandation.
+  lourd, ou régression que « Cas limite » y classe. Sa ligne de pertinence, puis une ligne : options, recommandation.
 
 **Point non retenu** : « à trancher » que l'utilisateur n'a pas retenu, point hors périmètre de la spec ou reliquat ;
 jamais un écarté. `/pr push` le reporte au reste à faire avec sa ligne de pertinence ; de faible pertinence (cas

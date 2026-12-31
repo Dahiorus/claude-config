@@ -41,8 +41,9 @@ L'invocation vaut demande de corriger, pousser et répondre.
    (« Tri des retours »). Plus de 3 retours (fils, points hors fil et issues Sonar) : la vérification et le tri passent
    par l'agent `feedback-triager` (mode `retours`, modèle `sonnet` passé explicitement), qui reçoit les retours (id,
    `path`, `line`, texte ; pour un point hors fil, son origine, commentaire ou review et id, et son rattachement), les
-   critères du tri ci-dessous, le chemin de la grille du projet et la description de la PR (spec liée comprise), et
-   rend, pour chacun, son tri, la preuve (`fichier:ligne`) et la correction envisagée ; la session corrige.
+   critères du tri ci-dessous, le chemin de la grille du projet, la base de la PR (`baseRefName`) et la description de
+   la PR (spec liée comprise), et rend, pour chacun, son tri, la preuve (`fichier:ligne`) et la correction envisagée ;
+   la session corrige.
    Les issues Sonar comptent dans ce seuil ; l'agent reçoit pour chacune sa `key`, l'origine « issue Sonar », son
    rattachement et son texte.
    Tri :
@@ -55,7 +56,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
      faible pertinence (cas limite du tri de `feature`), sur sa propre PR comme sur celle d'un autre,
      est écarté « cas limite », non corrigé, avec une réponse proposée qui cite sa ligne de pertinence ;
      jamais un écart de conformité à la demande, ni un point cosmétique qui viole une règle écrite du projet
-     (« Écarté » du tri de `feature`).
+     (« Écarté » du tri de `feature`), ni une régression courante ou rare que la spec ne demande pas, ni un
+     commentaire que la branche a rendu faux (« Cas limite » du même tri).
    - « à trancher » (« à trancher » du tri de `feature`, ambigu, changement de comportement non prévu par la spec)
      → sa ligne de pertinence, puis options et recommandation ; rien n'est corrigé avant l'accord. La recommandation
      n'est une décision qu'après l'accord de l'utilisateur : avant, aucun fichier ni réponse ne la présente comme

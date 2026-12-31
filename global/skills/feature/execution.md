@@ -12,7 +12,9 @@ d'origine ; une tâche déjà en Opus reste en Opus, avec un implémenteur neuf 
 seulement ceux de la tâche) + présence de chaque test nommé dans le brief et de la preuve du rouge dans le rapport
 (sortie ou résumé, voir « Exécution »), rien d'autre ; son brief donne le chemin du paquet `review-*.diff` de la tâche,
 à lire avec Read (Haiku reste bloqué sur `git diff`, que le hook réécrit en `rtk git diff`). Un écart de l'implémenteur
-au brief, même « pratique », revient au contrôleur, qui amende la spec ou fait corriger : jamais accepté en silence. Un
+au brief, même « pratique », revient au contrôleur, qui amende la spec ou fait corriger : jamais accepté en silence.
+Exception : le commentaire que la tâche rend faux, corrigé dans un fichier hors liste et cité au rapport, s'accepte tel
+quel. Un
 amendement du plan en cours d'exécution (appelant oublié, arbitrage) se reporte dans la spec, dans le même commit. Avant
 d'amender, relire `conception.md` (spec) ou `plan.md` (plan). Lot « parallélisable » du plan : contrairement à la règle
 de `subagent-driven-development`, ses implémenteurs partent dans un même message, chacun dans un worktree créé par le
@@ -26,7 +28,9 @@ agent à la fois (deux contrôles dans le même arbre corrompent les sorties de 
 dit que les SHA du rapport de worktree diffèrent après le report et donne le nouveau SHA de chaque tâche. Conflit au
 report ou fichier touché hors de sa liste → reprendre les tâches restantes du lot une par une. Dans tous les cas, en fin
 de lot : `git worktree remove --force <dossier>` et `git branch -D wt/task-<n>` (le `cherry-pick` change les SHA, `-d`
-refuse)
+refuse).
+Commentaire devenu faux signalé par un implémenteur du lot : le contrôleur le corrige sur la branche une fois tous les
+commits du lot reportés, dans un commit à part.
 
 ## Étape 5 — Vérification
 

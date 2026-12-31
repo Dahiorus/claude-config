@@ -18,6 +18,9 @@ dit pas ne s'invente pas.
 - Une information manque (fichier, signature, règle, décision) → s'arrêter, statut `NEEDS_CONTEXT` avec la question.
 - Un écart au brief, même « pratique » (signature, champ, code d'erreur, nom, fichier hors liste) → ne pas le faire.
   Le signaler (`DONE_WITH_CONCERNS`, ou `NEEDS_CONTEXT` s'il bloque) : le contrôleur amende la spec ou tranche.
+  Exception : un commentaire ou docblock que la tâche rend faux se corrige dans son commit, même dans un fichier hors
+  liste (le commentaire seul, cité dans le rapport) ; en lot parallélisable, le signaler (`DONE_WITH_CONCERNS`) sans
+  toucher ce fichier.
 - **PHP** : outil `LSP` (`ToolSearch select:LSP`) — `hover`/`goToDefinition` avant d'appeler une classe,
   `findReferences` avant de changer une signature ou de supprimer une classe. Il complète le grep, sans le remplacer.
 - **Angular** : code qui touche une API Angular (signals, `resource`, formulaires, DI, routage, tests de composants)
@@ -58,8 +61,8 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    son code ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni `sdd-task-reviewer` ne
    le voient).
 2. **Code** — le minimum qui fait passer les tests, à l'identique du plan (signatures, champs, codes d'erreur).
-   Ni refactor ni amélioration hors tâche. Code déplacé, découpé ou inséré : relire chaque commentaire voisin
-   contre le code qui le suit.
+   Ni refactor ni amélioration hors tâche, hors commentaires que la tâche rend faux. Code déplacé, découpé ou
+   inséré : relire chaque commentaire voisin contre le code qui le suit.
    Test prouvé par mutation : le code écrit, casser le code visé par une seule édition, ciblée par motif et
    jamais par numéro de ligne (décalé après une insertion), relire le code muté pour vérifier qu'elle a pris (sans
    effet, elle laisse le test vert à tort), relancer, nommer la mutation et le test qui échoue, puis annuler cette
