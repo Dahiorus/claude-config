@@ -71,7 +71,8 @@ le noter pour le plan. Tout est cohérent → étape 2 dans la foulée. La spec 
    ou *hors périmètre* d'une spec (la citer). Le reste à faire reprend cette origine.
 7. **Dette du code touché** : pour chaque méthode que la feature modifie, ses écarts à la grille qualité (longueur,
    dépendances du constructeur, absence de tests…), relevés en même temps que la portée. Chaque écart reçoit une
-   décision dans Plannotator : *corrigé dans cette PR* ou *reporté au reste à faire*. Seulement les méthodes
+   décision dans Plannotator : *corrigé dans cette PR* ou *laissé* (ni reste à faire ni issue, sauf si « Report » de
+   `tri.md` le retient). Seulement les méthodes
    modifiées, jamais le fichier entier. Un écart que règle une extraction dans la fonction touchée, sans effet sur la
    spec, est proposé *corrigé dans cette PR* par défaut.
 
@@ -108,4 +109,4 @@ comportement que la spec n'a pas tranché devient un bloc `:::question` à l'end
 | « Fermé sans annotation, c'est approuvé » | Non : seul `"decision": "approved"` (bouton Approuver de `--gate`) vaut approbation. Une session fermée (`dismissed`) se rouvre ou se confirme dans le chat. |
 | « La règle ne touche que ce champ » | Chercher ses usages dans le code et lister toute sa portée dans la spec. |
 | « La nouvelle validation ne concerne que les nouvelles saisies » | Elle s'applique aussi aux données en base au prochain enregistrement : la spec dit ce qu'elles deviennent. |
-| « La méthode était déjà longue avant moi » | La spec dit ce qu'elle devient (corrigée ou reportée au reste à faire). |
+| « La méthode était déjà longue avant moi » | La spec dit ce qu'elle devient (corrigée ou laissée). |

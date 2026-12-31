@@ -23,6 +23,11 @@ Ces étapes dans l'ordre, arrêt à la première en échec :
    après son délai → arrêt. Pas de CI : la vérification de l'étape 1 de `push.md` en tient lieu.
 2. **Review et comments** — `review comments` sur la PR, en boucle (étape 6 de `comments.md`, 3 tours au plus),
    avec le « Rejeu » ci-dessous entre deux tours ; `review` y saute son étape 3 (`pr-risk`), déjà joué sur ce SHA.
+   Branche déjà relue → `comments` seul, sans `review` (retours d'un collègue, Sonar) : `final-review.md` du dossier de
+   suivi porte `Relue par Opus : <sha>` et `git -C <arbre> diff <sha> HEAD` ne montre que des correctifs que ce fichier
+   liste, de coût trivial ou petit ; les changements du reste à faire et des documents de suivi
+   sont permis sans être listés. Ligne absente, SHA introuvable,
+   correctif lourd ou changement non listé (rebase compris) → `review comments`. Le rapport dit lequel des deux a joué.
    Arrêt : tout ce que l'étape 6 de `comments.md` (« Arrêt ») rapporte comme resté ouvert, un statut Sonar qui
    attend l'accord, ou des issues Sonar non lues.
 3. **Recette** — dépôt qui déploie ses PR, su avant le déploiement : CLAUDE.md du projet, ou bloc d'environnement
@@ -39,13 +44,15 @@ Ces étapes dans l'ordre, arrêt à la première en échec :
 
 Chaque push de la suite (correctif de `comments` ou de `recette`) relance `pr-risk`, puis l'étape 1 de la suite
 (Tests), avant le tour ou l'étape suivante.
-Correctif de `recette` poussé : un tour de `review comments` sur ce correctif (périmètre de l'étape 0 de
-`review.md`) avant la Fin, mêmes arrêts que l'étape 2.
+Correctif de `recette`, ou correctif lourd de `comments` seul, poussé : un tour de `review comments` sur ce
+correctif (périmètre de l'étape 0 de
+`review.md` ; aucune review sur la PR : ses seuls commits, en consigne) avant la Fin, mêmes arrêts que l'étape 2.
 
 ## Arrêt
 
 Niveau plus haut que Faible (étape 5 de `push.md`) → arrêt. Tout arrêt : le rapport donne l'étape atteinte, la cause et
 la commande qui reprend (`/pr N review comments` après l'étape 1 (CI corrigée et verte) ou la 2,
+`/pr N comments` si la condition « Branche déjà relue » de l'étape 2 tient encore,
 `/pr N recette` après la 3, `/pr N merge` après un arrêt de niveau, la relecture humaine faite ; arrêt sur la tête
 jugée, à toute étape : erreur de `gh` ou de `publish.sh` corrigée s'il y en a une, `git -C <arbre> pull --ff-only`, puis
 `/pr N push`).

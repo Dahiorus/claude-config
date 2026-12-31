@@ -25,8 +25,8 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
 2. **Reste à faire** — le projet en a un (skill `todo`) : y rayer les points que la PR règle et ajouter ses « hors
    périmètre » et reliquats (spec, plan, `recette.md`, points non retenus de `final-review.md`
    (définis dans `~/.claude/skills/feature/tri.md`, « Tri des retours »), avec leur origine et avec leur ligne de
-   pertinence). Un point non retenu de faible pertinence ne va ni au reste à faire ni en issue : il reste dans
-   `final-review.md` (faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »). Contrôler ensuite
+   pertinence). Un point que « Report » du même fichier ne retient pas ne va ni au reste à faire ni en issue et n'est
+   pas proposé : il reste dans `final-review.md`, le rapport n'en donne que le nombre. Contrôler ensuite
    chaque point que la branche ajoute ou reformule, commité avant ce push compris : ce qu'il affirme du code se vérifie
    dans le code (`~/.claude/skills/todo/SKILL.md`, « Actions »), puis il se confronte, maquettes citées comprises, aux
    autres points, aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées). Inexact, déjà livré ou en
@@ -34,9 +34,9 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    contredit par une spec → demander ce qui fait foi. Puis commiter le fichier avec la PR, corrections du contrôle
    comprises ; chaque point reporté et gardé reçoit, dans `final-review.md`, la mention « reste à faire ». Aucun point
    à rayer, à ajouter ni à contrôler → passer.
-   **Issues** — dépôt aux issues activées (`gh repo view --json hasIssuesEnabled`) : chaque point ajouté qui est de
-   la dette (§7 de la spec, `shortcut:`, review non retenue) ou un problème hors périmètre découvert pendant le
-   développement devient une issue proposée, sauf deux cas. Dette locale à une méthode que la PR touche, au
+   **Issues** — dépôt aux issues activées (`gh repo view --json hasIssuesEnabled`) : chaque point ajouté qui est un
+   problème retenu par « Report » (dette du §7 de la spec, `shortcut:` et review non retenue compris ; jamais une
+   évolution) devient une issue proposée, sauf deux cas. Dette locale à une méthode que la PR touche, au
    découpage mécanique (chaîne de `if`, extraction d'une fonction) : la proposer d'abord comme correctif dans la PR.
    Point que la liste « Ne pas signaler » de la grille exclut (longueur d'un fichier de test, par exemple) : relire
    cette liste avant, pas d'issue. Doublon d'abord (`gh issue list --state open --search "<mots-clés>"`) :

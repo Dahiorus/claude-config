@@ -138,7 +138,9 @@ remarques. Aucune relecture ne voit les remarques des autres ; la session les fu
    environnement déjà lancé peut servir ; sans rendu, son mode dégradé, bannière comprise), et fin par
    `Questions skipped: /pr review` au lieu de questions. Sa synthèse va dans le `body` de la review (étape 4), sous
    le titre « Critique de design », pas en commentaires en ligne : ses constats jugent l'écran, pas une ligne du
-   diff. Un constat déjà en remarque de l'agent (audit `impeccable`) y est cité par renvoi, pas répété.
+   diff. Seuls y vont les défauts que la PR introduit ou aggrave : un défaut déjà là sur la base
+   (`git show origin/<baseRefName>:<fichier>`) est laissé de côté, son nombre seul au rapport. Un constat déjà en
+   remarque de l'agent (audit `impeccable`) y est cité par renvoi, pas répété.
 3. Criticité : skill `pr-risk` sur la PR, invoqué par la session (il tourne dans son propre agent ; depuis un sous-agent, son fork ne publie rien), qui publie (ou met à jour) son
    commentaire de risque : niveau, nombre de relectures humaines, dangers à vérifier. Son brief dit de publier sans
    demander, comme dans `push.md` (étape 4). Sautée dans la suite sans relecture humaine de `push.md`, qui l'a déjà

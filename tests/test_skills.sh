@@ -132,7 +132,7 @@ test_triage_asks_only_on_spec_decision() {
 test_stale_comments_are_fixed() {
   assert_contains "$(cat "$REPO_SRC/global/grille-qualite.md")" '**Commentaires après un changement**'
   assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'Jamais non plus un commentaire que la branche a rendu faux : il se corrige'
-  assert_contains "$(flat "$REPO_SRC/global/skills/pr/comments.md")" 'ni un commentaire que la branche a rendu faux'
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/comments.md")" 'ni un commentaire ou un passage de doc que la branche a rendu faux'
   assert_contains "$(flat "$REPO_SRC/global/agents/sdd-implementer.md")" 'un commentaire ou docblock que la tâche rend faux se corrige dans son commit, même dans un fichier hors liste'
   assert_contains "$(flat "$FEATURE_DIR/execution.md")" "Exception : le commentaire que la tâche rend faux, corrigé dans un fichier hors liste et cité au rapport, s'accepte tel quel"
   assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'Commentaire devenu faux signalé par un implémenteur du lot : le contrôleur le corrige sur la branche'
@@ -166,7 +166,7 @@ test_triage_rates_relevance() {
   assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" "une régression courante ou rare que la spec ne demande pas n'en est jamais un"
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/agents/feedback-triager.md")" '- La base de la PR (`baseRefName`)'
-  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'un commentaire que la branche a rendu faux ni une régression courante ou rare que la spec ne demande pas'
+  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'un commentaire ou un passage de doc que la branche a rendu faux ni une régression courante ou rare que la spec ne demande pas'
   assert_contains "$tri" "ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet"
   assert_contains "$comments" 'ni un point cosmétique qui viole une règle écrite du projet'
   assert_contains "$(cat "$REPO_SRC/global/agents/feedback-triager.md")" '- Un point cosmétique ne s'"'"'écarte, ni ne se classe « cas limite »'
@@ -205,10 +205,11 @@ test_triage_rates_relevance() {
   assert_contains "$tri" 'puis une ligne pour tous les cas limites'
   assert_contains "$comments" 'une ligne pour tous les cas limites écartés (leurs ids)'
   assert_contains "$tri" '**courant** (le bug est arrivé), toujours « à corriger » quels que soient l'"'"'impact et le coût, jamais un cas limite.'
-  assert_contains "$tri" '| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | corriger si trivial, sinon cas limite |'
+  assert_contains "$tri" '| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | cas limite |'
   assert_contains "$tri" '| **rare** | corriger | corriger si trivial, sinon à trancher | cas limite | cas limite |'
   assert_contains "$tri" '| **théorique** | à trancher | cas limite | cas limite | cas limite |'
-  assert_contains "$tri" 'trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite'
+  assert_contains "$tri" 'un écart à la grille qualité se corrige si le correctif est trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite'
+  assert_contains "$tri" 'toute autre remarque (lisibilité, formulation, doc) est un cas limite, même au correctif trivial'
   assert_contains "$tri" "demande n'est jamais un cas limite"
   assert_contains "$tri" 'ne donne que l'"'"'impact'
   assert_contains "$tri" 'même au correctif facile'
@@ -232,7 +233,7 @@ test_leftovers_drop_edge_cases() {
   assert_contains "$comments" 'écarté « cas limite », non corrigé'
   assert_contains "$comments" 'réponse proposée qui cite sa ligne de pertinence'
   assert_contains "$push" 'avec leur ligne de pertinence'
-  assert_contains "$push" 'point non retenu de faible pertinence ne va ni au reste à faire ni en issue'
+  assert_contains "$push" 'Un point que « Report » du même fichier ne retient pas ne va ni au reste à faire ni en issue et n'"'"'est pas proposé'
   assert_contains "$push" 'chaque point que la branche ajoute ou reformule, commité avant ce push compris'
   assert_contains "$push" 'affirme du code se vérifie dans le code'
   assert_contains "$push" 'aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées)'
@@ -241,7 +242,8 @@ test_leftovers_drop_edge_cases() {
   assert_contains "$push" 'Puis commiter le fichier avec la PR, corrections du contrôle comprises'
   assert_contains "$push" 'Point contredit par une spec (étape 2) : même arrêt'
   assert_contains "$push" 'contredit par une spec → demander ce qui fait foi'
-  assert_contains "$merge" 'reliquat de faible pertinence (cas limite) → ni fait ni reporté'
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$merge" 'reliquat de faible pertinence (cas limite) ou que « Report » de `tri.md` ne retient pas → ni fait ni reporté'
   assert_contains "$triager" '| reliquats | **cas limite** |'
   assert_contains "$triager" '| id | Classe | Pertinence | Preuve |'
   assert_contains "$triager" 'à trancher (cas limite compris) avec sa pertinence'
@@ -255,8 +257,6 @@ test_leftovers_drop_edge_cases() {
   assert_contains "$triager" '| reliquats | **faisable ici** | ni cas limite ni « à trancher » du tri'
   assert_contains "$comments" 'jamais un écart'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
-  assert_contains "$push" '(faible pertinence : cas limite du tri de `feature`, jamais un « à trancher »)'
-  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$comments" 'faible pertinence (cas limite du tri de `feature`)'
   assert_contains "$triager" 'ou cas limite (défini dans le § « Tri des retours ») |'
   local f
@@ -265,7 +265,7 @@ test_leftovers_drop_edge_cases() {
   done
   assert_contains "$triager" 'Chaque point, sauf faux positif, reçoit sa ligne de pertinence'
   assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'Seule définition : agents et skills y renvoient'
-  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'ou sort de ce que la branche touche. Jamais un impact **données**.'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'en correction. Jamais un impact **données**.'
   assert_contains "$(cat "$FEATURE_DIR/tri.md")" '(copie de règle qui la contredit comprise)'
   assert_contains "$triager" '| retours | **à trancher** | « à trancher » du tri'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
@@ -275,6 +275,63 @@ test_leftovers_drop_edge_cases() {
   assert_not_contains "$comments" 'case « corriger » du tri'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$PR_SKILL_DIR"/comments*.md)" 'Issue Sonar écartée « cas limite » : statut `accept`'
+}
+
+# Dette sans effet et cas rares : ni issue ni reste à faire, le tri en est la seule définition.
+test_report_filters_debt_without_effect() {
+  local tri
+  tri="$(flat "$FEATURE_DIR/tri.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  {
+    assert_contains "$tri" 'si « Report » le retient ; sinon il reste dans `final-review.md`'
+    assert_contains "$tri" '- un impact **données** courant, rare ou « non vérifié » ;'
+    assert_contains "$tri" '- un problème **courant** d'"'"'impact **cassé** ou **gêne**, ressenti par l'"'"'utilisateur du projet ;'
+    assert_contains "$tri" '- une régression courante ou rare que la spec ne demande pas ;'
+    assert_contains "$tri" 'au reste à faire seulement, sans issue : une évolution fonctionnelle'
+    assert_contains "$tri" '- un point que l'"'"'utilisateur demande lui-même de reporter.'
+    assert_contains "$tri" 'Tout le reste n'"'"'est ni reporté ni proposé : dette sans effet pour l'"'"'utilisateur'
+    assert_contains "$(flat "$PR_SKILL_DIR/push.md")" 'chaque point ajouté qui est un problème retenu par « Report »'
+    assert_contains "$(flat "$PR_SKILL_DIR/merge.md")" 'déjà au reste à faire avant la PR, ou noté « reporté à la demande de l'"'"'utilisateur » dans `final-review.md`, il y reste'
+    assert_contains "$(flat "$PR_SKILL_DIR/merge.md")" 'un problème retenu par « Report » de `tri.md`, ou un point que l'"'"'utilisateur demande de reporter, devient une issue'
+    assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'ne reporte au reste à faire et en issues que ceux que « Report » de `tri.md` retient'
+    assert_contains "$(flat "$FEATURE_DIR/conception.md")" '*laissé* (ni reste à faire ni issue, sauf si « Report » de `tri.md` le retient)'
+    assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'le hors périmètre de la spec que « Report » de `tri.md` retient'
+    assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" '| reliquats | **non reporté** | le reste, si « Report » ne le retient pas'
+    assert_contains "$tri" '(projet sans reste à faire : citée au rapport)'
+    assert_contains "$tri" 'jamais un écarté, sauf si l'"'"'utilisateur demande de le reporter'
+    assert_contains "$tri" 'Un passage de la doc du projet (AGENTS.md, README, glossaire) que la branche a rendu faux suit la même règle'
+    assert_contains "$(flat "$REPO_SRC/docs/domaine.md")" 'sinon un problème retenu par « Report » de `tri.md`, ou un point'
+    assert_contains "$(flat "$FEATURE_DIR/plan.md")" 'fichier déjà au-delà avant la branche exclus'
+    assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" 'sauf point noté « reporté à la demande de l'"'"'utilisateur »'
+    assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" 'sauf cas limite établi ou dette sans effet pour l'"'"'utilisateur'
+    assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" '« faisable ici », sinon « non reporté », en mode `reliquats`'
+    assert_contains "$(flat "$REPO_SRC/global/agents/lessons-extractor.md")" 'sauf garde qui ne protège que d'"'"'une dette sans effet pour l'"'"'utilisateur'
+    assert_contains "$(flat "$REPO_SRC/global/agents/frontend-reviewer.md")" 'comme hors périmètre (« Report » de'
+    assert_contains "$(flat "$REPO_SRC/global/skills/todo/SKILL.md")" 'si « Report » de `~/.claude/skills/feature/tri.md` les retient'
+  }
+  assert_contains "$(flat "$REPO_SRC/global/grille-qualite.md")" 'un fichier déjà au-delà avant la branche ne se signale pas, même s'"'"'il grossit'
+}
+
+# Risque Faible : une branche déjà relue par Opus n'est relue sur la PR que si autre chose que ses correctifs a changé.
+test_suite_skips_second_review() {
+  local suite review
+  suite="$(flat "$PR_SKILL_DIR/push-suite.md")"
+  review="$(flat "$PR_SKILL_DIR/review.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  {
+    assert_contains "$(flat "$FEATURE_DIR/reviews.md")" '`Relue par Opus : <SHA complet du commit relu>`'
+    assert_contains "$(flat "$FEATURE_DIR/reviews.md")" 'sans verdict, pas de ligne'
+    assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" 'ligne `Relue par Opus` (Opus lancé seulement)'
+    assert_contains "$suite" 'Branche déjà relue → `comments` seul, sans `review`'
+    assert_contains "$suite" '`git -C <arbre> diff <sha> HEAD` ne montre que des correctifs que ce fichier liste, de coût trivial ou petit'
+    assert_contains "$suite" 'Ligne absente, SHA introuvable, correctif lourd ou changement non listé (rebase compris) → `review comments`'
+    assert_contains "$suite" 'aucune review sur la PR : ses seuls commits, en consigne'
+    assert_contains "$suite" 'du reste à faire et des documents de suivi sont permis sans être listés'
+    assert_contains "$suite" 'ou correctif lourd de `comments` seul, poussé : un tour de `review comments`'
+    assert_contains "$suite" '`/pr N comments` si la condition « Branche déjà relue » de l'"'"'étape 2 tient encore'
+    assert_contains "$review" 'est laissé de côté, son nombre seul au rapport'
+    assert_contains "$review" 'Seuls y vont les défauts que la PR introduit ou aggrave'
+  }
 }
 
 test_review_remarks_carry_relevance() {

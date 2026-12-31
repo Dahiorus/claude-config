@@ -11,8 +11,9 @@ concurrence, à une migration de données ou à un état partagé entre plusieur
 lancer l'implémenteur. Le code du plan respecte la grille qualité (`~/.claude/grille-qualite.md`). Un plan qui écrit un
 parseur (markdown, JQL, sortie de commande) liste dans ses tests les entrées hostiles : ligne sans le séparateur
 attendu, titre sur plusieurs lignes, bloc de code contenant le marqueur de section, entrée vide. Un fichier que le plan
-amène à moins de 20 lignes d'un seuil de la grille (200 lignes ; fichier de test ou de fixtures et script shell exclus)
-: le plan liste dès le départ les fonctions qui en sortent et leur module, avec la logique de décision (règles,
+amène à moins de 20 lignes d'un seuil de la grille (200 lignes ; fichier de test ou de fixtures, script shell et
+fichier déjà au-delà avant la branche exclus) : le plan liste dès le départ les fonctions qui en sortent et leur
+module, avec la logique de décision (règles,
 enchaînement d'étapes dont l'exécution des commandes est passée en paramètre, pour la tester sans les lancer) dans un
 module testable dès la tâche qui l'écrit. Application native sans navigateur (fenêtre de l'utilisateur, pas de
 Playwright) : un sous-agent ne peut pas jouer sa recette, le plan prévoit donc le substitut (vérificateur de l'app,

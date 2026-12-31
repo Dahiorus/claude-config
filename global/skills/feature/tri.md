@@ -29,22 +29,24 @@ L'utilisateur ne lit que ce qui demande son avis. Avant de rapporter, chaque poi
 
 | Probabilité ↓ / Impact → | données | cassé | gêne | cosmétique |
 |---|---|---|---|---|
-| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | corriger si trivial, sinon cas limite |
+| **courant** | corriger | corriger | corriger si trivial ou petit, sinon à trancher | cas limite |
 | **rare** | corriger | corriger si trivial, sinon à trancher | cas limite | cas limite |
 | **théorique** | à trancher | cas limite | cas limite | cas limite |
 
-Remarque sans probabilité (lisibilité, grille qualité, doc) : corriger si le correctif est
-trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite.
+Remarque sans probabilité : un écart à la grille qualité se corrige si le correctif est
+trivial et dans une fonction que la branche touche (section, pour un texte), sinon cas limite ;
+toute autre remarque (lisibilité, formulation, doc) est un cas limite, même au correctif trivial.
 Un écart de fidélité (copie de règle qui la contredit comprise) ou de conformité à la
 demande n'est jamais un cas limite : il suit les règles des reviews.
 Pour ces deux sortes de point, la ligne de pertinence ne donne que l'impact et le coût
 (`Pertinence : <impact>, correctif <coût> — <où>`) ; un faux positif n'a pas de ligne.
 Corriger un cas limite, ou faire un correctif lourd hors des cases « corriger », c'est la surqualité.
 
-**Cas limite** : case « cas limite » de la grille, ou remarque sans probabilité dont le correctif n'est pas trivial
-ou sort de ce que la branche touche. Jamais un impact **données**.
+**Cas limite** : case « cas limite » de la grille, ou remarque sans probabilité que la règle ci-dessus n'envoie pas
+en correction. Jamais un impact **données**.
 Jamais non plus un point cosmétique qui viole une règle écrite du projet.
 Jamais non plus un commentaire que la branche a rendu faux : il se corrige, même hors des fonctions qu'elle touche.
+Un passage de la doc du projet (AGENTS.md, README, glossaire) que la branche a rendu faux suit la même règle.
 Jamais non plus une régression **courante** ou **rare** que la spec ne demande pas : si le même chemin marchait dans
 `git show origin/<base>:<fichier>`, le point est « à corriger » (case « corriger », ou correctif trivial ou petit) ou
 « à trancher » (lourd hors case « corriger », ou condition de « À corriger » non remplie), même si sa case dit autre
@@ -52,9 +54,10 @@ chose. Une régression **théorique** suit la grille.
 Seule définition : agents et skills y renvoient sans la recopier.
 
 - **À corriger** : case « corriger » ou écart de fidélité ou de conformité, ou point cosmétique qui viole une règle
-  écrite du projet (correctif trivial ou petit), ou régression que « Cas limite » y classe, ou commentaire que la
-  branche a rendu faux, défaut confirmé dans le code (« non vérifié » ne porte que sur la probabilité), correctif sans
-  effet sur le comportement voulu par la spec ni sur la portée, une seule façon raisonnable de faire. Corrigé d'office,
+  écrite du projet (correctif trivial ou petit), ou régression que « Cas limite » y classe, ou commentaire ou
+  passage de doc que la branche a rendu faux, défaut confirmé dans le code (« non vérifié » ne porte que sur la
+  probabilité), correctif sans effet sur le comportement voulu par la spec ni sur la portée, une seule façon
+  raisonnable de faire. Corrigé d'office,
   un commit par point ou groupe cohérent, SHA reporté. La session corrige elle-même, ce que l'utilisateur retient
   compris ; aux étapes 6 et 7 de `feature`, un correctif **lourd** devient une tâche ajoutée au plan, confiée à un
   `sdd-implementer` (`execution.md`, étape 4, contrôle compris). Titrée `### Task <N> : …` à la suite de la
@@ -76,8 +79,21 @@ Seule définition : agents et skills y renvoient sans la recopier.
   lourd, ou régression que « Cas limite » y classe. Sa ligne de pertinence, puis une ligne : options, recommandation.
 
 **Point non retenu** : « à trancher » que l'utilisateur n'a pas retenu, point hors périmètre de la spec ou reliquat ;
-jamais un écarté. `/pr push` le reporte au reste à faire avec sa ligne de pertinence ; de faible pertinence (cas
-limite), il reste dans `final-review.md` : ni reste à faire ni issue.
+jamais un écarté, sauf si l'utilisateur demande de le reporter (noté « reporté à la demande de l'utilisateur » dans
+`final-review.md`). `/pr push` le reporte au reste à faire avec sa ligne de pertinence si « Report » le retient ; sinon
+il reste dans `final-review.md` : ni reste à faire ni issue.
+
+**Report** : seuls vont au reste à faire ou en issue
+- un impact **données** courant, rare ou « non vérifié » ;
+- un problème **courant** d'impact **cassé** ou **gêne**, ressenti par l'utilisateur du projet ;
+- une régression courante ou rare que la spec ne demande pas ;
+- au reste à faire seulement, sans issue : une évolution fonctionnelle que la spec met hors périmètre (projet sans
+  reste à faire : citée au rapport) ;
+- un point que l'utilisateur demande lui-même de reporter.
+
+Tout le reste n'est ni reporté ni proposé : dette sans effet pour l'utilisateur (fichier ou méthode trop longs, code ou
+colonne morts, nommage, copie), garde qui ne protège que d'une telle dette, lenteur que personne ne ressent, cas rare
+ou théorique. Le rapport en donne le nombre, en une ligne. Seule définition : les autres skills et agents y renvoient.
 
 Le rapport dans le chat donne chaque « à trancher » en deux lignes (pertinence, puis options et recommandation),
 puis une ligne par point corrigé d'office (id, pertinence, coût, SHA), puis une ligne pour tous les cas limites

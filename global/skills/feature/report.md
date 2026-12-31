@@ -19,7 +19,7 @@ refactorings se confirment dans le diff, pas seulement dans la spec : ce qui n'a
 3. **Couche par couche** : tableau *Couche | Apport* (domaine, lecture serveur ou API, base et migration, écrans,
    tests avec leur nombre).
 4. **Refactorings** : extractions, déplacements, types introduits, méthodes découpées (avant → après en lignes) ;
-   la dette du §7 de la spec, corrigée ou reportée.
+   la dette du §7 de la spec, corrigée ou laissée.
 5. **Bugs corrigés en route** : chacun avec sa cause en une ligne.
 6. **Robustesse** : données existantes (§3 de la spec), compatibilité avec un ancien serveur ou client, mode
    dégradé.

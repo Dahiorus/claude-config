@@ -50,8 +50,9 @@ session peut l'éviter ou la transmettre), `ponctuel` (cas unique sans chance de
 - `ponctuel` → aucune proposition. Rien non plus pour ce que git, GitHub ou le code disent déjà.
 - `méca` → une garde mécanique (test, hook, script, ou changement qui supprime le piège), jamais une phrase. Un test
   se propose en diff ; un hook ou un script, trop gros pour un diff accepté d'un mot (mutations, scripts adverses),
-  devient une issue ou un point du reste à faire, que la session crée après accord. Aucune garde possible → ce n'est
-  pas `méca` : la ré-étiqueter `jugement`, en le disant.
+  devient une issue ou un point du reste à faire, que la session crée après accord, sauf garde qui ne protège que
+  d'une dette sans effet pour l'utilisateur (« Report » de `~/.claude/skills/feature/tri.md`) : pas proposée. Aucune
+  garde possible → ce n'est pas `méca` : la ré-étiqueter `jugement`, en le disant.
 - `méca` ou `jugement` → chercher (grep) la règle dans la cible, les skills et les agents globaux
   (`~/.claude/skills/*/`, `~/.claude/agents/`), les `.claude/rules/*.md` du projet et, pour `claude-config`,
   `docs/domaine.md` et `CLAUDE.md`. Une règle

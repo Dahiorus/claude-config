@@ -36,8 +36,8 @@ commits du lot reportés, dans un commit à part.
 
 Suite complète de tests + analyse statique, sortie lue. Une erreur d'environnement (base injoignable, port) se
 diagnostique, elle ne s'ignore pas. Le projet a un reste à faire → le mettre à jour et le commiter ici, avant les
-reviews : rayer ce que la branche règle, ajouter le hors périmètre de la spec (les points non retenus en review, définis
-dans `tri.md`, s'y ajoutent à `/pr push`)
+reviews : rayer ce que la branche règle, ajouter le hors périmètre de la spec que « Report » de `tri.md` retient (les
+points non retenus en review, définis au même endroit, s'y ajoutent à `/pr push`)
 
 ## Étape 5b — Convergence
 

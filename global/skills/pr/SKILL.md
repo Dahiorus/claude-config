@@ -80,7 +80,7 @@ et un Write vers le dossier de suivi : écrire dans le scratchpad, puis `cp` ver
   switch        extrait la branche ici ; arbre pas propre → propose son worktree
   test          lance la vérification du projet dans l'arbre de la PR
   push          pousse les commits tels quels, crée la PR ou met à jour sa description ;
-                puis `pr-risk` et, en Faible, la suite sans relecture humaine (CI, review comments, recette) ;
+                puis `pr-risk` et, en Faible, la suite sans relecture humaine (CI, review comments ou comments seul, recette) ;
                 « push draft » : travail interrompu, PR en draft avec l'état du plan
   squash        réécrit en un commit (un par pan fonctionnel si PR volumineuse), push forcé
   rebase        rebase sur la base de la PR, résout les conflits (commits réunis si l'un peut revenir), push forcé
