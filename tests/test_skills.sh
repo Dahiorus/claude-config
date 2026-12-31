@@ -671,6 +671,23 @@ test_recette_observation_against_spec_is_a_gap() {
     "Observation faite en passant qui contredit la spec : un écart, trié de même."
 }
 
+# Une largeur forcée fige la page dans la fenêtre de l'utilisateur ; l'émulation se retire dans l'appel qui l'a posée.
+test_recette_emulates_mobile_width() {
+  local runner
+  runner="$(flat "$REPO_SRC/global/agents/recette-runner.md")"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$runner" 'jamais `browser_resize` ni `setViewportSize`'
+  assert_contains "$runner" "Emulation.setDeviceMetricsOverride"
+  assert_contains "$runner" "Emulation.setTouchEmulationEnabled', { enabled: true }); // puis charger la page"
+  # shellcheck disable=SC2016
+  assert_contains "$runner" 'Captures et snapshots se prennent dans cet appel, avant `detach`, même quand une étape échoue'
+  assert_contains "$runner" "différente de 390, la capture ne compte pas"
+  assert_contains "$runner" "} finally { await cdp.detach();"
+  # shellcheck disable=SC2016
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/recette.md")" \
+    'recette jouée sans l'"'"'agent comprise : « Largeur mobile » de `~/.claude/agents/recette-runner.md`'
+}
+
 # Un retrait ne laisse aucun code à enlever : plan, convergence et review finale exigent un test qui voie son retour.
 test_visible_removal_needs_a_test() {
   local convergence final plan execution f

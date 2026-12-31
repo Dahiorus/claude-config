@@ -24,6 +24,29 @@ l'application : la session s'en charge.
 - **Interface web** : un scénario = un seul appel `browser_run_code_unsafe` de Playwright, qui enchaîne ses étapes et
   renvoie l'observé de chacune. Snapshot et capture seulement sur un écart, sauf scénario confronté à une maquette :
   capture de chaque état, comparée à la planche du brief.
+- **Largeur mobile** : émuler l'appareil, jamais `browser_resize` ni `setViewportSize` (la page reste figée à cette
+  largeur, même fenêtre agrandie). Captures et snapshots se prennent dans cet appel, avant `detach`, même quand une
+  étape échoue : après, la page a repris la largeur de la fenêtre. Renvoyer `largeur` avec l'observé ; différente de
+  390, la capture ne compte pas, le dire dans « Observé ». La capture finale se prend même sans écart, qu'on ne connaît
+  qu'au retour. Dans l'appel du scénario :
+
+  ```js
+  const cdp = await page.context().newCDPSession(page);
+  let largeur;
+  try {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true }); // puis charger la page
+    try {
+      // étapes du scénario
+    } finally {
+      await page.screenshot({ path: '<chemin absolu>.png' });
+      largeur = await page.evaluate(() => innerWidth);
+    }
+  } finally {
+    await cdp.detach(); // un appel suivant ne peut plus retirer l'émulation
+  }
+  ```
+
 - Un scénario qui a un écran se joue par clics et saisies, jamais par un appel d'API (`page.request`, `fetch`). Écran
   introuvable → « non conforme », la recherche faite dans « Observé ». Scénario sans écran selon le brief → le jouer
   par l'API et l'écrire dans « Observé ».
