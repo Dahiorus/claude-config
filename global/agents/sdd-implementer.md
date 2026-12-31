@@ -1,6 +1,6 @@
 ---
 name: sdd-implementer
-description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge (tâche de doc : ni l'un ni l'autre), implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement (opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop).
+description: Implémenteur d'une tâche d'un plan SDD (skill feature, étape 4). Reçoit le brief de la tâche (sortie de task-brief, précédée des contraintes globales du plan), écrit le test, prouve le rouge (tâche de doc ou retrait sans effet visible : ni l'un ni l'autre), implémente, lance les tests du contexte borné entier et commite. Lancer avec model sonnet, passé explicitement (opus pour une tâche marquée « Opus » ou aux tours 4-5 du fix loop).
 model: sonnet
 ---
 
@@ -47,8 +47,9 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    dont l'attendu change comme pour un test ajouté (le rouge se prend avant le code, sur le test modifié). Un test
    modifié sans changement d'attendu reste vert : le dire dans le rapport, avec sa raison. Un échec de compilation
    prévu par le plan (« rouge attendu : échec de compilation ») vaut rouge. Un test aux seules assertions négatives
-   (sortie vide attendue comprise) que le brief déclare prouvé par mutation (« rouge attendu : par mutation ») n'a
-   pas de rouge avant le code : il se prouve à la fin de l'étape 2. Preuve du rouge : ne filtre pas la sortie de
+   (sortie vide attendue comprise), ou le test d'un retrait déjà fait, que le brief déclare prouvé par mutation (« rouge
+   attendu : par mutation ») n'a pas de rouge avant le code : il se prouve à la fin de l'étape 2. Preuve du rouge : ne
+   filtre pas la sortie de
    `node --test` (ni `grep`, ni
    `--test-name-pattern` sur les snapshots). Un filtre fait perdre les assertions qui prouvent l'échec, et
    `--test-name-pattern` avec `--test-update-snapshots` vide les autres entrées du `.snapshot`. Colle la sortie
@@ -57,6 +58,8 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    répond `KO`.
    Tâche de doc (« rouge attendu : aucun (doc) ») : ni test ni rouge, le rapport écrit « sans objet (doc) » et cite
    chaque passage mis à jour (`fichier` + phrase).
+   Retrait sans effet visible (« rouge attendu : aucun (retrait sans effet visible) ») : ni test ni rouge, le rapport
+   écrit « sans objet (retrait sans effet visible) » ; les tests du contexte borné restent verts.
    Cas de test insérés dans un fichier existant : relire le diff pour vérifier qu'aucun commentaire n'est coupé de
    son code ; un commentaire d'une ligne se recolle facilement au mauvais (ni les tests ni `sdd-task-reviewer` ne
    le voient).
@@ -69,6 +72,9 @@ Le graphe ne voit pas le code que tu viens d'écrire. En PHP, les appelants d'un
    édition (`git diff` identique à avant la mutation). Jamais
    `git checkout [<sha>] -- <fichier>` ni `git stash` : ils effaceraient le code non commité de la tâche (avec
    `<sha>`, l'ancien état est aussi indexé, et un commit du contrôleur l'embarquerait).
+   Test d'un retrait déjà fait : la mutation remet l'élément, gabarit compris, en autant d'éditions qu'il faut, toutes
+   annulées ensuite. Le test doit échouer sur l'assertion qui vise l'élément : un échec de compilation ou
+   d'environnement ne compte pas.
 3. **Vert** — compilation, puis **tests du contexte borné entier** (`tests/<Contexte>` ou équivalent du projet),
    pas seulement ceux de la tâche. Sortie lue. Rouge ailleurs → diagnostiquer, pas ignorer.
 4. **Commit** — un commit pour la tâche, au format du `CONTRIBUTING.md` du projet. Ajouter les fichiers un par un
@@ -97,7 +103,8 @@ parallélisable, pas de fichier, le rapport est dans la réponse seulement. La r
 - **Statut** : `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED`
 - **Commit** : SHA, fichiers touchés
 - **Preuve du rouge** : sortie ou résumé (test → assertion ou erreur) ; test modifié resté vert : « sans objet »,
-  raison dans « Écarts et doutes » ; tâche de doc : « sans objet (doc) » et les passages mis à jour
+  raison dans « Écarts et doutes » ; tâche de doc : « sans objet (doc) » et les passages mis à jour ;
+  retrait sans effet visible : « sans objet (retrait sans effet visible) »
 - **Vert** : commande, nombre de tests, résultat
 - **Écarts et doutes** : écarts au brief signalés, tests existants modifiés et pourquoi
 

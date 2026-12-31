@@ -49,16 +49,21 @@ branchement. Chaque refus que le code du plan pose ou déplace
 d'une couche à l'autre (garde de type, `?? throw`, valeur inconnue → 422) a son test dans la même tâche, même s'il
 reprend un refus existant. Un test d'un refus que le plan retire passe par le composant réel qui le jugeait (vraie base
 pour une lecture) : si le refus dépendait d'un paramètre que le plan supprime, une doublure ne peut plus reproduire ce
-refus, et le test reste vert même quand le composant réel refuse encore. Un test existant que le plan rend faux est
-nommé dans la tâche qui le casse. Une valeur par défaut ou un repli retiré peut laisser vert un test qui s'appuyait
-dessus (attendu `null` ou vide) : le plan cherche ces tests et les nomme, à réécrire ou à supprimer,
+refus, et le test reste vert même quand le composant réel refuse encore. Un retrait visible exigé par la spec (par
+exemple champ, texte, route) a un test qui échoue tant que l'élément est là ; un retrait sans effet visible (par exemple
+code mort) n'a pas de test propre, sans que ce soit un défaut du plan ; la tâche qui ne fait que ce retrait l'écrit :
+« rouge attendu : aucun (retrait sans effet visible) ». Un test existant que le plan rend faux est nommé dans la tâche
+qui le casse. Une valeur par défaut ou un repli retiré peut laisser vert un test qui s'appuyait dessus (attendu `null`
+ou vide) : le plan cherche ces tests et les nomme, à réécrire ou à supprimer,
 dans la tâche qui fait le retrait. Un test ajouté à
 un fichier de test existant ne redéclare aucun nom de premier niveau de ce fichier (constante, fonction, import, classe)
 : le plan relit ces noms et renomme l'ajout. Une redéclaration casse à l'exécution (JS) ou écrase l'ancien test sans
 erreur (bash, Python). Une tâche dont le test vise un symbole encore absent l'écrit : « rouge attendu : échec de
 compilation ». Une tâche dont un test ne contient que des assertions négatives l'écrit : « rouge attendu : par mutation
-(<code à casser>) ». Résultat qui peut venir de plusieurs sources (paramètre, réglage, défaut) : le test donne à chacune
-une valeur différente, sinon il reste vert quand le code lit la mauvaise.
+(<code à casser>) ». Exception, le test d'un retrait encore à faire : il est rouge tant que l'élément est là, son rouge
+se prend avant le code, sans mutation. Retrait déjà fait (tâche de convergence) : « rouge attendu : par mutation
+(remettre <élément>, gabarit compris) ». Résultat qui peut venir de plusieurs sources (paramètre, réglage, défaut) : le
+test donne à chacune une valeur différente, sinon il reste vert quand le code lit la mauvaise.
 Le plan d'un changement de règle métier, de route, de contrat d'API, de schéma ou de tout autre
 comportement que la doc décrit a sa tâche de mise à jour de la doc du projet (AGENTS.md, README, glossaire…). Elle met à
 jour chaque passage que le changement rend obsolète, trouvé par le grep des termes retirés et par la relecture des

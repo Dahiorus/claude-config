@@ -640,6 +640,44 @@ test_glossary_ahead_of_code_is_not_a_gap() {
   done
 }
 
+# Un retrait ne laisse aucun code à enlever : plan, convergence et review finale exigent un test qui voie son retour.
+test_visible_removal_needs_a_test() {
+  local convergence final plan execution f
+  convergence="$(flat "$REPO_SRC/global/agents/convergence-checker.md")"
+  final="$(flat "$REPO_SRC/global/agents/sdd-final-reviewer.md")"
+  plan="$(flat "$FEATURE_DIR/plan.md")"
+  execution="$(flat "$FEATURE_DIR/execution.md")"
+  assert_contains "$plan" "a un test qui échoue tant que l'élément est là"
+  assert_contains "$convergence" "remettre l'élément retiré, gabarit compris"
+  assert_contains "$final" "un test devient rouge quand on remet l'élément"
+  # Un rouge sans rapport (compilation, dépendance absente) ne prouve pas que l'élément est gardé.
+  assert_contains "$convergence" "aucun test rouge sur une assertion qui vise cet élément (un échec de compilation ou d'environnement ne compte pas) → partiel"
+  assert_contains "$final" "sur une assertion qui vise cet élément (un échec de compilation ou d'environnement ne compte pas)"
+  assert_contains "$final" "Aucun test rouge : omission"
+  for f in "$plan" "$convergence" "$final"; do
+    assert_contains "$f" "etrait sans effet visible (par exemple code mort)"
+  done
+  # Retrait déjà fait : le test ajouté après coup est vert dès l'écriture, son rouge vient d'une mutation.
+  assert_contains "$plan" "par mutation (remettre <élément>, gabarit compris)"
+  assert_contains "$convergence" "par mutation (remettre <élément>, gabarit compris)"
+  assert_contains "$execution" "déjà fait, la mutation remet l'élément"
+  for f in sdd-implementer sdd-task-reviewer; do
+    assert_contains "$(flat "$REPO_SRC/global/agents/$f.md")" "ou le test d'un retrait déjà fait"
+  done
+  # La mutation d'un retrait peut toucher plusieurs fichiers ; un rouge de compilation ne prouve rien.
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-implementer.md")" "la mutation remet l'élément, gabarit compris, en autant d'éditions qu'il faut"
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-implementer.md")" "un échec de compilation ou d'environnement ne compte pas"
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-task-reviewer.md")" "retrait déjà fait : sur une assertion, pas sur un échec de compilation"
+  # Sans marqueur, le contrôle de la tâche refuse un retrait sans test.
+  for f in "$plan" "$execution" "$convergence" "$(flat "$REPO_SRC/global/agents/sdd-implementer.md")" \
+    "$(flat "$REPO_SRC/global/agents/sdd-task-reviewer.md")"; do
+    assert_contains "$f" "rouge attendu : aucun (retrait sans effet visible)"
+  done
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-task-reviewer.md")" "tâche de doc, retrait sans effet visible) : preuve manquante"
+  # Le marqueur dispense toute la tâche : une garde ajoutée à côté du retrait passerait sans test.
+  assert_contains "$plan" "la tâche qui ne fait que ce retrait l'écrit"
+}
+
 test_impeccable_audit_has_verdict_line() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(flat "$FEATURE_DIR/reviews.md")" \
