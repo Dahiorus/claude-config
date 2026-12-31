@@ -765,3 +765,11 @@ test_feature_no_stale_reference() {
     -- global tests docs/domaine.md ':!tests/test_skills.sh' || true)"
   assert_eq "$hits" "" "renvoi vers une section partie de feature/SKILL.md"
 }
+
+test_pr_comments_queries_read_nodes() {
+  local bad flat
+  # Une connexion GraphQL n'expose ses champs que sous nodes : sans lui, l'API refuse toute la requête.
+  flat="$(tr '\n' ' ' < "$PR_SKILL_DIR/comments.md")"
+  bad="$(grep -oE 'comments *(\([^)]*\))? *\{ *[A-Za-z_]*' <<< "$flat" | grep -vE '\{ *(nodes|totalCount)$' || true)"
+  assert_eq "$bad" "" "connexions comments sans nodes"
+}

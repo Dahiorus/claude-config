@@ -6,8 +6,8 @@ L'invocation vaut demande de corriger, pousser et répondre.
    - **Fils** : `gh api graphql`, `reviewThreads` avec `isResolved`, `subjectType`, `all: comments { totalCount }`,
      `first: comments(first: 1) { nodes { state author { __typename login } } }`,
      `last: comments(last: 1) { nodes { author { login } } }`,
-     `comments(first: 100) { databaseId path line originalLine body createdAt author { __typename login } }`, lus
-     avant tout push : `line` passe à null quand un push sort la ligne commentée du diff, `originalLine` garde celle
+     `comments(first: 100) { nodes { databaseId path line originalLine body createdAt author { __typename login } } }`,
+     lus avant tout push : `line` passe à null quand un push sort la ligne commentée du diff, `originalLine` garde celle
      d'origine (la ligne d'un retour est `line`, sinon `originalLine` ; fil `FILE`, sur un fichier entier : celle que
      cite son texte, `line` y vaut 1 sans rien désigner). Gardés : non résolus, dont le
      dernier commentaire (`last`) n'est pas de soi, ou, sur sa propre PR, fil de soi seul, sans réponse

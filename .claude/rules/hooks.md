@@ -17,5 +17,5 @@ paths:
   add` du scratchpad (le hook de `global/` reste actif) : `assert` du motif avant d'écrire, échecs non nuls après
   (« 0 FAIL » : rien n'a été muté). Une garde sans test qui échoue reçoit le sien avant le push.
 - Recette d'un hook avant `install` : `claude -p --settings <json>` (hooks pris de `settings/base.json` par `jq`).
-- Test shell : une aide `jq` se lance aussi sur une sortie vide ; un test instable se mesure en boucle
-  (`for i in $(seq 60)`) ; test « fichier supprimé » : un contenu distinct par fichier, sinon git y lit un renommage.
+- Test shell : aide `jq` lancée aussi sur une sortie vide ; test instable mesuré en boucle (`for i in $(seq 60)`) ;
+  fichier supprimé : contenus distincts (sinon renommage) ; garde de texte : par occurrence (`grep -o`), pas par ligne.
