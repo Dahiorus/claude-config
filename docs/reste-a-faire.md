@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 2026-12-30.
+Mis à jour le 2026-12-31.
 
 ## Features
 
@@ -328,3 +328,8 @@ Mis à jour le 2026-12-30.
     ouvert a été oublié dans les lots des `todo-verifier`. Piste : un script du skill, avec son test, qui rend les
     points ouverts (un point rayé en partie compris), lancé avant de répartir ; `show` s'en sert aussi. Pertinence :
     limité, gêne, correctif petit. (leçon de la PR #292)
+
+50. **Règles de recette écrites deux fois** (`feature/execution.md` étape 6 et `pr/recette.md`) : une règle ajoutée à
+    l'une manque à l'autre jusqu'à la review. Piste : une seule définition dans `pr/recette.md`, à laquelle
+    `feature` étape 6 et `bugfix` étape 7 renvoient par étape. Pertinence : courant, gêne, correctif moyen.
+    (leçons de plusieurs PR, dont la #298)

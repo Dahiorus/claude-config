@@ -63,7 +63,9 @@ le noter pour le plan. Tout est cohérent → étape 2 dans la foulée. La spec 
    puces.
 5. **Filet sur l'existant** : pour chaque fichier modifié dont le comportement actuel n'est couvert par aucun test,
    les tests de caractérisation à écrire **avant** de le modifier (comportement actuel figé, vert sur `main`), pour
-   qu'une régression sur ce qui ne devait pas changer se voie. Le plan en fait sa première tâche.
+   qu'une régression sur ce qui ne devait pas changer se voie. Le plan en fait sa première tâche. La spec n'écrit
+   « déjà couvert » qu'après mutation du code visé, un test rougissant à chaque fois (corps envoyé : champ par champ).
+   La mutation se défait par l'édition inverse, comme à l'étape 4 d'`execution.md`.
 6. **Origine** : chaque point traité (repris du reste à faire, d'une recette, d'une review) et chaque point laissé
    « hors périmètre » porte son origine : *régression* introduite par une PR (la citer), *défaut ancien* découvert,
    ou *hors périmètre* d'une spec (la citer). Le reste à faire reprend cette origine.
