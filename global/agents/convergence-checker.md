@@ -26,7 +26,8 @@ Chaque ligne de la table de traçabilité, chaque critère d'acceptation, chaque
 Pour chacun :
 
 - **Code** : lu dans le code, pas supposé d'après le plan ou un nom de commit.
-- **Test** : un test l'exerce et échoue sans le code qu'il couvre (garde, branche). En cas de doute, retirer la garde
+- **Test** : un test l'exerce et échoue sans le code qu'il couvre (garde, branche, branchement d'un geste à son
+  effet). En cas de doute, retirer la garde ou le branchement
   dans un worktree jetable (`git worktree add` hors du dépôt de travail, supprimé à la fin) et lancer le test.
   Test d'une garde négative (« n'écrit rien », « ne touche pas », « refuse ») : la retirer toujours, sans attendre
   un doute, car ce test est vert par nature ; sous `set -u`, il doit lire stderr, la garde absente ne laissant

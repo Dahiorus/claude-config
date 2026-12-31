@@ -17,8 +17,10 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    absentes ou dans un autre état → les créer ou marquer le scénario « non joué, données absentes », jamais conforme.
    Scénario qui dépend d'un rôle : donner dans le brief le compte qui le porte. Aucun compte →
    « non joué, rôle absent » ; créer un compte ou accorder un droit demande l'accord de l'utilisateur.
-   Skill ou agent modifié : un cas assez grand pour que l'agent ne lise pas tout, rejoué aussi avec la version de
-   `main` ; même résultat → l'effet n'est pas démontré, l'écrire dans `recette.md`.
+   Skill ou agent modifié : un cas assez grand pour que l'agent ne lise pas tout, et où la règle de `main` et la
+   nouvelle donnent deux résultats différents, rejoué aussi avec la version de `main` ; même résultat → l'effet n'est
+   pas démontré, l'écrire dans `recette.md`. Fichiers lus par `~/.claude/` : les exporter de chaque référence dans le
+   scratchpad et y réécrire ces chemins, sinon les deux versions lisent les fichiers installés.
 2. **Environnement** — chercher dans la description de la PR un environnement de recette : lien d'un environnement
    déployé pour la PR, par exemple le bloc ajouté par le déploiement d'une PR titrée `[DEPLOY_PR][<env-id>]`
    (convention de renoshield : `:heavy_check_mark: … http://…-<env-id>…`). Lien présent, déploiement réussi →

@@ -42,8 +42,10 @@ du plan couvrent les cas combinés des critères d'acceptation. Un test affirme 
 en garder une partie : un cas « sur A et sur B » a un cas pour A et un pour B ; un cas combiné (« invalide et trop long
 ») a son propre test, ou un jeu de données par combinaison ; « octet pour octet » compare la sortie entière, après avoir
 figé toute donnée tirée au hasard. Un test cité comme preuve d'un critère, ou comme caractérisation avant un refactor,
-échoue quand on retire le code qu'il couvre (garde, branche) : le plan relit chaque test contre le code qu'il couvre
-(code existant pour une caractérisation, code du plan pour un critère). Chaque refus que le code du plan pose ou déplace
+échoue quand on retire le code qu'il couvre (garde, branche, branchement d'un geste à son effet) : le plan relit chaque
+test contre le code qu'il couvre (code existant pour une caractérisation, code du plan pour un critère). Un critère
+« geste → effet » se teste depuis l'écran ou le point d'entrée réel : un composant au callback vide reste vert sans le
+branchement. Chaque refus que le code du plan pose ou déplace
 d'une couche à l'autre (garde de type, `?? throw`, valeur inconnue → 422) a son test dans la même tâche, même s'il
 reprend un refus existant. Un test d'un refus que le plan retire passe par le composant réel qui le jugeait (vraie base
 pour une lecture) : si le refus dépendait d'un paramètre que le plan supprime, une doublure ne peut plus reproduire ce

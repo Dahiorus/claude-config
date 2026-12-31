@@ -54,6 +54,9 @@ adaptée au langage et amendée par les conventions de l'`AGENTS.md` du projet (
 - **État gardé sur une clé** : un correctif qui conserve un état dont l'objet a disparu, sous une clé qui peut
   revenir (identifiant, plage, position), vérifie chaque usage de cette clé, gabarit compris : le même état peut
   s'afficher deux fois ou se rattacher à un autre objet.
+- **Commentaires après un changement** : les commentaires suivent l'évolution du code. Comportement, valeur ou usage
+  modifié ou retiré → grep des noms touchés dans les commentaires et docblocks, fichiers hors diff compris ; ceux
+  devenus faux se corrigent dans le même commit.
 - **Texte (skills, spec, docs)** : un nombre annoncé (« deux règles », « 3 commandes ») est égal au nombre d'éléments
   listés.
   Un seuil de taille promis au plan (« fichiers sous 200 lignes ») s'établit sur la somme des lignes réellement

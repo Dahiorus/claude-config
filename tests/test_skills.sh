@@ -129,6 +129,21 @@ test_triage_asks_only_on_spec_decision() {
   done
 }
 
+test_stale_comments_are_fixed() {
+  assert_contains "$(cat "$REPO_SRC/global/grille-qualite.md")" '**Commentaires après un changement**'
+  assert_contains "$(cat "$FEATURE_DIR/tri.md")" 'Jamais non plus un commentaire que la branche a rendu faux : il se corrige'
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/comments.md")" 'ni un commentaire que la branche a rendu faux'
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-implementer.md")" 'un commentaire ou docblock que la tâche rend faux se corrige dans son commit, même dans un fichier hors liste'
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" "Exception : le commentaire que la tâche rend faux, corrigé dans un fichier hors liste et cité au rapport, s'accepte tel quel"
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" 'Commentaire devenu faux signalé par un implémenteur du lot : le contrôleur le corrige sur la branche'
+}
+
+test_gesture_wiring_is_tested_from_the_screen() {
+  assert_contains "$(flat "$FEATURE_DIR/plan.md")" "se teste depuis l'écran ou le point d'entrée réel"
+  assert_contains "$(cat "$REPO_SRC/global/skills/bugfix/SKILL.md")" "Cause dans le branchement d'un geste à son effet : le test part de l'écran"
+  assert_contains "$(flat "$REPO_SRC/global/agents/sdd-final-reviewer.md")" "depuis l'écran ou le point d'entrée réel si la cause est un branchement"
+}
+
 test_triage_rates_relevance() {
   local skill tri comments
   skill="$(cat "$FEATURE_DIR/conception.md")"
@@ -145,6 +160,13 @@ test_triage_rates_relevance() {
   assert_contains "$skill" 'dossier de specs que fixent les consignes du projet (à défaut `docs/superpowers/specs/`)'
   assert_contains "$tri" '- Reproduction : elle ne change pas la classe'
   assert_contains "$tri" 'Jamais non plus un point cosmétique qui viole une règle écrite du projet.'
+  assert_contains "$tri" 'Jamais non plus une régression **courante** ou **rare** que la spec ne demande pas'
+  assert_contains "$comments" 'ni une régression courante ou rare'
+  assert_contains "$(flat "$FEATURE_DIR/tri.md")" 'le point est « à corriger » (case « corriger », ou correctif trivial ou petit) ou « à trancher » (lourd hors case « corriger », ou condition de « À corriger » non remplie), même si sa case dit autre chose. Une régression **théorique** suit la grille.'
+  assert_contains "$(flat "$REPO_SRC/global/agents/feedback-triager.md")" "une régression courante ou rare que la spec ne demande pas n'en est jamais un"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(cat "$REPO_SRC/global/agents/feedback-triager.md")" '- La base de la PR (`baseRefName`)'
+  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'un commentaire que la branche a rendu faux ni une régression courante ou rare que la spec ne demande pas'
   assert_contains "$tri" "ne s'écarte qu'après un grep de sa notion dans toutes les règles écrites du projet"
   assert_contains "$comments" 'ni un point cosmétique qui viole une règle écrite du projet'
   assert_contains "$(cat "$REPO_SRC/global/agents/feedback-triager.md")" '- Un point cosmétique ne s'"'"'écarte, ni ne se classe « cas limite »'
@@ -671,7 +693,7 @@ test_lecons_pr423_bugfix_et_signature() {
   assert_contains "$bugfix" 'Un agent `bug-worker` par cause (`~/.claude/agents`'
   assert_contains "$(cat "$REPO_SRC/global/grille-qualite.md")" \
     'revenir (identifiant, plage, position), vérifie chaque usage de cette clé, gabarit compris'
-  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'état gardé sur une clé, règles du texte'
+  assert_contains "$(cat "$REPO_SRC/docs/domaine.md")" 'état gardé sur une clé, commentaires après un changement, règles du texte'
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/squash.md")" 'Un message que `final-review.md` note périmé'
   assert_contains "$(cat "$REPO_SRC/global/skills/pr/squash.md")" "après le rebase, pas celui d'avant)"

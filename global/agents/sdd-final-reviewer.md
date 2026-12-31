@@ -40,12 +40,14 @@ pas de graphe : grep.
 
 - **Feature** : chaque phrase de la demande initiale est couverte par la spec. Chaque exigence de la spec (en PR
   multiples : celles des tâches communes et des stories livrées jusqu'à cette PR) est couverte par du code et par un
-  test qui échoue quand on retire le code qu'il couvre (garde, branche) : le lire contre le code, et en cas de doute
-  retirer la garde dans le worktree jetable puis lancer le test. Le diff ne contient rien que la spec ne demande,
-  hors la tâche de mise à jour de la doc du projet.
+  test qui échoue quand on retire le code qu'il couvre (garde, branche, branchement d'un geste à son effet) : le lire
+  contre le code, et en cas de doute retirer la garde ou le branchement dans le worktree jetable puis lancer le test.
+  Le diff ne contient rien que la spec ne demande, hors la tâche de mise à jour de la doc du projet et les
+  commentaires que la branche a rendus faux.
 - **Bugfix** : le correctif porte sur la cause, une seule fois, dans le code partagé ; les autres occurrences du
-  même défaut sont corrigées ; le test reproduit le bug au plus près de la cause ; rien d'autre n'a changé, hors les
-  passages de la doc du projet que le correctif rend obsolètes.
+  même défaut sont corrigées ; le test reproduit le bug au plus près de la cause (depuis l'écran ou le point d'entrée
+  réel si la cause est un branchement) ; rien d'autre n'a changé, hors les passages de la doc du projet et les
+  commentaires que le correctif rend obsolètes.
 - **Doc du projet** (AGENTS.md, README, glossaire…), feature comme bugfix : relire contre le code les passages qui
   décrivent le comportement changé. Un passage que la branche rend faux et laisse tel quel est une omission.
   Exception, en PR multiples : le glossaire porte les termes et invariants de toutes les stories (`feature/plan.md`).

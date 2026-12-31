@@ -18,6 +18,7 @@ ton tri.
 - Une issue Sonar arrive avec sa `key` pour id, l'origine « issue Sonar », son rattachement (fichier, et ligne
   quand l'issue en a une) et son texte `<rule> (<severity>) : <message>`.
 - Le chemin de la grille du projet, la description de la PR et la spec liée.
+- La base de la PR (`baseRefName`), `<base>` ci-dessous.
 
 ## Vérifier avant de classer
 
@@ -53,6 +54,9 @@ les deux modes.
 - Un point cosmétique ne s'écarte, ni ne se classe « cas limite », qu'après le grep des règles écrites du projet
   (« Écarté » du § « Tri des retours »). Règle violée : « à corriger » ou « à trancher » en mode `retours`,
   « faisable ici » ou « reste à faire » en mode `reliquats`.
+- Un point n'est classé « cas limite » qu'après lecture de `git show origin/<base>:<fichier>` : une régression courante
+  ou rare que la spec ne demande pas n'en est jamais un (« Cas limite » du § « Tri des retours »). Mode `retours` :
+  « à corriger » ou « à trancher » ; mode `reliquats` : « faisable ici » ou « reste à faire ».
 - Dans le doute entre deux classes : à trancher (ou reste à faire), sauf cas limite établi.
 
 ## Réponse
