@@ -648,6 +648,29 @@ test_glossary_ahead_of_code_is_not_a_gap() {
   done
 }
 
+# La spec affirme une couverture avant que le plan ne la contrôle : la preuve se fait dès la conception.
+test_spec_proves_existing_coverage() {
+  assert_contains "$(flat "$FEATURE_DIR/conception.md")" \
+    "n'écrit « déjà couvert » qu'après mutation du code visé, un test rougissant à chaque fois (corps envoyé : champ par champ)"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(flat "$FEATURE_DIR/conception.md")" \
+    'La mutation se défait par l'"'"'édition inverse, comme à l'"'"'étape 4 d'"'"'`execution.md`.'
+}
+
+# Un défaut de mise en page peut n'apparaître que sur le plus petit volume.
+test_recette_plays_the_smallest_volume() {
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/recette.md")" \
+    "dépend d'un volume (lignes, pages, taille d'un tableau) : jouer aussi le plus petit cas, pas seulement le plus gros"
+}
+
+# Un constat qui contredit la spec se trie, il ne reste pas une simple note de recette.
+test_recette_observation_against_spec_is_a_gap() {
+  assert_contains "$(flat "$FEATURE_DIR/execution.md")" \
+    "Une observation notée en passant qui contredit un critère de la spec est un écart : elle se trie tout de suite (texte ou code)"
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/recette.md")" \
+    "Observation faite en passant qui contredit la spec : un écart, trié de même."
+}
+
 # Un retrait ne laisse aucun code à enlever : plan, convergence et review finale exigent un test qui voie son retour.
 test_visible_removal_needs_a_test() {
   local convergence final plan execution f

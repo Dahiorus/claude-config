@@ -15,6 +15,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    Pour chaque scénario, nommer les données qui le rendent jouable (objet, mode, volume, état : ni
    terminé ni verrouillé si le scénario le modifie) et les vérifier en base avant de lancer l'agent ; données
    absentes ou dans un autre état → les créer ou marquer le scénario « non joué, données absentes », jamais conforme.
+   Rendu dont l'échelle ou la mise en page dépend d'un volume (lignes, pages, taille d'un tableau) : jouer aussi le
+   plus petit cas, pas seulement le plus gros.
    Scénario qui dépend d'un rôle : donner dans le brief le compte qui le porte. Aucun compte →
    « non joué, rôle absent » ; créer un compte ou accorder un droit demande l'accord de l'utilisateur.
    Skill ou agent modifié : un cas assez grand pour que l'agent ne lise pas tout, et où la règle de `main` et la
@@ -46,7 +48,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    rejouer le scénario dans ces conditions, sans rien corriger.
    Les retours de l'utilisateur valent demande de correction ; les écarts trouvés par un scénario déduit se trient comme
    dans `~/.claude/skills/feature/tri.md` (« Tri des retours ») : « à corriger » corrigés d'office, « à trancher »
-   rapportés. Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Fichier de rendu dans un
+   rapportés. Observation faite en passant qui contredit la spec : un écart, trié de même.
+   Appliquer la règle générale plutôt que le cas, sur tout le périmètre indiqué. Fichier de rendu dans un
    projet qui a `PRODUCT.md`, `DESIGN.md` ou `.impeccable/` → skill `impeccable`, comme dans `feature` (« Interface »).
    Intention ambiguë ou changement de comportement non prévu par la spec → « à trancher ». Puis contrôle des copies
    d'une règle changée (étape 1 de `push.md`), vérification du projet et nouvelle exécution des scénarios touchés,

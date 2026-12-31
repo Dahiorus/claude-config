@@ -80,7 +80,8 @@ tests, seul l'œil le voit. Chaque attendu de scénario vient de la spec ; les �
 confirmations, libellés) se lisent dans le code de l'écran concerné, jamais de mémoire, et un écart entre les deux est
 un point de recette. Chaque attendu nomme l'écran où il s'observe (page, onglet, étape). Recette à blanc : chaque
 hésitation de l'agent (phrases qui se recouvrent, cas sans réponse) est un écart, corrigé avant l'étape 7, sinon les
-reviews la retrouvent. Écart trouvé par la recette : lire `tri.md` avant de le classer.
+reviews la retrouvent. Écart trouvé par la recette : lire `tri.md` avant de le classer. Une observation notée en
+passant qui contredit un critère de la spec est un écart : elle se trie tout de suite (texte ou code).
 
 ## PR multiples, briefs et paquets de review
 
