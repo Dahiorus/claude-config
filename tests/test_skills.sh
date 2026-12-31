@@ -745,6 +745,17 @@ test_recette_emulates_mobile_width() {
     'recette jouée sans l'"'"'agent comprise : « Largeur mobile » de `~/.claude/agents/recette-runner.md`'
 }
 
+# Le navigateur d'une autre session ne se ferme pas : la recette se joue à côté.
+test_recette_leaves_a_busy_browser_alone() {
+  local runner
+  runner="$(flat "$REPO_SRC/global/agents/recette-runner.md")"
+  assert_contains "$runner" "(« Browser is already in use ») : une autre session le tient, ne pas le fermer"
+  assert_contains "$runner" "compte non donné → « non joué, compte absent », jamais « non conforme »"
+  # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
+  assert_contains "$(flat "$REPO_SRC/global/skills/pr/recette.md")" \
+    'recette jouée sans l'"'"'agent comprise : « Navigateur occupé » de `~/.claude/agents/recette-runner.md`'
+}
+
 # Un retrait ne laisse aucun code à enlever : plan, convergence et review finale exigent un test qui voie son retour.
 test_visible_removal_needs_a_test() {
   local convergence final plan execution f

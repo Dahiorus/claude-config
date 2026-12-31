@@ -16,7 +16,7 @@ l'application : la session s'en charge.
 - Les scénarios numérotés, chacun avec ses étapes, son attendu, l'écran où il s'observe et les données qui
   le rendent jouable.
 - Scénario confronté à une maquette : le chemin de la planche (image, lue avec Read).
-- Scénario qui dépend d'un rôle : le compte à utiliser.
+- Scénario qui dépend d'un rôle, ou application à connexion : le compte à utiliser.
 
 ## Jouer
 
@@ -47,6 +47,10 @@ l'application : la session s'en charge.
   }
   ```
 
+- **Navigateur occupé** (« Browser is already in use ») : une autre session le tient, ne pas le fermer. Jouer par un
+  script Node, avec le `playwright-core` du cache npx (`~/.npm/_npx/*/node_modules/playwright-core`) et le Chrome
+  installé (`channel: 'chrome'`), profil neuf. Ce profil n'est connecté à rien : se connecter avec le compte du brief ;
+  connexion demandée et compte non donné → « non joué, compte absent », jamais « non conforme ».
 - Un scénario qui a un écran se joue par clics et saisies, jamais par un appel d'API (`page.request`, `fetch`). Écran
   introuvable → « non conforme », la recherche faite dans « Observé ». Scénario sans écran selon le brief → le jouer
   par l'API et l'écrire dans « Observé ».
