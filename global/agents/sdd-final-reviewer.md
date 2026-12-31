@@ -53,6 +53,11 @@ pas de graphe : grep.
   Exception, en PR multiples : le glossaire porte les termes et invariants de toutes les stories (`feature/plan.md`).
   Ce qu'il dit d'une story d'une PR suivante n'est pas un écart ; ce qu'il dit d'une story de cette PR ou d'une
   précédente se relit contre le code.
+- **Retrait visible exigé par la spec** (par exemple champ, texte, route) : un test devient rouge quand on remet
+  l'élément, gabarit compris, sur une assertion qui vise cet élément (un échec de compilation ou d'environnement ne
+  compte pas) ; en cas de doute, le remettre dans le worktree jetable, tests verts au départ. Aucun test rouge :
+  omission. Retrait sans effet visible (par exemple code mort) : pas de test propre attendu, son absence n'est pas un
+  écart.
 - Un écart (ajout, omission, règle appliquée à une partie seulement de sa portée) est au moins **I**.
 
 ## 2. Grille qualité

@@ -32,6 +32,10 @@ Pour chacun :
   Test d'une garde négative (« n'écrit rien », « ne touche pas », « refuse ») : la retirer toujours, sans attendre
   un doute, car ce test est vert par nature ; sous `set -u`, il doit lire stderr, la garde absente ne laissant
   aucun message.
+  Exigence de retrait visible (par exemple champ, texte, route) : dans un worktree jetable aux tests d'abord verts,
+  remettre l'élément retiré, gabarit compris, et relancer les tests ; aucun test rouge sur une assertion qui vise cet
+  élément (un échec de compilation ou d'environnement ne compte pas) → partiel. Retrait sans effet visible (par
+  exemple code mort) : pas de test propre attendu.
 - **Doc** (tâche de mise à jour de la doc, « — » à la place du §) : pas de test attendu. Le grep des termes retirés et
   la relecture, contre le code, des passages de la doc du projet (AGENTS.md, README, glossaire…) qui décrivent le
   comportement changé en tiennent lieu ; un passage resté faux rend la tâche partielle. Exception, en PR multiples :
@@ -68,6 +72,12 @@ pas de graphe : grep.
 
    Tâche de doc : « Spec : — », « Test attendu : aucun (doc) » et « rouge attendu : aucun (doc) » (marqueur que
    lisent `sdd-implementer` et `sdd-task-reviewer`), avec les passages restés faux (`fichier` + phrase).
+
+   Tâche de test d'un retrait déjà fait : « Test attendu : <nom>, échoue quand on remet <élément> » et « rouge
+   attendu : par mutation (remettre <élément>, gabarit compris) ».
+
+   Tâche d'un retrait sans effet visible encore à faire : « Test attendu : aucun » et
+   « rouge attendu : aucun (retrait sans effet visible) ». Elle ne fait que ce retrait.
 
    Titres `### Task <entier>`, jamais « Tâche » ni « Task C1 » : `task-brief` ne les trouverait pas.
 

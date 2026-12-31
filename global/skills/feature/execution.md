@@ -48,8 +48,9 @@ sont ignorées). Il ne touche ni au code ni à la spec : chaque exigence absente
 la fin de la story en cours (en fin de plan pour une PR unique), sous « Convergence N » (N : numéro du tour), titrée
 `### Task <N> : …` à la suite de la numérotation du plan (`plan.md`, étape 2), avec le § de spec et le test attendu,
 et reçoit sa ligne dans la table de traçabilité ; le contrôleur commite les deux.
-Ce test échoue sans le code qu'il couvre (voir **Plan** dans `plan.md`). Tâche de doc : « —
-» à la place du §, « rouge attendu : aucun (doc) » à la place du test. Avant d'écrire ces tâches, relire `plan.md`.
+Ce test échoue sans le code qu'il couvre, ou, pour un retrait, quand on remet l'élément (voir **Plan** dans `plan.md`).
+Tâche de doc : « — » à la place du §, « rouge attendu : aucun (doc) » à la place du test. Avant d'écrire ces tâches,
+relire `plan.md`.
 Tâches ajoutées → retour à l'étape 4 pour elles seules, puis 5 et 5b. Rien à ajouter → « convergé », plan inchangé.
 Toujours pas convergé après 3 tours → s'arrêter et rapporter les écarts restants. Sa sortie va dans `convergence-N.md`
 du dossier de suivi (skill `pr`, « Dossier de suivi »). Seul le plan amendé se commite : l'agent rend sortie et tâches
@@ -106,14 +107,17 @@ remplacer `<modèle de l'implémenteur>` par son propre modèle dans chaque comm
 de la tâche : le contrôleur ajoute en tête de chaque brief les contraintes globales du plan (en-tête, conventions,
 décisions de relecture déjà prises) qu'elle applique. Ce que le brief ne dit pas ne s'invente pas : NEEDS_CONTEXT. Un
 test existant modifié est signalé avec sa raison : la preuve du rouge vaut s'il change d'attendu, sinon il reste vert.
-Une tâche de doc (« rouge attendu : aucun (doc) ») n'a ni test ni rouge : le contrôle ne la refuse pas pour cela. Un
-test qui ne contient que des assertions négatives (« ne contient pas », « n'appelle pas », sortie vide attendue) passe
-avant le code : le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le brief de l'implémenteur et
-celui du contrôle la citent comme rouge acceptée. Ce rouge se prouve après le code : la mutation casse le code que la
-tâche vient d'écrire, puis l'édition inverse la défait (ni `git checkout` du fichier, qui efface le code non commité, ni
-`git stash`). Pendant qu'un implémenteur travaille, le contrôleur ne commite pas ; si c'est indispensable,
-`git commit -- <chemin>` (`git add <chemin>` avant, pour un fichier nouveau). Le fichier de sortie de chaque sous-agent
-est à un chemin absolu, hors de tout worktree qui sera supprimé. L'implémenteur l'écrit lui-même, sauf en lot
+Une tâche de doc (« rouge attendu : aucun (doc) ») n'a ni test ni rouge : le contrôle ne la refuse pas pour cela. Il
+en va de même d'un retrait sans effet visible (« rouge attendu : aucun (retrait sans effet visible) »). Un test qui ne
+contient que des assertions négatives (« ne contient pas », « n'appelle pas », sortie vide attendue) passe avant le
+code : le plan l'écrit « rouge attendu : par mutation (<code à casser>) », et le brief de l'implémenteur et celui du
+contrôle la citent comme rouge acceptée. Ce rouge se prouve après le code : la mutation casse le code que la tâche
+vient d'écrire, puis l'édition inverse la défait (ni `git checkout` du fichier, qui efface le code non commité, ni
+`git stash`). Test d'un retrait : voir **Plan** dans `plan.md` ; retrait déjà fait, la mutation remet l'élément, puis
+les éditions inverses le retirent. Pendant qu'un implémenteur travaille, le contrôleur ne commite pas ; si c'est
+indispensable, `git commit -- <chemin>` (`git add <chemin>` avant, pour un fichier nouveau). Le fichier de sortie de
+chaque sous-agent est à un chemin absolu, hors de tout worktree qui sera supprimé. L'implémenteur l'écrit lui-même,
+sauf en lot
 parallélisable (étape 4 : rapport dans sa réponse), et son brief le dit : « fichier de sortie à écrire avant de répondre
 ». À son retour, le contrôleur vérifie que le fichier existe ; s'il manque, il l'écrit à partir de la réponse, sauf la
 preuve du rouge, qu'on redemande à l'implémenteur avant le contrôle.

@@ -40,9 +40,10 @@ de suivi »)
 
 **Review finale** — avant la grille qualité, Opus vérifie la chaîne : chaque phrase de la demande initiale est couverte
 par la spec, chaque exigence de la spec (en PR multiples : celles des tâches communes et des stories livrées jusqu'à
-cette PR) par du code et un test, qui échoue quand on retire le code qu'il couvre (garde, branche,
-branchement d'un geste à son effet : voir **Plan** dans `plan.md`), et le diff ne contient rien que la spec ne demande,
-hors la tâche de mise à jour de la doc (voir **Plan** dans `plan.md`) et les commentaires que la branche a rendus faux.
+cette PR) par du code et un test, qui échoue quand on retire le code qu'il couvre (garde, branche, branchement d'un
+geste à son effet : voir **Plan** dans `plan.md`) ou, pour un retrait visible, quand on remet l'élément (retrait sans
+effet visible : pas de test propre), et le diff ne contient rien que la spec ne demande, hors la tâche de mise à jour de
+la doc (voir **Plan** dans `plan.md`) et les commentaires que la branche a rendus faux.
 Un écart (ajout, omission, règle appliquée à une partie seulement de sa portée) est au moins Important.
 
 ## Dosage des reviews (étape 7)
