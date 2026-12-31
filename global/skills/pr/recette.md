@@ -41,6 +41,8 @@ ou dans le message qui suit (liste numérotée écran + élément + observé + a
    capture de chaque état, comparée à la planche. Un scénario qui a un écran se joue par clics et saisies, jamais par
    un appel d'API (`page.request`, `fetch`) ; écran introuvable → « non conforme ».
    Largeur mobile, recette jouée sans l'agent comprise : « Largeur mobile » de `~/.claude/agents/recette-runner.md`.
+   Navigateur MCP tenu par une autre session, recette jouée sans l'agent comprise : « Navigateur occupé » de
+   `~/.claude/agents/recette-runner.md`. Application à connexion : donner un compte dans le brief.
    L'agent ne corrige rien et rend un tableau scénario → conforme / non
    conforme, avec pour chaque écart l'observé, l'attendu et le chemin de la capture. Les rejeux de l'étape 4 passent par
    le même agent (`SendMessage`).
