@@ -23,9 +23,10 @@ ligne faite, numérotation, sections, date « Mis à jour le ». Sans convention
 
 ## Actions
 
-Point écrit ou reformulé dans le fichier, quelle que soit l'action : ce que Claude y affirme du code se vérifie dans le
-code (écritures et lectures, pas un nom) ; un usage, une portée ou une priorité que l'utilisateur n'a pas dits se
-demandent.
+Point écrit ou reformulé dans le fichier, ou porté dans une issue, quelle que soit l'action : ce que Claude y affirme
+du code se vérifie dans le code (écritures et lectures, pas un nom), et d'un service tiers (console, boutique
+d'applications, API hébergée) dans son aide officielle, la doc du dépôt ne suffisant pas ; un usage, une portée ou une
+priorité que l'utilisateur n'a pas dits se demandent.
 
 - **`show`** — les points ouverts (ni rayés, ni cochés `[x]`), groupés par section, numéros d'origine conservés s'il y en a, une
   ligne chacun : titre et résumé. Puis le total. Pas de vérification du code.

@@ -152,9 +152,10 @@ test_triage_rates_relevance() {
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$tri" '`Pertinence : <probabilité>, <impact>, correctif <coût> — <quand ça arrive>`'
   assert_contains "$tri" '**courant** (un usage normal y passe)'
-  assert_contains "$tri" 'Elle se juge dans le contexte du projet'
+  assert_contains "$tri" 'Un code qui le permet ne suffit pas : la probabilité se juge dans le contexte du projet (utilisateurs, organisation réelle,'
   assert_contains "$tri" '« non vérifié » tient lieu de probabilité ; « quand ça arrive » dit le chemin supposé'
   assert_contains "$tri" 'sinon « non vérifié », classé comme **rare**, sauf'
+  assert_contains "$skill" 'dire ce que montre le champ pendant la lecture, après un échec et quand la source change'
   assert_contains "$tri" "Un chemin n'est établi qu'avec le gabarit ou la fonction lus en entier"
   # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
   assert_contains "$skill" 'dossier de specs que fixent les consignes du projet (à défaut `docs/superpowers/specs/`)'
@@ -235,7 +236,10 @@ test_leftovers_drop_edge_cases() {
   assert_contains "$push" 'avec leur ligne de pertinence'
   assert_contains "$push" 'Un point que « Report » du même fichier ne retient pas ne va ni au reste à faire ni en issue et n'"'"'est pas proposé'
   assert_contains "$push" 'chaque point que la branche ajoute ou reformule, commité avant ce push compris'
-  assert_contains "$push" 'affirme du code se vérifie dans le code'
+  assert_contains "$push" 'affirme du code ou d'"'"'un service tiers se vérifie'
+  assert_contains "$(cat "$REPO_SRC/global/skills/todo/SKILL.md")" 'dans son aide officielle, la doc du dépôt ne suffisant pas'
+  assert_contains "$(cat "$REPO_SRC/global/skills/todo/SKILL.md")" 'ou porté dans une issue, quelle que soit l'"'"'action : ce que Claude y affirme du code se vérifie dans le code (écritures et lectures, pas un nom)'
+  assert_contains "$push" 'ce qu'"'"'il affirme de plus que le point contrôlé se vérifie comme lui'
   assert_contains "$push" 'aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées)'
   assert_contains "$push" 'en double d'"'"'un autre point → le corriger ou le retirer'
   assert_contains "$push" 'suivi par une issue ouverte → le garder, avec renvoi'
@@ -681,15 +685,16 @@ test_review_fixes_are_reverified() {
     'une fois tous les correctifs faits, relancer la vérification (étape 6)'
 }
 
-# Le contrôleur et l'agent lisent chacun leur fichier : la consigne du dossier neuf vit dans les trois.
+# Le contrôleur et l'agent lisent chacun leur fichier : la consigne du dossier neuf vit dans les quatre.
 test_reviewers_replay_in_a_fresh_dir() {
   local f
-  for f in skills/feature/reviews.md agents/sdd-final-reviewer.md agents/frontend-reviewer.md; do
+  for f in skills/feature/reviews.md agents/sdd-final-reviewer.md agents/frontend-reviewer.md agents/pr-reviewer.md; do
     # shellcheck disable=SC2016 # les accents graves sont ceux du Markdown
     assert_contains "$(flat "$REPO_SRC/global/$f")" 'dans un dossier neuf'
     # shellcheck disable=SC2016
     assert_contains "$(flat "$REPO_SRC/global/$f")" '(`mktemp -d`)'
   done
+  assert_contains "$(flat "$REPO_SRC/global/agents/pr-reviewer.md")" 'La mutation vise le chemin absolu de cette copie'
 }
 
 # Deux contrôles dans le même arbre corrompent les sorties de build.
