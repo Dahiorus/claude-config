@@ -21,6 +21,7 @@ cwd="${cwd:-$PWD}"
 MAIN_BRANCH="(main|master)" # master : dépôts pas encore passés à main
 MAIN_MSG="Pas de push vers main ou master : passe par /pr push, qui crée la branche et ouvre la PR."
 RTK_MSG="le script donné à rtk contient une valeur calculée, push refusé faute de pouvoir le lire. Écris-le en clair, ou lance git push sans rtk run."
+DIR_MSG="le dossier du dépôt est calculé ou introuvable : main-guard ne peut pas savoir si ce push vise main ou master. Écris son chemin en clair, ou lance git push dans un appel à part une fois le dossier créé."
 RS=$'\x1e' US=$'\x1f' # ensemble : états finis par RS ; état : dossier jugé US dépôt basculé US branche prise
 forks=0
 script_gd="" # GIT_DIR posé devant l'appel qui lance le script jugé
@@ -30,7 +31,7 @@ deny() { jq -nc --arg r "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse",
 # 2 à 3 ms par processus : au-delà de 2000, le délai de 60 s du hook laisserait tout passer.
 fork() { ((++forks > 2000)) && deny "Plus de 2000 processus pour juger la commande, trop long pour main-guard : découpe-la."; }
 
-# Arbre de shfmt → jetons séparés par NUL. Mot : L<valeur> littéral, U inconnu ; affectation : A<nom>=<mot>.
+# Arbre de shfmt → jetons séparés par NUL. Mot : L<valeur> littéral, U<début>:<fin> inconnu (octets dans $src) ; affectation : A<nom>=<mot>.
 # Programme : call <n> <mots…>, et dup swap nip drop2 and or acc sur la pile d'ensembles d'états.
 # shellcheck disable=SC2016 # programme jq
 JQ='
@@ -43,10 +44,10 @@ def part($c):
   elif .Type == "SglQuoted" then if .Dollar and (.Value | test("\\\\")) then null else .Value end # ANSI-C avec antislash : inconnu
   elif .Type == "DblQuoted" then [.Parts[]? | part("d")] | if any(.[]; . == null) then null else join("") end
   else null end;
-def word: [.Parts[] | part("u")] as $p
-  | if any($p[]; . == null) then "U"
+def word: "U\(.Pos.Offset):\(.End.Offset)" as $u | [.Parts[] | part("u")] as $p
+  | if any($p[]; . == null) then $u
     elif .Parts[0].Type == "Lit" and (.Parts[0].Value | startswith("~")) then
-      if .Parts[0].Value | test("^~(/|$)") then "L" + $home + ($p | join(""))[1:] else "U" end
+      if .Parts[0].Value | test("^~(/|$)") then "L" + $home + ($p | join(""))[1:] else $u end
     else "L" + ($p | join("")) end;
 def substs: if type == "object" then (if .Type == "CmdSubst" or .Type == "ProcSubst" then . else .[] | substs end)
   elif type == "array" then .[] | substs else empty end;
@@ -76,6 +77,17 @@ def gen:
   elif .Type == "Block" then .Stmts | gen
   else ([stmtlists | ["dup"] + gen + ["acc"]] | add // []) + ["dup"] end;
 .Stmts // [] | gen | join("\u0000")'
+
+src_bytes() { local LC_ALL=C; REPLY="${src:$1:$2-$1}"; } # shfmt compte en octets
+
+computed_msg() { # why : motif du mot inconnu $1. Son texte ne sert qu'ici : rejugé hors de son contexte, il passerait pour un littéral
+  local x="${1:1}"
+  src_bytes "${x%:*}" "${x#*:}"; x="$REPLY"
+  # shellcheck disable=SC2016 # mot posé par rtk_shell
+  [[ "$x" == '"$inconnu"' ]] && { why="$RTK_MSG"; return; }
+  ((${#x} > 60)) && x="${x:0:60}…"
+  why="« $x » est une valeur calculée : main-guard ne peut pas savoir si la commande pousse vers main ou master. Écris-la en clair, au besoin avec git push dans un appel à part."
+}
 
 unread() { [[ "$1" == *git* && "$1" == *push* ]] && deny "main-guard : $2"; return 1; }
 
@@ -156,7 +168,7 @@ repo_key() { # KEY : git-dir absolu du dépôt de $1 ($2 : git-dir) ; « * » si
 branch_of() { # branche du dossier $1 (git-dir $2) dans l'état courant → REPLY (main si inconnue, vide hors dépôt) ; SWITCHED si prise
   local out key
   SWITCHED=""
-  [[ "$1" == "?" || "$2" == "?" ]] && { REPLY=main; return; }
+  [[ "$1" == "?" || "$2" == "?" ]] && { REPLY=main why="$DIR_MSG"; return; }
   fork; out="$(gitc "$1" "$2" rev-parse --absolute-git-dir --symbolic-full-name HEAD)"
   key="${out%%$'\n'*}"
   if [[ -n "$sto" && -n "$key" && ( "$sdir" == "*" || "$sdir" == "$key" ) ]]; then REPLY="$sto" SWITCHED=1
@@ -233,7 +245,7 @@ cd_state() { # cd/pushd [-LPe@] [--] [dossier] ; cd seul : $HOME
 }
 
 script_call() { # script $1 jugé dans un sous-shell
-  local rest s script_gd="$gitdir"
+  local rest s script_gd="$gitdir" src="$1"
   compile "$1" || return
   push_set "$state$RS"; run ${TOKS[@]+"${TOKS[@]}"}
   pop_set; rest="$REPLY"; pop_set
@@ -267,7 +279,7 @@ shell_call() { # bash -c '<script>' : jugé dans un sous-shell
 }
 
 git_call() {
-  local dir="$here" gd="$gitdir"
+  local dir="$here" gd="$gitdir" sub from why="$MAIN_MSG" # why : motif, précisé par push_main
   local -a cfg=()
   while ((j < n)) && [[ "${w[j]}" == L-* ]]; do # options globales
     o="${w[j]:1}" j=$((j + 1)) # pas ${w[j++]:1} : bash 3.2 (macOS) y incrémente j deux fois
@@ -279,8 +291,13 @@ git_call() {
       --work-tree | --namespace) ((j++)) ;;
     esac
   done
-  case "${w[j++]:-}" in
-    Lpush | U*) push_main && deny "$MAIN_MSG" ;;
+  sub="${w[j++]:-}" from=$j # push_main avance j
+  case "$sub" in
+    Lpush) push_main && {
+      for o in "${w[@]:from}"; do [[ "$o" =~ ^L(.*:|\+)?(refs/heads/|heads/)?$MAIN_BRANCH:?$ ]] && why="$MAIN_MSG"; done # main écrit en clair : le dire d'abord
+      deny "$why"
+    } ;;
+    U*) push_main && { computed_msg "$sub"; deny "$why"; } ;;
     Lswitch | Lcheckout) switch_state ;;
   esac
 }
@@ -309,7 +326,7 @@ push_main() { # 0 si le push w[j…] peut viser main
   while ((j < n)); do
     x="${w[j++]}"
     case "$x" in
-      U*) return 0 ;;
+      U*) computed_msg "$x"; return 0 ;;
       L--) pos+=("${w[@]:j}"); break ;;
       L--all | L--branches | L--mirror) return 0 ;;
       L--tags) tags=1 ;;
@@ -329,7 +346,8 @@ push_main() { # 0 si le push w[j…] peut viser main
 
 ref_main() { # 0 si la refspec $1 peut viser main
   local v="${1:1}"
-  [[ "$1" == U* || "$v" == : ]] && return 0 # « : » : branches communes
+  [[ "$1" == U* ]] && { computed_msg "$1"; return 0; }
+  [[ "$v" == : ]] && return 0 # branches communes
   v="${v#+}" v="${v%:}" # « main: » pousse main vers main
   [[ "$v" == HEAD || "$v" == @ ]] && { branch_of "$dir" "$gd"; v="$REPLY"; }
   [[ "${v#*:}" =~ ^(refs/heads/|heads/)?($MAIN_BRANCH|HEAD|@)$ || "$v" == *\** ]]
@@ -353,6 +371,7 @@ default_main() { # push sans refspec : 0 si sa destination peut être main
 # shellcheck disable=SC2329 # appelée par trap
 on_exit() { local rc=$?; ((rc)) && unread "$cmd" "plantage du hook (code $rc), push refusé."; }
 trap on_exit EXIT # Claude Code laisse passer un code 1
+src="$cmd" # script jugé, où computed_msg relit le mot en cause
 compile "$cmd" || exit 0
 push_set "$cwd$US$US$RS"
 run ${TOKS[@]+"${TOKS[@]}"}

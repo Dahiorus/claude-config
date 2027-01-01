@@ -25,6 +25,50 @@ guard_raw() {
   jq -r '.hookSpecificOutput.permissionDecision' <<<"$out"
 }
 
+# Motif du refus, vide si le hook laisse passer.
+guard_reason() {
+  bash "$REPO/global/main-guard-hook.sh" \
+    <<<"$(jq -nc --arg c "$1" --arg d "$GUARD_REPO" '{tool_name:"Bash",cwd:$d,tool_input:{command:$c}}')" \
+    | jq -r '.hookSpecificOutput.permissionDecisionReason'
+}
+
+# shellcheck disable=SC2016 # les variables appartiennent à la commande jugée
+test_guard_names_the_computed_word() {
+  make_repo
+  local main="Pas de push vers main ou master" long c
+  assert_contains "$(guard_reason 'git $ARGS status')" '« $ARGS »' "sous-commande"
+  assert_contains "$(guard_reason 'for a in log status; do git $a; done')" '« $a »' "sous-commande en boucle"
+  assert_contains "$(guard_reason 'git $A "$B"')" '« $A »' "la sous-commande avant ses arguments"
+  assert_contains "$(guard_reason 'echo "é"; git push origin "$B"')" '« "$B" »' "refspec, après un accent"
+  assert_contains "$(guard_reason 'git push origin feat/x "$O"')" '« "$O" »' "second argument"
+  assert_contains "$(guard_reason 'git push -- origin "$B"')" '« "$B" »' "refspec après --"
+  assert_contains "$(guard_reason 'git push origin $(git branch --show-current)')" '« $(git branch --show-current) »' "substitution"
+  assert_contains "$(guard_reason 'rtk run git push origin "$B"')" "sans rtk run" "script de rtk run"
+  assert_contains "$(guard_reason 'bash -c '\''git push origin "$B"'\')" '« "$B" »' "script de bash -c"
+  assert_contains "$(guard_reason 'git -C "$W" push')" "dossier" "dossier calculé"
+  assert_contains "$(guard_reason 'git -C ../neuf push')" "une fois le dossier créé" "dossier pas encore créé"
+  assert_contains "$(guard_reason 'git -C main push origin "$B"')" '« "$B" »' "dossier nommé main"
+  assert_contains "$(guard_reason 'git push origin "$B" main:')" "$main" "main: en clair"
+  long="$(guard_reason "git push origin \"\$(echo $(printf 'é%.0s' {1..300}))\"")"
+  assert_contains "$long" 'é… »' "mot long coupé"
+  for c in 'git $ARGS status' 'git push origin "$B"' 'git -C "$W" push'; do
+    [[ "$(guard_reason "$c")" != *"$main"* ]] || fail "motif de push vers main sur : $c"
+  done
+  for c in 'git push origin main' 'git push' 'git push origin HEAD' 'git push --all origin' \
+    'git push origin main $F' 'git push origin "$B" x:refs/heads/main' 'git push -- origin "$B" +main'; do
+    assert_contains "$(guard_reason "$c")" "$main" "$c"
+  done
+}
+
+# Le texte d'un mot calculé ne sert qu'au motif : relu dans le script de rtk, il passerait pour un littéral.
+# shellcheck disable=SC2016 # les variables appartiennent à la commande jugée
+test_guard_never_rereads_the_computed_word() {
+  make_repo
+  assert_eq "$(guard 'echo `rtk run git push origin "\$B"`')" deny "variable échappée entre accents graves"
+  assert_eq "$(guard 'echo `rtk run git push origin "\`echo main\`"`')" deny "accents graves imbriqués"
+  assert_eq "$(guard $'rtk run echo "\'" "$X\'" \\; git push origin main \\# \'"\'')" deny "apostrophe du mot appariée à un littéral"
+}
+
 test_guard_allows_commit_on_main() {
   make_repo
   assert_eq "$(guard 'git add -A && rtk git commit -m "x y"')" allow "commit"
