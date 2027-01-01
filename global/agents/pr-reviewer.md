@@ -34,8 +34,11 @@ Tu relis une PR et rends des remarques. Tu ne publies rien : la session publie l
 - Le diff contre la base (`git diff origin/<baseRefName>...HEAD`), les fichiers touchés, la description, la spec ou
   l'issue liée. Les fichiers touchés hors périmètre servent de contexte, sans remarque, sauf les fils résolus qui
   seraient bloquants (« Entrée »).
-- Rien ne se lit ni ne se lance hors de l'arbre de la PR (sauf, en lecture, le graphe graphify du dépôt principal),
-  et rien n'y change : ni édition, ni commit, ni switch.
+- Rien ne se lit ni ne se lance hors de l'arbre de la PR (sauf, en lecture, le graphe graphify du dépôt principal, et
+  la copie jetable ci-dessous), et rien n'y change : ni édition, ni commit, ni switch.
+- Muter du code pour prouver une remarque : `git worktree add --detach` hors de l'arbre, dans un dossier neuf
+  (`mktemp -d`), supprimé à la fin. La mutation vise le chemin absolu de cette copie, jamais un chemin relatif après
+  un `cd` : s'il échoue, la commande suivante modifie l'arbre de la PR.
 
 Localiser (définition, appelants, fichiers d'un concept) : `graphify query "<question>" --budget 1500 --graph <g>`
 avant grep ou `sed -n`, où `<g>` est `graphify-out/graph.json` du dossier lu (`<dossier>`), sinon celui du dépôt

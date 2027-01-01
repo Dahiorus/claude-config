@@ -27,13 +27,13 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    (définis dans `~/.claude/skills/feature/tri.md`, « Tri des retours »), avec leur origine et avec leur ligne de
    pertinence). Un point que « Report » du même fichier ne retient pas ne va ni au reste à faire ni en issue et n'est
    pas proposé : il reste dans `final-review.md`, le rapport n'en donne que le nombre. Contrôler ensuite
-   chaque point que la branche ajoute ou reformule, commité avant ce push compris : ce qu'il affirme du code se vérifie
-   dans le code (`~/.claude/skills/todo/SKILL.md`, « Actions »), puis il se confronte, maquettes citées comprises, aux
-   autres points, aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées). Inexact, déjà livré ou en
-   double d'un autre point → le corriger ou le retirer ; suivi par une issue ouverte → le garder, avec renvoi à `#n` ;
-   contredit par une spec → demander ce qui fait foi. Puis commiter le fichier avec la PR, corrections du contrôle
-   comprises ; chaque point reporté et gardé reçoit, dans `final-review.md`, la mention « reste à faire ». Aucun point
-   à rayer, à ajouter ni à contrôler → passer.
+   chaque point que la branche ajoute ou reformule, commité avant ce push compris : ce qu'il affirme du code ou d'un
+   service tiers se vérifie (`~/.claude/skills/todo/SKILL.md`, « Actions »), puis il se confronte, maquettes citées
+   comprises, aux autres points, aux specs du dépôt et aux issues ouvertes (dépôt aux issues activées). Inexact, déjà
+   livré ou en double d'un autre point → le corriger ou le retirer ; suivi par une issue ouverte → le garder, avec
+   renvoi à `#n` ; contredit par une spec → demander ce qui fait foi. Puis commiter le fichier avec la PR, corrections
+   du contrôle comprises ; chaque point reporté et gardé reçoit, dans `final-review.md`, la mention « reste à faire ».
+   Aucun point à rayer, à ajouter ni à contrôler → passer.
    **Issues** — dépôt aux issues activées (`gh repo view --json hasIssuesEnabled`) : chaque point ajouté qui est un
    problème retenu par « Report » (dette du §7 de la spec, `shortcut:` et review non retenue compris ; jamais une
    évolution) devient une issue proposée, sauf deux cas. Dette locale à une méthode que la PR touche, au
@@ -45,9 +45,9 @@ les citer et demander avant de continuer. Sinon toutes les étapes, la descripti
    de l'équipe. Point à corriger : un commit par point, sans issue, sa ligne retirée du reste à faire, son SHA dans
    `final-review.md` à la place de « reste à faire », puis l'étape 1 rejouée (vérification au vert comprise).
    Point à créer : `gh issue create --body-file <fichier>`, titre court, corps en français (constat avec
-   `fichier:ligne`, impact, piste, origine : PR et spec), label `dette-technique` ou
-   `hors-perimetre` (créé s'il manque : `gh label create <label>`), corps passé par l'agent `humanizer-writer` après
-   l'accord, juste avant la création. La ligne du reste à faire renvoie à `#n`.
+   `fichier:ligne`, impact, piste, origine : PR et spec ; ce qu'il affirme de plus que le point contrôlé se vérifie
+   comme lui), label `dette-technique` ou `hors-perimetre` (créé s'il manque : `gh label create <label>`), corps passé
+   par l'agent `humanizer-writer` après l'accord, juste avant la création. La ligne du reste à faire renvoie à `#n`.
 3. `git push` simple (`-u origin <branche>` la première fois). Depuis un worktree, le cwd remis à zéro est le dépôt
    principal sur main et le hook refuse : `git -C <arbre> push origin <branche>` (`-u` la première fois), branche
    écrite en clair, dans un appel à part du commit.

@@ -11,9 +11,6 @@ L'utilisateur ne lit que ce qui demande son avis. Avant de rapporter, chaque poi
 - Probabilité : **courant** (un usage normal y passe), **rare** (cas réel mais peu fréquent),
   **théorique** (aucun usage réel connu n'y mène : entrée que le code ne reçoit pas, état que l'installation ne
   produit pas).
-  Elle se juge dans le contexte du projet (utilisateurs, volume, environnement, entrées reçues : CLAUDE.md,
-  AGENTS.md, README, spec) : un même chemin peut être courant dans une application publique et rare dans un outil
-  interne à un seul utilisateur.
 - Impact : **données** (perte, saisie non enregistrée comprise, corruption, fuite, sécurité), **cassé** (une fonction ne
   marche plus), **gêne** (contournable, message faux, étape en plus), **cosmétique**.
 - Coût : **trivial** (quelques lignes, ni branche ni test ajoutés), **petit** (une branche ou un test, un
@@ -22,6 +19,9 @@ L'utilisateur ne lit que ce qui demande son avis. Avant de rapporter, chaque poi
   l'impact **données** : « à trancher » (un défaut grave mal tracé ne descend pas seul). Dans la ligne de pertinence,
   « non vérifié » tient lieu de probabilité ; « quand ça arrive » dit le chemin supposé et ce qui manque.
   Un chemin n'est établi qu'avec le gabarit ou la fonction lus en entier : un extrait coupe un `@if` ou une garde.
+  Un code qui le permet ne suffit pas : la probabilité se juge dans le contexte du projet (utilisateurs, organisation
+  réelle, volume, environnement, entrées reçues : CLAUDE.md, AGENTS.md, README, spec) ; un même chemin peut être
+  courant dans une application publique et rare dans un outil interne à un seul utilisateur.
 - Reproduction : elle ne change pas la classe ; un chemin établi qu'un usage normal emprunte suffit à **courant**.
   Elle ne compte que pour la gravité des reviews (ci-dessous).
 - Test absent : la pertinence du défaut qu'il attraperait. Le test de non-régression absent d'un bug corrigé est

@@ -60,7 +60,8 @@ le noter pour le plan. Tout est cohérent → étape 2 dans la foulée. La spec 
    la demande ne se découpe pas. Pour chacune : cas nominaux, refus, et **cas combinés** (deux champs en erreur
    ensemble, deux règles qui se croisent, statut × état des données). Étape de skill décrite en puces de cas : lister
    d'abord chaque combinaison des états qu'elle croise (PR fermée ou non × dépôt qui supprime ou non…), puis écrire les
-   puces.
+   puces. Valeur remplie après une lecture asynchrone : dire ce que montre le champ pendant la lecture, après un échec
+   et quand la source change.
 5. **Filet sur l'existant** : pour chaque fichier modifié dont le comportement actuel n'est couvert par aucun test,
    les tests de caractérisation à écrire **avant** de le modifier (comportement actuel figé, vert sur `main`), pour
    qu'une régression sur ce qui ne devait pas changer se voie. Le plan en fait sa première tâche. La spec n'écrit
